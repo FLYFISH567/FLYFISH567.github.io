@@ -33,6 +33,9 @@ jobs:
       - name: Refresh market fallback
         run: npm run markets:update
         continue-on-error: true
+      - name: Sync Bilibili favorites
+        run: node tools/sync-bilibili-playlist.cjs --published-fallback
+        continue-on-error: true
       - run: npm run clean && npm run verify
       - name: Write release metadata
         run: node tools/write-release.cjs

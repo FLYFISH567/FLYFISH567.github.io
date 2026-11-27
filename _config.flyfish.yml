@@ -77,6 +77,14 @@ music:
       audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
       backup_playlist_url: '/music/playlists/favorites.json'
       backup_checked_at: '2026-10-27'
+    - name: 'VIP 补充｜B 站'
+      id: vip-bilibili
+      server: bilibili
+      description: 网易云受限曲目的 B 站完整版本
+      playlist_url: '/music/playlists/vip-bilibili.json'
+      source_url: 'https://www.bilibili.com/list/ml4779231938'
+      api: ''
+      fallback_apis: []
 summaries:
   如何快速完成Github学生认证: 从个人资料、学校邮箱到双重身份验证，记录一次 GitHub 学生认证的申请过程。
   魔术方法构造和析构: 梳理构造、析构和序列化相关魔术方法的触发时机，结合 PHP 示例回看。
