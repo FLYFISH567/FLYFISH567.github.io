@@ -18,7 +18,9 @@ function setup({saved,savedWeather,blocked,random}={}){
    stroke(){}
  });
  w.HTMLElement.prototype.animate=function(keyframes,options){
-   const strike={shape:this.dataset.shape,side:this.dataset.side,branches,keyframes,duration:options.duration,cancelled:false,cancel(){this.cancelled=true;}};
+   const {region,shape,side}=this.dataset;
+   const {left,top,width}=this.style;
+   const strike={region,shape,side,left:parseFloat(left),top:parseFloat(top),width:parseFloat(width),canvasWidth:this.firstElementChild.width,branches,keyframes,duration:options.duration,cancelled:false,cancel(){this.cancelled=true;}};
    strikes.push(strike);
    return strike;
  };
@@ -71,13 +73,34 @@ weather.tick(1249);
 assert.equal(weather.strikes.length,0);
 weather.tick(1);
 assert.equal(weather.strikes.length,1);
-for(let index=0;index<8;index++)weather.tick(4200);
-assert.equal(weather.strikes.length,9);
-const firstCycle=weather.strikes.slice(0,8);
+for(let index=0;index<47;index++)weather.tick(4200);
+assert.equal(weather.strikes.length,48);
+const small=weather.strikes.filter((strike,index)=>(index+1)%4!==0);
+const large=weather.strikes.filter((strike,index)=>(index+1)%4===0);
+const firstCycle=small.slice(0,8);
 assert.equal(new Set(firstCycle.map(strike=>strike.shape)).size,8,'All eight silhouettes appear before the next shuffle');
-assert.notEqual(weather.strikes[7].shape,weather.strikes[8].shape,'The next cycle starts with a different silhouette');
+assert.notEqual(small[7].shape,small[8].shape,'The next cycle starts with a different silhouette');
 assert.equal(new Set(firstCycle.map(strike=>JSON.stringify(strike.branches))).size,8,'All eight silhouettes draw distinct paths');
-assert.ok(weather.strikes.every((strike,index)=>strike.side===(index%2?'left':'right')),'Consecutive desktop strikes alternate edges');
+assert.deepEqual(small.slice(0,5).map(strike=>strike.region).sort(),['left-middle','left-upper','right-middle','right-upper','top']);
+assert.ok(small.every((strike,index)=>strike.region!==small[index-1]?.region),'Each small strike moves to a different region');
+assert.deepEqual(large.slice(0,6).map(strike=>strike.shape).sort(),['bent-descent','broken-arc','diagonal-sweep','long-fork','sky-crawler','split-descent']);
+for(const [index,first] of large.slice(0,6).entries()){
+  assert.equal(large[index+6].shape,first.shape,'All large silhouettes return in the next cycle');
+  assert.notEqual(large[index+6].side,first.side,'Each large silhouette appears from both directions');
+}
+for(const strike of weather.strikes){
+  const scale=strike.width*2/strike.canvasWidth;
+  const points=strike.branches.flat().map(([x,y])=>[strike.left+(strike.side==='left'?strike.width-x*scale:x*scale),strike.top+y*scale]);
+  const xs=points.map(([x])=>x),ys=points.map(([,y])=>y);
+  assert.ok(Math.min(...xs)>=0&&Math.max(...xs)<=weather.w.innerWidth,'Lightning stays within the horizontal viewport');
+  assert.ok(Math.min(...ys)>=0&&Math.max(...ys)<weather.w.innerHeight*.75,'Lightning stays above the bottom quarter');
+  if(strike.region==='across')assert.ok(Math.max(...xs)-Math.min(...xs)>weather.w.innerWidth*.70);
+  if(strike.region.endsWith('-long'))assert.ok(Math.max(...ys)-Math.min(...ys)>weather.w.innerHeight*.48);
+  if(strike.region.endsWith('-diagonal')){
+    assert.ok(Math.max(...xs)-Math.min(...xs)>weather.w.innerWidth*.25);
+    assert.ok(Math.max(...ys)-Math.min(...ys)>weather.w.innerHeight*.27);
+  }
+}
 assert.ok(weather.strikes.every(strike=>strike.branches.length>=4&&strike.branches[0].length>8),'Every strike has a jagged channel and branches');
 weather.chooseRain('off');
 assert.equal(rainField.hidden,true);
@@ -142,5 +165,5 @@ for(const season of ['spring','summer','autumn','winter']){
  assert.ok(peak>10,`${season} has a visible local gust`);assert.equal(localX(items[2]),0,`${season} leaves distant particles outside the gust`);assert.equal(localX(items[0]),0,`${season} gust settles back`);assert.equal(local.frames.size,1);gustPeaks[season]=peak;local.close();
 }
 assert.ok(gustPeaks.autumn>gustPeaks.spring&&gustPeaks.spring>gustPeaks.summer&&gustPeaks.winter>gustPeaks.summer,'Seasonal gusts have distinct strengths');
-console.log('PASS: separate seasons, rain and lightning, eight distinct strikes and three cadences, motion/dialog/visibility suspension, calendar and old storage migration.');
+console.log('PASS: separate seasons, rain and lightning, eight short and six long silhouettes, three cadences, motion/dialog/visibility suspension, calendar and old storage migration.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -212,21 +212,131 @@
     ]}
   ];
   const strikeIntervals={off:[7400,11500],rain:[5900,9400],heavy:[4200,6900]};
-  let boltQueue=[],lastBolt;
-  function nextBolt(){
-    if(!boltQueue.length){
-      boltQueue=bolts.slice();
-      for(let index=boltQueue.length-1;index>0;index--){
+  const strikeRegions=[
+    {name:'top'},
+    {name:'left-upper',side:'left',height:[.14,.30]},
+    {name:'right-upper',side:'right',height:[.14,.30]},
+    {name:'left-middle',side:'left',height:[.36,.57]},
+    {name:'right-middle',side:'right',height:[.36,.57]}
+  ];
+  const largeBolts=[
+    {name:'sky-crawler',sky:{width:[.91,.96],height:[.095,.125],maxHeight:110},duration:570,strength:.95,channels:[
+      [[.99,.16],[.95,.22],[.91,.18],[.89,.40],[.84,.52],[.80,.41],[.76,.46],[.71,.33],[.67,.51],[.62,.50],[.58,.66],[.54,.53],[.50,.56],[.47,.41],[.42,.35],[.39,.51],[.35,.52],[.31,.64],[.27,.46],[.23,.43],[.20,.30],[.16,.39],[.13,.25],[.09,.40],[.06,.39],[.01,.53]],
+      [[.89,.40],[.86,.60],[.82,.64],[.79,.86],[.74,.83],[.71,.97]],
+      [[.71,.33],[.67,.24],[.65,.10],[.61,.16],[.57,.05],[.54,.12]],
+      [[.58,.66],[.54,.78],[.51,.74],[.48,.93],[.44,.90]],
+      [[.39,.51],[.35,.33],[.33,.35],[.29,.19],[.25,.22]],
+      [[.23,.43],[.19,.61],[.16,.58],[.13,.78],[.08,.83],[.05,.94]]
+    ]},
+    {name:'bent-descent',duration:520,strength:.94,core:1.85,channels:[
+      [[.80,.02],[.75,.10],[.65,.14],[.73,.18],[.54,.27],[.62,.31],[.34,.38],[.17,.46],[.12,.52],[.31,.58],[.25,.63],[.48,.70],[.40,.76],[.62,.81],[.59,.88],[.78,.96],[.72,.99]],
+      [[.65,.14],[.47,.16],[.44,.21],[.25,.27],[.16,.36]],
+      [[.34,.38],[.54,.42],[.49,.47],[.67,.51],[.70,.58],[.87,.62]],
+      [[.12,.52],[.04,.60],[.12,.65],[.08,.73]],
+      [[.48,.70],[.66,.73],[.73,.79],[.88,.81],[.95,.88]],
+      [[.70,.58],[.61,.61],[.65,.67],[.57,.71]]
+    ]},
+    {name:'diagonal-sweep',diagonal:true,duration:560,strength:.96,core:1.9,channels:[
+      [[.03,.04],[.10,.08],[.18,.09],[.17,.16],[.26,.21],[.23,.26],[.35,.31],[.42,.30],[.46,.39],[.56,.45],[.53,.53],[.65,.56],[.74,.60],[.70,.67],[.82,.70],[.84,.77],[.92,.80],[.89,.87],[.97,.91],[.99,.98]],
+      [[.18,.09],[.25,.05],[.30,.08],[.37,.05],[.42,.10]],
+      [[.35,.31],[.36,.42],[.43,.47],[.41,.54],[.49,.60]],
+      [[.56,.45],[.65,.41],[.72,.44],[.79,.39],[.83,.43],[.91,.40]],
+      [[.74,.60],[.81,.58],[.87,.62],[.94,.60],[.96,.66]],
+      [[.84,.77],[.80,.84],[.83,.88],[.79,.94],[.82,.98]]
+    ]},
+    {name:'long-fork',duration:560,strength:.98,channels:[
+      [[.46,.01],[.50,.08],[.39,.13],[.44,.19],[.35,.24],[.55,.30],[.53,.34],[.63,.41],[.52,.48],[.59,.53],[.41,.59],[.46,.65],[.32,.70],[.40,.75],[.29,.81],[.33,.87],[.19,.93],[.23,.99]],
+      [[.44,.19],[.58,.23],[.71,.22],[.78,.29],[.91,.32],[.86,.37]],
+      [[.35,.24],[.26,.29],[.30,.35],[.18,.40],[.20,.46],[.07,.50]],
+      [[.63,.41],[.76,.44],[.70,.50],[.83,.56],[.79,.63],[.91,.69]],
+      [[.41,.59],[.31,.61],[.22,.59],[.18,.65],[.07,.71]],
+      [[.40,.75],[.56,.79],[.53,.86],[.65,.92],[.61,.97]]
+    ]},
+    {name:'broken-arc',sky:{width:[.76,.88],height:[.14,.18],maxHeight:152},duration:545,strength:.91,core:1.55,channels:[
+      [[.99,.77],[.95,.66],[.91,.69],[.88,.46],[.83,.49],[.80,.32],[.76,.40],[.72,.23],[.67,.28],[.63,.16],[.58,.25],[.53,.18],[.48,.31],[.45,.23],[.42,.31],[.38,.25],[.34,.39],[.30,.33],[.26,.45],[.27,.57],[.21,.53],[.16,.69],[.13,.65],[.11,.80],[.05,.87],[.01,.97]],
+      [[.88,.46],[.85,.22],[.80,.24],[.77,.12],[.70,.13],[.66,.08]],
+      [[.72,.23],[.69,.42],[.62,.45],[.59,.61],[.51,.64],[.48,.81]],
+      [[.58,.25],[.54,.09],[.47,.12],[.44,.05],[.39,.09]],
+      [[.34,.39],[.31,.20],[.26,.23],[.18,.11],[.13,.16],[.06,.10]],
+      [[.21,.53],[.22,.72],[.17,.78],[.20,.91],[.16,.95]]
+    ]},
+    {name:'split-descent',duration:600,strength:.98,core:1.85,mainCount:2,channels:[
+      [[.62,.02],[.57,.10],[.64,.18],[.47,.24],[.50,.29],[.38,.37],[.47,.43],[.31,.49],[.34,.55],[.22,.61],[.27,.66],[.14,.73],[.22,.78],[.11,.87],[.17,.91],[.08,.99]],
+      [[.47,.24],[.66,.30],[.59,.35],[.74,.42],[.69,.46],[.86,.53],[.78,.60],[.88,.68],[.83,.77],[.95,.86],[.86,.91],[.90,.98]],
+      [[.38,.37],[.23,.34],[.18,.40],[.07,.39],[.04,.46]],
+      [[.31,.49],[.19,.52],[.15,.50],[.09,.57],[.05,.57]],
+      [[.74,.42],[.82,.37],[.84,.31],[.92,.30],[.95,.23]],
+      [[.78,.60],[.66,.65],[.72,.72],[.60,.77],[.64,.81],[.52,.92]],
+      [[.22,.78],[.30,.79],[.27,.87],[.36,.92],[.33,.98]]
+    ]}
+  ];
+  const boltQueue=[],regionQueue=[];
+  let lastBolt,lastRegion,smallStrikeCount=0,largeStrikeIndex=0;
+  function nextStrikeChoice(choices,queue,previous){
+    if(!queue.length){
+      queue.push(...choices);
+      for(let index=queue.length-1;index>0;index--){
         const other=Math.floor(Math.random()*(index+1));
-        [boltQueue[index],boltQueue[other]]=[boltQueue[other],boltQueue[index]];
+        [queue[index],queue[other]]=[queue[other],queue[index]];
       }
-      if(boltQueue.at(-1)===lastBolt){
-        const end=boltQueue.length-1;
-        [boltQueue[end],boltQueue[0]]=[boltQueue[0],boltQueue[end]];
+      if(queue.at(-1)===previous){
+        const end=queue.length-1;
+        [queue[end],queue[0]]=[queue[0],queue[end]];
       }
     }
-    lastBolt=boltQueue.pop();
-    return lastBolt;
+    return queue.pop();
+  }
+
+  function positionStrike(bolt,region,area){
+    const {width,height,content,headerBottom}=area;
+    const side=region.side??(Math.random()<.5?'left':'right');
+    const gutter=Math.min(width/3,Math.max(width<611?32:78,side==='left'?content.left:width-content.right));
+    const margin=width<611?3:8;
+    // The original shapes use one edge of the canvas. Fit the visible branches into the gutter.
+    const points=bolt.channels.flat(),xs=points.map(([x])=>x),ys=points.map(([,y])=>y);
+    const minX=Math.max(0,Math.min(...xs)-5),maxX=Math.min(300,Math.max(...xs)+5);
+    const minY=Math.max(0,Math.min(...ys)-5),maxY=Math.max(117,Math.max(...ys)+5);
+    const visualWidth=maxX-minX,visualHeight=maxY-minY;
+    const scale=region.side
+      ?Math.min(1.25,(gutter-margin*2)/visualWidth,height*.34/visualHeight)
+      :Math.min(.82,width*.19/visualWidth,Math.min(76,height*.10)/visualHeight);
+    const spread=region.side?between(margin,gutter-margin-visualWidth*scale):between(width*.16,width*.84-visualWidth*scale);
+    const visibleLeft=region.side==='right'?width-spread-visualWidth*scale:spread;
+    const visibleTop=region.height
+      ?between(region.height[0]*height,region.height[1]*height)
+      :between(Math.max(10,headerBottom-30),Math.max(10,headerBottom-30)+Math.min(20,height*.036));
+    return {
+      side,region:region.name,width:300*scale,
+      left:visibleLeft-(side==='left'?300-maxX:minX)*scale,
+      top:Math.min(visibleTop,height*.74-visualHeight*scale)-minY*scale
+    };
+  }
+
+  function largeStrike(area,index){
+    const bolt=largeBolts[index%largeBolts.length];
+    const {sky,diagonal}=bolt;
+    const {width,height,content,headerBottom}=area;
+    const side=index%4<2?'right':'left';
+    const gutter=side==='left'?content.left:width-content.right;
+    const narrow=width<611;
+    const inset=narrow?2:5;
+    const diagonalWidth=narrow?Math.min(width*.23,Math.max(44,gutter*2.4))
+      :Math.min(width*.38,Math.max(width*.30,gutter*1.4));
+    const canvasWidth=sky?width*between(...sky.width)
+      :diagonal?diagonalWidth
+      :Math.min(184,Math.max(narrow?30:76,gutter-20));
+    const canvasHeight=sky?Math.min(sky.maxHeight,height*between(...sky.height))
+      :height*(diagonal?between(.32,.39):between(.55,.61));
+    const offset=between(inset,Math.max(inset,gutter-canvasWidth-6));
+    const left=sky?between(8,width-canvasWidth-8):side==='left'?offset:width-canvasWidth-offset;
+    const top=sky
+      ?Math.min(Math.max(10,headerBottom-Math.min(60,canvasHeight*.68)),height*.74-canvasHeight)
+      :height*between(.065,.11);
+    return {
+      ...bolt,side,region:sky?'across':`${side}-${diagonal?'diagonal':'long'}`,large:true,
+      width:canvasWidth,height:canvasHeight,left,top,
+      channels:bolt.channels.map(points=>points.map(([x,y])=>[x*canvasWidth,y*canvasHeight]))
+    };
   }
 
   function scheduleStrike(){
@@ -256,13 +366,36 @@
     if(weatherMotion.hidden||!weather.lightning)return;
     const ctx=strikeCanvas.getContext('2d');
     if(!ctx)return;
+    const width=weatherMotion.clientWidth||innerWidth,height=weatherMotion.clientHeight||innerHeight;
+    const area={
+      width,height,
+      content:document.querySelector('[data-page-content]')?.getBoundingClientRect()??{left:0,right:width},
+      headerBottom:document.querySelector('.site-header')?.getBoundingClientRect().bottom??0
+    };
+    let bolt,placement;
+    if(smallStrikeCount===3){
+      bolt=placement=largeStrike(area,largeStrikeIndex++);
+      smallStrikeCount=0;
+    }else{
+      bolt=lastBolt=nextStrikeChoice(bolts,boltQueue,lastBolt);
+      lastRegion=nextStrikeChoice(strikeRegions,regionQueue,lastRegion);
+      placement=positionStrike(bolt,lastRegion,area);
+      smallStrikeCount++;
+    }
+    const canvasWidth=bolt.large?placement.width:300,canvasHeight=bolt.large?placement.height:220;
+    if(strikeCanvas.width!==Math.round(canvasWidth*2))strikeCanvas.width=Math.round(canvasWidth*2);
+    if(strikeCanvas.height!==Math.round(canvasHeight*2))strikeCanvas.height=Math.round(canvasHeight*2);
     ctx.setTransform(2,0,0,2,0,0);
-    ctx.clearRect(0,0,300,220);
+    ctx.clearRect(0,0,strikeCanvas.width/2,strikeCanvas.height/2);
     ctx.lineJoin='bevel';
     ctx.lineCap='round';
-    const bolt=nextBolt();
-    strike.dataset.side=strike.dataset.side==='right'?'left':'right';
+    strike.style.left=`${placement.left}px`;
+    strike.style.top=`${placement.top}px`;
+    strike.style.width=`${placement.width}px`;
+    strike.dataset.side=placement.side;
+    strike.dataset.region=placement.region;
     strike.dataset.shape=bolt.name;
+    strike.toggleAttribute('data-large',!!bolt.large);
     bolt.channels.forEach((points,index)=>{
       const isBranch=index>=(bolt.mainCount??1);
       traceChannel(ctx,points,isBranch?1.1:2.4);
@@ -286,7 +419,9 @@
       core.addColorStop(.84,isBranch?'#e7e9ff22':'#edeeff9a');
       core.addColorStop(1,'#e7e9ff00');
       ctx.strokeStyle=core;
-      ctx.lineWidth=isBranch?Math.max(.42,.88-index*.13):index===0?1.38:1.05;
+      ctx.lineWidth=isBranch?Math.max(.42,.88-index*.13)
+        :bolt.large?(index===0?bolt.core??1.7:1.25)
+        :index===0?1.38:1.05;
       ctx.stroke();
     });
     strikeAnimation?.cancel();

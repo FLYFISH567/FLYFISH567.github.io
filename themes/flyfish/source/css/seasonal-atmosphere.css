@@ -207,11 +207,14 @@ body[data-view=post] .atmosphere-weather{opacity:.48}
 }
 
 .weather-strike{
-  position:absolute;top:62px;right:0;width:clamp(228px,30vw,375px);opacity:0;
-  background:radial-gradient(ellipse 36% 31% at 89% 17%,var(--weather-light),transparent),
-    radial-gradient(ellipse 23% 16% at 91% 37%,var(--weather-light),transparent)
+  position:absolute;opacity:0;
+  background:radial-gradient(ellipse 22% 24% at 78% 24%,var(--weather-light),transparent),
+    radial-gradient(ellipse 15% 16% at 85% 42%,var(--weather-light),transparent)
 }
-.weather-strike[data-side=left]{left:0;right:auto;transform:scaleX(-1)}
+.weather-strike[data-side=left]{transform:scaleX(-1)}
+.weather-strike[data-large]{
+  background:radial-gradient(ellipse 39% 46% at 61% 46%,color-mix(in srgb,var(--weather-light) 54%,transparent),transparent)
+}
 .weather-strike canvas{display:block;width:100%;height:auto}
 @media(max-width:610px){
   .seasonal-controls{justify-content:center}
@@ -221,6 +224,4 @@ body[data-view=post] .atmosphere-weather{opacity:.48}
   :root[data-atmosphere-weather=heavy] .weather-drop:nth-of-type(-n+16){display:block}
   .weather-landing:nth-child(n+2){display:none}
   :root[data-atmosphere-weather=heavy] .weather-landing:nth-child(2){display:block}
-  .weather-strike{top:54px;width:clamp(146px,49vw,248px)}
-  .weather-strike[data-side=left]{left:auto;right:0;transform:none}
 }
