@@ -16,6 +16,7 @@
   const safeURL=value=>{try{const url=new URL(value,location.href);return ['http:','https:'].includes(url.protocol)?url.href:'';}catch{return '';}};
   const trackIdentity=value=>{try{const url=new URL(value,location.href),id=url.searchParams.get('id'),server=url.searchParams.get('server'),netease=server==='netease'||url.hostname==='music.163.com'&&url.pathname==='/song/media/outer/url';return id&&netease?'netease:'+id.replace(/\.mp3$/,''):id?url.origin+url.pathname+'?server='+(server||dock.dataset.server)+'&id='+id:url.href;}catch{return value;}};
   const parseList=value=>{try{const parsed=JSON.parse(value||'[]');return Array.isArray(parsed)?parsed:[];}catch{return [];}};
+  const excludedNeteaseIds=new Set(parseList(dock.dataset.excludedNeteaseIds));
   const defaults={id:dock.dataset.id,server:dock.dataset.server||'netease',api:dock.dataset.api||'',playlist_url:dock.dataset.playlistUrl||'',fallback_apis:parseList(dock.dataset.fallbackApis),name:'我的收藏'};
   const playlists=[];
   for(const entry of parseList(dock.dataset.playlists)){
@@ -222,7 +223,15 @@
     });
     return data.map(track=>track&&({...track,name:track.name||track.title,artist:track.artist||track.author})).filter(track=>track&&typeof track.name==='string'&&typeof track.url==='string'&&safeURL(track.url)).slice(0,1000).map(track=>{
       let url=safeURL(track.url);
-      if(target.server==='netease'&&target.audio_api){const id=new URL(url).searchParams.get('id')||'';if(!/^\d+$/.test(id))return null;url=safeURL(target.audio_api.replaceAll(':id',encodeURIComponent(id)));if(!url)return null;}
+      if(target.server==='netease'){
+        const id=new URL(url).searchParams.get('id')||'';
+        if(excludedNeteaseIds.has(Number(id)))return null;
+        if(target.audio_api){
+          if(!/^\d+$/.test(id))return null;
+          url=safeURL(target.audio_api.replaceAll(':id',encodeURIComponent(id)));
+          if(!url)return null;
+        }
+      }
       const previous=playlistCache.get(target.key)?.find(t=>trackIdentity(t.url)===trackIdentity(url));
       return {name:track.name,artist:String(track.artist||''),url,pic:track.pic?safeURL(track.pic):'',source:track.source?safeURL(track.source):'',duration:Number(track.duration)||previous?.duration||0,scene:String(track.scene||previous?.scene||'')};
     }).filter(Boolean);

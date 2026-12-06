@@ -1,12 +1,14 @@
 'use strict';
-const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{assessRights}=require('./music-import.cjs');
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),yaml=require('js-yaml'),{assessRights}=require('./music-import.cjs');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'output/study-playlist-v2'),base=path.join(root,'source/music/playlists');
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
+const music=yaml.load(fs.readFileSync(path.join(root,'_config.flyfish.yml'),'utf8')).music;
+const excluded=new Set(music.excluded_netease_ids);
 fs.mkdirSync(out,{recursive:true});
 async function get(url){const response=await fetch(url,{headers:{Referer:'https://music.163.com/'},signal:AbortSignal.timeout(20000)});assert.ok(response.ok,'HTTP '+response.status);const data=await response.json();assert.equal(data.code,200);return data;}
 async function prepare(){
  const definition=read(path.join(base,'style-order.json')),previous=read(path.join(base,'study-structure.json')),before=read(path.join(base,'original.json'));
- const pool=new Map(['instrumental','japanese','chinese','world','favorites','original'].flatMap(slug=>read(path.join(base,slug+'.json'))).map(t=>[t.netease_id,t]));
+ const pool=new Map(['instrumental','japanese','chinese','world','favorites','original'].flatMap(slug=>read(path.join(base,slug+'.json'))).filter(t=>!excluded.has(t.netease_id)).map(t=>[t.netease_id,t]));
  const sections=definition.sections.map(s=>({...s})),ids=sections.flatMap(s=>s.ids);
  assert.equal(new Set(ids).size,ids.length);assert.deepEqual(new Set(ids),new Set(pool.keys()),'Every approved recording belongs to exactly one scene');
  const songs=new Map(),players=new Map(),checkedAt=new Date().toISOString();
@@ -19,13 +21,14 @@ async function prepare(){
    return {...record,name:song.name,artist:song.ar.map(a=>a.name).join(' / '),fee:song.fee,duration:song.dt/1000,verified_at:checkedAt,verified_audio_seconds:checked.seconds,scene:sections.find(s=>s.ids.includes(id)).name};
  });
  let offset=0;for(const section of sections){section.start=offset+1;offset+=section.ids.length;section.end=offset;}
- const description='FLYFISH_World｜从轻柔留白，到人声、节拍与说唱，再到高能收尾。\n'+sections.map(s=>s.start+'–'+s.end+' '+s.name+'：'+s.description).join('\n')+'\n汇集原收藏与分类歌单的免费完整版本，重复录音只保留一次。按风格与场景编排，不按语言或固定曲数分段。2026-10-27 核验。';
+ const description=definition.name+'｜'+music.playlists.find(playlist=>String(playlist.id)===String(music.id)).description+'。\n'+sections.map(s=>s.start+'–'+s.end+' '+s.name+'：'+s.description).join('\n')+'\n汇集原收藏与分类歌单的免费完整版本，重复录音只保留一次。按风格与场景编排，不按语言或固定曲数分段。2026-10-27 核验。';
  const plan={id:12908278323,name:definition.name,description,basis:definition.basis,checked_at:checkedAt,before_ids:before.map(t=>t.netease_id),before_name:previous.name,removed:previous.removed,added_ids:ids.filter(id=>!before.some(t=>t.netease_id===id)),sections,ids,tracks};
  fs.writeFileSync(path.join(out,'plan.json'),JSON.stringify(plan,null,2)+'\n');
  console.log(JSON.stringify({count:ids.length,added:plan.added_ids.length,sections:sections.map(s=>({name:s.name,start:s.start,end:s.end})),rights:'all eligible; actual audio evidence matches current duration'},null,2));
 }
 function publish(){
  const plan=read(path.join(out,'plan.json')),native=read(path.join(out,'native-verified.json'));
+ assert.ok(plan.ids.every(id=>!excluded.has(id)),'Prepare a new plan after changing the blog exclusions');
  assert.equal(native.name,plan.name);assert.deepEqual(native.ids,plan.ids);assert.equal(native.description,plan.description);
  fs.writeFileSync(path.join(base,'original.json'),JSON.stringify(plan.tracks,null,2)+'\n');
  const structure={id:String(plan.id),name:plan.name,description:plan.description,basis:plan.basis,checked_at:plan.checked_at,count:plan.ids.length,added_ids:plan.added_ids,removed:plan.removed,sections:plan.sections};

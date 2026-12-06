@@ -16,6 +16,23 @@ for(const value of ['2026-02-30 10:00:00','2025-02-29T10:00:00Z','2026-11-12 24:
 }
 input.value='2024-02-29 10:00:00+08:00';click('[data-tool-action="secondary"]');assert.match(output.value,new RegExp(String(Date.UTC(2024,1,29,2))));
 click('[data-tool-clear]');click('[data-tool="url"]');click('[data-tool="time"]');assert.equal(input.value,'');assert.equal(output.value,'');
+click('[data-tool="date"]');
+const difference=doc.querySelector('[data-date-difference]'),offset=doc.querySelector('[data-date-offset]');
+const submit=form=>form.dispatchEvent(new w.Event('submit',{cancelable:true}));
+assert.equal(difference.elements.start.value,offset.elements.base.value);
+assert.match(difference.elements.start.value,/^\d{4}-\d{2}-\d{2}$/);
+difference.elements.start.value='2024-01-31';difference.elements.end.value='2024-02-29';submit(difference);
+assert.equal(difference.querySelector('output').value,'相差 29 天\n4 周 1 天 · 1 个月 0 天');
+difference.elements.start.value='2024-03-11';difference.elements.end.value='2024-03-09';submit(difference);
+assert.match(difference.querySelector('output').value,/相差 -2 天.*结束日期在前/s);
+offset.elements.base.value='2024-01-31';offset.elements.amount.value='1';offset.elements.unit.value='month';submit(offset);
+assert.equal(offset.querySelector('output').value,'2024-02-29 · 星期四\n目标月份没有对应日期，已取月末。');
+offset.elements.direction.value='-1';offset.elements.unit.value='week';submit(offset);
+assert.equal(offset.querySelector('output').value,'2024-01-24 · 星期三');
+offset.elements.base.value='0001-01-01';submit(offset);
+assert.match(offset.querySelector('output').value,/超出可计算范围/);
+click('[data-tool="json"]');click('[data-tool="date"]');assert.equal(offset.elements.base.value,'0001-01-01');
+click('[data-tool-clear]');assert.equal(offset.querySelector('output').value,'');assert.equal(doc.activeElement,difference.elements.start);
 // Simulate the navigation module replacing page content, then dispatching its page lifecycle event.
 const replacement=root.cloneNode(true);delete replacement.dataset.toolboxReady;root.replaceWith(replacement);w.document.dispatchEvent(new w.Event('flyfish:page'));const newTool=replacement.querySelector('[data-tool="json"]');newTool.click();assert.equal(replacement.querySelector('[data-tool-workspace]').hidden,false);state.dom.window.close();
-console.log('PASS: directory links, local tool open/close and focus, JSON, UTF-8 Base64, URL, timestamps, invalid input and navigation reinitialization.');
+console.log('PASS: directory links, local tool open/close and focus, JSON, UTF-8 Base64, URL, timestamps, leap years, date offsets and navigation reinitialization.');

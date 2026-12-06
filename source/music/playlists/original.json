@@ -182,58 +182,6 @@
     "scene": "静下来"
   },
   {
-    "name": "特別な一日",
-    "artist": "コーコーヤ",
-    "url": "https://music.163.com/song/media/outer/url?id=27514091",
-    "pic": "https://p2.music.126.net/ROoeYAyHTJ8RiN5X-ztHTQ==/2766371255529869.jpg",
-    "duration": 116,
-    "source": "https://music.163.com/song?id=27514091",
-    "netease_id": 27514091,
-    "fee": 0,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "verified_audio_seconds": 116.257959,
-    "scene": "静下来"
-  },
-  {
-    "name": "小心な侵入者",
-    "artist": "根岸貴幸",
-    "url": "https://music.163.com/song/media/outer/url?id=28785388",
-    "pic": "https://p2.music.126.net/tR0vmFNnWvnlSEjwuWduDQ==/5930765720588813.jpg",
-    "duration": 96.533,
-    "source": "https://music.163.com/song?id=28785388",
-    "netease_id": 28785388,
-    "fee": 0,
-    "verified_audio_seconds": 96.533696,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "静下来"
-  },
-  {
-    "name": "Okamochi & Jersey",
-    "artist": "佐藤直紀",
-    "url": "https://music.163.com/song/media/outer/url?id=509905",
-    "pic": "https://p2.music.126.net/0LLIjYuYZNyxoGjEL5jNUA==/858718581293130.jpg",
-    "duration": 77.6,
-    "source": "https://music.163.com/song?id=509905",
-    "netease_id": 509905,
-    "fee": 0,
-    "verified_audio_seconds": 77.6,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "静下来"
-  },
-  {
-    "name": "無責任な守護者",
-    "artist": "根岸貴幸",
-    "url": "https://music.163.com/song/media/outer/url?id=28785339",
-    "pic": "https://p2.music.126.net/WJvcgE_9nNizzGUgctazrg==/6053911023211377.jpg",
-    "duration": 129.96,
-    "source": "https://music.163.com/song?id=28785339",
-    "netease_id": 28785339,
-    "fee": 0,
-    "verified_audio_seconds": 129.960703,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "静下来"
-  },
-  {
     "name": "Morning Coffee (bubble ver.)",
     "artist": "Chevy / Nalba / Luxid",
     "url": "https://music.163.com/song/media/outer/url?id=1806052941",
@@ -244,7 +192,7 @@
     "fee": 8,
     "verified_audio_seconds": 163.06737,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "别让我担心 (Acoustic Ver.)",
@@ -257,7 +205,7 @@
     "fee": 8,
     "verified_audio_seconds": 240.757188,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "云烟成雨",
@@ -270,20 +218,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 212.647417,
-    "scene": "慢慢靠近"
-  },
-  {
-    "name": "归 Way Back Home",
-    "artist": "CORSAK胡梦周",
-    "url": "https://music.163.com/song/media/outer/url?id=1823016268",
-    "pic": "https://p1.music.126.net/iHKpNJMhXxJeoihAgaPXtA==/109951173628283184.jpg",
-    "duration": 216.386,
-    "source": "https://music.163.com/song?id=1823016268",
-    "netease_id": 1823016268,
-    "fee": 8,
-    "verified_audio_seconds": 216.386667,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "别样生活",
@@ -296,7 +231,7 @@
     "fee": 8,
     "verified_audio_seconds": 243.043265,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "ハリと僕",
@@ -309,7 +244,7 @@
     "fee": 0,
     "verified_audio_seconds": 194.81542,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "落下(いっぱつにゅうこんver.)",
@@ -322,7 +257,7 @@
     "fee": 8,
     "verified_audio_seconds": 166,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "落下(いっぱつにゅうこんver.)",
@@ -335,7 +270,7 @@
     "fee": 0,
     "verified_audio_seconds": 165.032042,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "1ピース",
@@ -348,7 +283,7 @@
     "fee": 8,
     "verified_audio_seconds": 195.375011,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "1ピース",
@@ -361,7 +296,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 195.700917,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "心拍数♯0822（翻自 初音ミク）",
@@ -374,7 +309,7 @@
     "fee": 0,
     "verified_audio_seconds": 278.060408,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "花のうた",
@@ -387,7 +322,7 @@
     "fee": 0,
     "verified_audio_seconds": 269.818776,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "夜明けと蛍",
@@ -400,7 +335,7 @@
     "fee": 0,
     "verified_audio_seconds": 327.093333,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "アイロニ",
@@ -413,7 +348,7 @@
     "fee": 0,
     "verified_audio_seconds": 251.946667,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "ハロ/ハワユ",
@@ -426,7 +361,7 @@
     "fee": 0,
     "verified_audio_seconds": 288.253333,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "虹の彼方に",
@@ -439,7 +374,7 @@
     "fee": 8,
     "verified_audio_seconds": 290.32,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "Sincerely",
@@ -452,7 +387,33 @@
     "fee": 8,
     "verified_audio_seconds": 275.2,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
+  },
+  {
+    "name": "Believe in You",
+    "artist": "nonoc",
+    "url": "https://music.163.com/song/media/outer/url?id=1964101508",
+    "pic": "https://p1.music.126.net/3KzWKSZ2A1e6MTaS1-nZRw==/109951171000240212.jpg",
+    "duration": 279.333,
+    "source": "https://music.163.com/song?id=1964101508",
+    "netease_id": 1964101508,
+    "fee": 8,
+    "verified_audio_seconds": 279.333333,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "轻松舒展"
+  },
+  {
+    "name": "我和我的祖国",
+    "artist": "中央乐团合唱团",
+    "url": "https://music.163.com/song/media/outer/url?id=1304261116",
+    "pic": "https://p1.music.126.net/w0viJOXZgoULFGQeCdA3xw==/109951163497243319.jpg",
+    "duration": 182.253,
+    "source": "https://music.163.com/song?id=1304261116",
+    "netease_id": 1304261116,
+    "fee": 8,
+    "verified_audio_seconds": 182.253333,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "轻松舒展"
   },
   {
     "name": "Dream It Possible",
@@ -465,7 +426,7 @@
     "fee": 8,
     "verified_audio_seconds": 204.000023,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "봄 사랑 벚꽃 말고",
@@ -478,7 +439,7 @@
     "fee": 0,
     "verified_audio_seconds": 195.2,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "манго нектар",
@@ -491,7 +452,7 @@
     "fee": 8,
     "verified_audio_seconds": 190.667755,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "외로움에",
@@ -504,7 +465,7 @@
     "fee": 8,
     "verified_audio_seconds": 218.755193,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "月光呀月光",
@@ -517,7 +478,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 162.985083,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "你是南方的风",
@@ -530,7 +491,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 152.562494,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "Rain Rain Rain",
@@ -543,7 +504,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 155.076916,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "One Last Kiss",
@@ -556,7 +517,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 202.069333,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "彼女は旅に出る",
@@ -569,7 +530,7 @@
     "fee": 8,
     "verified_audio_seconds": 220.506313,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "ひとり旅 (feat. 鎖那)",
@@ -582,7 +543,7 @@
     "fee": 8,
     "verified_audio_seconds": 295.285714,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "tutu",
@@ -595,7 +556,7 @@
     "fee": 8,
     "verified_audio_seconds": 200.621474,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "ベイビーヘイロー",
@@ -608,7 +569,7 @@
     "fee": 8,
     "verified_audio_seconds": 165.679297,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "星になる (feat. 倚水)",
@@ -621,7 +582,7 @@
     "fee": 8,
     "verified_audio_seconds": 233.777792,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "解答 (feat. わん子)",
@@ -634,7 +595,7 @@
     "fee": 8,
     "verified_audio_seconds": 182.280979,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "ヒミツ (feat. 可不)",
@@ -647,7 +608,7 @@
     "fee": 8,
     "verified_audio_seconds": 150.085333,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "くうになる (feat. 可不&初音ミク)",
@@ -660,7 +621,7 @@
     "fee": 8,
     "verified_audio_seconds": 154,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "ツギハギスタッカート",
@@ -673,7 +634,7 @@
     "fee": 8,
     "verified_audio_seconds": 247.76,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "春に落ちて",
@@ -686,7 +647,7 @@
     "fee": 0,
     "verified_audio_seconds": 299.386304,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "君がいる世界へ",
@@ -699,7 +660,7 @@
     "fee": 0,
     "verified_audio_seconds": 291.36,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "なんで",
@@ -712,7 +673,7 @@
     "fee": 0,
     "verified_audio_seconds": 219.683958,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "一梦千宵（日文版）",
@@ -725,7 +686,7 @@
     "fee": 0,
     "verified_audio_seconds": 255.672,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "勾指起誓(日语版）",
@@ -738,7 +699,7 @@
     "fee": 0,
     "verified_audio_seconds": 183.816,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "又活了一天",
@@ -751,7 +712,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 154.56,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "都不重要",
@@ -764,7 +725,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 180,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "你不再是我的月亮",
@@ -777,7 +738,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 188.5,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "你说太阳会有心事吗",
@@ -790,7 +751,7 @@
     "fee": 8,
     "verified_audio_seconds": 181.090917,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "霜雪千年",
@@ -803,7 +764,7 @@
     "fee": 8,
     "verified_audio_seconds": 246.909388,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "鲸落之遇",
@@ -816,7 +777,7 @@
     "fee": 8,
     "verified_audio_seconds": 277.378776,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "你是我的OK绷",
@@ -829,7 +790,7 @@
     "fee": 8,
     "verified_audio_seconds": 163.906417,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "你呀你呀",
@@ -842,46 +803,7 @@
     "fee": 8,
     "verified_audio_seconds": 198.133333,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
-  },
-  {
-    "name": "Summer Dream (feat. Chevy)",
-    "artist": "Kirara Magic / Chevy",
-    "url": "https://music.163.com/song/media/outer/url?id=1854644975",
-    "pic": "https://p1.music.126.net/cbgR0pR33Zf6CdAMbwu3LQ==/109951166101917271.jpg",
-    "duration": 216,
-    "source": "https://music.163.com/song?id=1854644975",
-    "netease_id": 1854644975,
-    "fee": 8,
-    "verified_audio_seconds": 216,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
-  },
-  {
-    "name": "Bubblegum Party",
-    "artist": "Chevy / Luxid",
-    "url": "https://music.163.com/song/media/outer/url?id=1982988968",
-    "pic": "https://p1.music.126.net/-y9EksPi0Wbf7coUGTGiLg==/109951167893871328.jpg",
-    "duration": 163.575,
-    "source": "https://music.163.com/song?id=1982988968",
-    "netease_id": 1982988968,
-    "fee": 8,
-    "verified_audio_seconds": 163.575465,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
-  },
-  {
-    "name": "Journey",
-    "artist": "Kirara Magic / ugumugu",
-    "url": "https://music.163.com/song/media/outer/url?id=1477825439",
-    "pic": "https://p1.music.126.net/hxhGGYClg3q4yKOQ67OCHQ==/109951165305045924.jpg",
-    "duration": 264.038,
-    "source": "https://music.163.com/song?id=1477825439",
-    "netease_id": 1477825439,
-    "fee": 8,
-    "verified_audio_seconds": 264.038095,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "别让我担心",
@@ -894,7 +816,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 240.757188,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "我的悲伤是水做的",
@@ -907,7 +829,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 225.817333,
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "不安なガレーのうた",
@@ -920,7 +842,7 @@
     "fee": 8,
     "verified_audio_seconds": 198.75,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "慢慢靠近"
+    "scene": "轻松舒展"
   },
   {
     "name": "早起歌",
@@ -1274,6 +1196,19 @@
     "scene": "轻快日常"
   },
   {
+    "name": "坎农",
+    "artist": "塞西尔",
+    "url": "https://music.163.com/song/media/outer/url?id=2044858935",
+    "pic": "https://p1.music.126.net/9Gv4ApnX9VG2ttX7UNYW9g==/109951172369840472.jpg",
+    "duration": 198.4,
+    "source": "https://music.163.com/song?id=2044858935",
+    "netease_id": 2044858935,
+    "fee": 8,
+    "verified_audio_seconds": 198.4,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "轻快日常"
+  },
+  {
     "name": "无中生友",
     "artist": "庄东茹（豆芽鱼）",
     "url": "https://music.163.com/song/media/outer/url?id=2139037104",
@@ -1443,19 +1378,6 @@
     "scene": "轻快日常"
   },
   {
-    "name": "No Roots",
-    "artist": "Alice Merton",
-    "url": "https://music.163.com/song/media/outer/url?id=444324644",
-    "pic": "https://p1.music.126.net/6w3ejK366aEXocF8R1vK_A==/109951163406353223.jpg",
-    "duration": 237.053,
-    "source": "https://music.163.com/song?id=444324644",
-    "netease_id": 444324644,
-    "fee": 8,
-    "verified_audio_seconds": 237.053333,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "轻快日常"
-  },
-  {
     "name": "All Time Low",
     "artist": "ZAYA",
     "url": "https://music.163.com/song/media/outer/url?id=1495090456",
@@ -1482,16 +1404,55 @@
     "scene": "轻快日常"
   },
   {
-    "name": "Post Malone (feat. RANI)",
-    "artist": "Sam Feldt / RANI",
-    "url": "https://music.163.com/song/media/outer/url?id=1404817945",
-    "pic": "https://p1.music.126.net/8Y-7DwL2NnmJd5kAXaUoCw==/109951164499206448.jpg",
-    "duration": 174.444,
-    "source": "https://music.163.com/song?id=1404817945",
-    "netease_id": 1404817945,
+    "name": "Summer Dream (feat. Chevy)",
+    "artist": "Kirara Magic / Chevy",
+    "url": "https://music.163.com/song/media/outer/url?id=1854644975",
+    "pic": "https://p1.music.126.net/cbgR0pR33Zf6CdAMbwu3LQ==/109951166101917271.jpg",
+    "duration": 216,
+    "source": "https://music.163.com/song?id=1854644975",
+    "netease_id": 1854644975,
     "fee": 8,
-    "verified_audio_seconds": 174.444444,
+    "verified_audio_seconds": 216,
     "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "轻快日常"
+  },
+  {
+    "name": "Bubblegum Party",
+    "artist": "Chevy / Luxid",
+    "url": "https://music.163.com/song/media/outer/url?id=1982988968",
+    "pic": "https://p1.music.126.net/-y9EksPi0Wbf7coUGTGiLg==/109951167893871328.jpg",
+    "duration": 163.575,
+    "source": "https://music.163.com/song?id=1982988968",
+    "netease_id": 1982988968,
+    "fee": 8,
+    "verified_audio_seconds": 163.575465,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "轻快日常"
+  },
+  {
+    "name": "Journey",
+    "artist": "Kirara Magic / ugumugu",
+    "url": "https://music.163.com/song/media/outer/url?id=1477825439",
+    "pic": "https://p1.music.126.net/hxhGGYClg3q4yKOQ67OCHQ==/109951165305045924.jpg",
+    "duration": 264.038,
+    "source": "https://music.163.com/song?id=1477825439",
+    "netease_id": 1477825439,
+    "fee": 8,
+    "verified_audio_seconds": 264.038095,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "轻快日常"
+  },
+  {
+    "name": "寄り酔い",
+    "artist": "和ぬか",
+    "url": "https://music.163.com/song/media/outer/url?id=1961697730",
+    "pic": "https://p2.music.126.net/SP2q-dL90EGgFSZmtLQO5w==/109951167630400253.jpg",
+    "duration": 219.173,
+    "source": "https://music.163.com/song?id=1961697730",
+    "netease_id": 1961697730,
+    "fee": 8,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "verified_audio_seconds": 219.173333,
     "scene": "轻快日常"
   },
   {
@@ -1583,7 +1544,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 171.167347,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Rain",
@@ -1596,7 +1557,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 297.819138,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "書店ガール (Positive ver.)",
@@ -1609,7 +1570,7 @@
     "fee": 0,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 196.192653,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "蜜桃物语",
@@ -1622,7 +1583,7 @@
     "fee": 0,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 170,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Bilibili x Shanghai",
@@ -1635,7 +1596,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 212,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "At The Edge",
@@ -1648,7 +1609,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 200.644535,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Sunset (Original Mix)",
@@ -1661,7 +1622,7 @@
     "fee": 0,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 200.659592,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Masked Heroes",
@@ -1674,7 +1635,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 211.240249,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Trippy Love",
@@ -1687,7 +1648,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 212.071043,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "White Magic",
@@ -1700,7 +1661,7 @@
     "fee": 0,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 225.319184,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Horizon",
@@ -1713,7 +1674,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 197.05576,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Visions",
@@ -1726,7 +1687,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 198.805964,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Colors",
@@ -1739,7 +1700,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 279.419841,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Sunburst",
@@ -1752,7 +1713,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 189.428005,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "锦里",
@@ -1765,7 +1726,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 229.931633,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "マイライフ (Instrumental)",
@@ -1778,7 +1739,7 @@
     "fee": 8,
     "verified_audio_seconds": 197.619048,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Aurora (feat. Shion)",
@@ -1791,7 +1752,7 @@
     "fee": 8,
     "verified_audio_seconds": 226.309955,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Akubi",
@@ -1804,7 +1765,7 @@
     "fee": 8,
     "verified_audio_seconds": 212,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "自己愛主義天使",
@@ -1817,7 +1778,7 @@
     "fee": 8,
     "verified_audio_seconds": 217.582426,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "明けない夜、醒めない夢 (feat. nicamoq)",
@@ -1830,7 +1791,7 @@
     "fee": 8,
     "verified_audio_seconds": 231.562494,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "SaySo",
@@ -1843,7 +1804,7 @@
     "fee": 0,
     "verified_audio_seconds": 238.65576,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "我愛你-上海蟹-",
@@ -1856,7 +1817,7 @@
     "fee": 8,
     "verified_audio_seconds": 113.89825,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Navy (feat. 雄之助 & はるまきごはん)",
@@ -1869,7 +1830,7 @@
     "fee": 8,
     "verified_audio_seconds": 205.190854,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "惑星ループ（行星环）（翻自 初音ミク）",
@@ -1882,7 +1843,7 @@
     "fee": 0,
     "verified_audio_seconds": 195.213061,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "春を告げる",
@@ -1895,7 +1856,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 196.497347,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "今をかける少女",
@@ -1908,7 +1869,7 @@
     "fee": 0,
     "verified_audio_seconds": 263.484082,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "宇宙のこども",
@@ -1921,7 +1882,7 @@
     "fee": 8,
     "verified_audio_seconds": 363.72,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "砂のこども",
@@ -1934,7 +1895,7 @@
     "fee": 8,
     "verified_audio_seconds": 270.026667,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Yellow",
@@ -1947,7 +1908,7 @@
     "fee": 8,
     "verified_audio_seconds": 179.09551,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "神のまにまに",
@@ -1960,7 +1921,7 @@
     "fee": 0,
     "verified_audio_seconds": 254.354286,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Traffic Light",
@@ -1973,7 +1934,7 @@
     "fee": 8,
     "verified_audio_seconds": 163.695669,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Used To",
@@ -1986,7 +1947,33 @@
     "fee": 0,
     "verified_audio_seconds": 159.025828,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
+  },
+  {
+    "name": "No Roots",
+    "artist": "Alice Merton",
+    "url": "https://music.163.com/song/media/outer/url?id=444324644",
+    "pic": "https://p1.music.126.net/6w3ejK366aEXocF8R1vK_A==/109951163406353223.jpg",
+    "duration": 237.053,
+    "source": "https://music.163.com/song?id=444324644",
+    "netease_id": 444324644,
+    "fee": 8,
+    "verified_audio_seconds": 237.053333,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "节奏渐强"
+  },
+  {
+    "name": "Post Malone (feat. RANI)",
+    "artist": "Sam Feldt / RANI",
+    "url": "https://music.163.com/song/media/outer/url?id=1404817945",
+    "pic": "https://p1.music.126.net/8Y-7DwL2NnmJd5kAXaUoCw==/109951164499206448.jpg",
+    "duration": 174.444,
+    "source": "https://music.163.com/song?id=1404817945",
+    "netease_id": 1404817945,
+    "fee": 8,
+    "verified_audio_seconds": 174.444444,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "节奏渐强"
   },
   {
     "name": "Sun Goes Down",
@@ -1999,7 +1986,7 @@
     "fee": 8,
     "verified_audio_seconds": 189,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Vision",
@@ -2012,7 +1999,7 @@
     "fee": 8,
     "verified_audio_seconds": 254.746122,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Betty Swing",
@@ -2025,7 +2012,7 @@
     "fee": 8,
     "verified_audio_seconds": 187.8261,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Coming Home",
@@ -2038,7 +2025,7 @@
     "fee": 8,
     "verified_audio_seconds": 194.062517,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Run Free (feat. IVIE)",
@@ -2051,7 +2038,7 @@
     "fee": 8,
     "verified_audio_seconds": 170.620227,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Here With Me (feat. CHVRCHES)",
@@ -2064,7 +2051,7 @@
     "fee": 8,
     "verified_audio_seconds": 156.346667,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Cradles",
@@ -2077,7 +2064,7 @@
     "fee": 8,
     "verified_audio_seconds": 209.829021,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "温泉わくわくしんちゃん",
@@ -2090,7 +2077,7 @@
     "fee": 0,
     "verified_audio_seconds": 39.119438,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "鬼火の童(お囃子バージョン)",
@@ -2103,7 +2090,7 @@
     "fee": 0,
     "verified_audio_seconds": 44.199184,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "偷功",
@@ -2116,7 +2103,7 @@
     "fee": 0,
     "verified_audio_seconds": 93.380658,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "太空旅行 (feat. 熊子)",
@@ -2129,7 +2116,7 @@
     "fee": 8,
     "verified_audio_seconds": 195.488912,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "ハート111",
@@ -2142,7 +2129,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 112.152381,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "ねえ、ダリア (feat. 相沢)",
@@ -2155,7 +2142,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 170.149252,
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "え！？やば、、、、",
@@ -2168,7 +2155,7 @@
     "fee": 8,
     "verified_audio_seconds": 148.28125,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "「ねえ！○○ちゃんまだぁ〜？？？？」",
@@ -2181,7 +2168,7 @@
     "fee": 8,
     "verified_audio_seconds": 173.363,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "跟着节拍走"
+    "scene": "节奏渐强"
   },
   {
     "name": "Midnight Call",
@@ -2194,7 +2181,7 @@
     "fee": 8,
     "verified_audio_seconds": 210.341383,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "In My Room (feat. KMNZ LIZ)",
@@ -2207,7 +2194,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 168,
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "カタコト",
@@ -2220,7 +2207,7 @@
     "fee": 8,
     "verified_audio_seconds": 158.888912,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "冬夏橙 (feat. 平葵)",
@@ -2233,7 +2220,7 @@
     "fee": 8,
     "verified_audio_seconds": 199.772729,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "独りじゃない",
@@ -2246,7 +2233,7 @@
     "fee": 8,
     "verified_audio_seconds": 109.429932,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "山脚",
@@ -2259,7 +2246,7 @@
     "fee": 8,
     "verified_audio_seconds": 196.604667,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "花灯俏",
@@ -2272,7 +2259,7 @@
     "fee": 8,
     "verified_audio_seconds": 176,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "比奇堡的山上没有花",
@@ -2285,7 +2272,7 @@
     "fee": 0,
     "verified_audio_seconds": 142.333333,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "癫选打工人",
@@ -2298,7 +2285,7 @@
     "fee": 8,
     "verified_audio_seconds": 160.875,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "我是卷王",
@@ -2311,7 +2298,7 @@
     "fee": 8,
     "verified_audio_seconds": 150.857146,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "爆竹噼里啪啦BOOM",
@@ -2324,7 +2311,7 @@
     "fee": 8,
     "verified_audio_seconds": 170,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "Lutra",
@@ -2337,7 +2324,7 @@
     "fee": 8,
     "verified_audio_seconds": 178.574667,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "20",
@@ -2350,20 +2337,7 @@
     "fee": 8,
     "verified_audio_seconds": 204,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
-  },
-  {
-    "name": "寄り酔い",
-    "artist": "和ぬか",
-    "url": "https://music.163.com/song/media/outer/url?id=1961697730",
-    "pic": "https://p2.music.126.net/SP2q-dL90EGgFSZmtLQO5w==/109951167630400253.jpg",
-    "duration": 219.173,
-    "source": "https://music.163.com/song?id=1961697730",
-    "netease_id": 1961697730,
-    "fee": 8,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "verified_audio_seconds": 219.173333,
-    "scene": "话说快一点"
+    "scene": "节奏渐强"
   },
   {
     "name": "i have no friends",
@@ -2376,163 +2350,7 @@
     "fee": 8,
     "verified_audio_seconds": 99.14675,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "话说快一点"
-  },
-  {
-    "name": "反击(Counter Attack)",
-    "artist": "Cynthia_祁言 / BUTON",
-    "url": "https://music.163.com/song/media/outer/url?id=3433427007",
-    "pic": "https://p2.music.126.net/ibdFJXr14Pa8UDKXmnNTow==/109951173904970592.jpg",
-    "duration": 126.857,
-    "source": "https://music.163.com/song?id=3433427007",
-    "netease_id": 3433427007,
-    "fee": 8,
-    "verified_audio_seconds": 126.857146,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "Lighting (Phonk Drum)",
-    "artist": "MIRBRO / SEVENOP / XloveSF",
-    "url": "https://music.163.com/song/media/outer/url?id=2612746628",
-    "pic": "https://p2.music.126.net/ddv7-pKvzeu_2xU4spBtwQ==/109951169830076229.jpg",
-    "duration": 131.75,
-    "source": "https://music.163.com/song?id=2612746628",
-    "netease_id": 2612746628,
-    "fee": 8,
-    "verified_audio_seconds": 131.75,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "dreams",
-    "artist": "dxnger.",
-    "url": "https://music.163.com/song/media/outer/url?id=2073372444",
-    "pic": "https://p2.music.126.net/2l3hTSF1i52PmrcvhIqtmA==/109951168842266223.jpg",
-    "duration": 150.857,
-    "source": "https://music.163.com/song?id=2073372444",
-    "netease_id": 2073372444,
-    "fee": 8,
-    "verified_audio_seconds": 150.857143,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "ギジコイ",
-    "artist": "浜野はるき",
-    "url": "https://music.163.com/song/media/outer/url?id=3322857829",
-    "pic": "https://p2.music.126.net/8tdrUCSoH3ZO-3kxz4S7Zw==/109951172356926313.jpg",
-    "duration": 216.875,
-    "source": "https://music.163.com/song?id=3322857829",
-    "netease_id": 3322857829,
-    "fee": 8,
-    "verified_audio_seconds": 216.875,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "はいよろこんで",
-    "artist": "こっちのけんと",
-    "url": "https://music.163.com/song/media/outer/url?id=2154219378",
-    "pic": "https://p2.music.126.net/_cqLAaqEBJnR_stKbnuE5g==/109951169575235469.jpg",
-    "duration": 161.632,
-    "source": "https://music.163.com/song?id=2154219378",
-    "netease_id": 2154219378,
-    "fee": 8,
-    "verified_audio_seconds": 161.632667,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "あっけなく、世界は (feat. iiマ)",
-    "artist": "遼遼 / iiマ",
-    "url": "https://music.163.com/song/media/outer/url?id=2031170908",
-    "pic": "https://p2.music.126.net/nG4ONdLU-p4iKpGPkUXx8Q==/109951168476363494.jpg",
-    "duration": 188.437,
-    "source": "https://music.163.com/song?id=2031170908",
-    "netease_id": 2031170908,
-    "fee": 8,
-    "verified_audio_seconds": 188.4375,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "ウミユリ海底譚",
-    "artist": "鹿乃",
-    "url": "https://music.163.com/song/media/outer/url?id=537854738",
-    "pic": "https://p2.music.126.net/iLcmytETSkZgd8xcGVEO5A==/109951163200361748.jpg",
-    "duration": 209.92,
-    "source": "https://music.163.com/song?id=537854738",
-    "netease_id": 537854738,
-    "fee": 0,
-    "verified_audio_seconds": 209.92,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "ずっとシットコム",
-    "artist": "natsumi / ヒトリヨブランコ",
-    "url": "https://music.163.com/song/media/outer/url?id=1985015584",
-    "pic": "https://p2.music.126.net/Oo7deCOTQlLShWnlcfTo-g==/109951167914303104.jpg",
-    "duration": 217.708,
-    "source": "https://music.163.com/song?id=1985015584",
-    "netease_id": 1985015584,
-    "fee": 8,
-    "verified_audio_seconds": 217.708118,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "もうどくちゅうい",
-    "artist": "でんの子P / 蒼姫ラピス",
-    "url": "https://music.163.com/song/media/outer/url?id=1805381913",
-    "pic": "https://p1.music.126.net/FM6fZvJCUL3mf828teqF3A==/109951172525705120.jpg",
-    "duration": 169.201,
-    "source": "https://music.163.com/song?id=1805381913",
-    "netease_id": 1805381913,
-    "fee": 8,
-    "verified_audio_seconds": 169.201134,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "想像フォレスト",
-    "artist": "鹿乃",
-    "url": "https://music.163.com/song/media/outer/url?id=1334399698",
-    "pic": "https://p1.music.126.net/wuTPy1akYWTeYej6blA06g==/109951163734962039.jpg",
-    "duration": 272.559,
-    "source": "https://music.163.com/song?id=1334399698",
-    "netease_id": 1334399698,
-    "fee": 0,
-    "verified_audio_seconds": 272.559292,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "六兆年と一夜物語",
-    "artist": "鹿乃",
-    "url": "https://music.163.com/song/media/outer/url?id=1334398675",
-    "pic": "https://p1.music.126.net/wuTPy1akYWTeYej6blA06g==/109951163734962039.jpg",
-    "duration": 222.209,
-    "source": "https://music.163.com/song?id=1334398675",
-    "netease_id": 1334398675,
-    "fee": 0,
-    "verified_audio_seconds": 222.209521,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "ちきゅう大爆発",
-    "artist": "P丸様。 / ピノキオピー",
-    "url": "https://music.163.com/song/media/outer/url?id=1985010166",
-    "pic": "https://p1.music.126.net/El9_PCejmBcfO5RLz8qlmg==/109951167914233841.jpg",
-    "duration": 195.373,
-    "source": "https://music.163.com/song?id=1985010166",
-    "netease_id": 1985010166,
-    "fee": 8,
-    "verified_audio_seconds": 195.373333,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
+    "scene": "节奏渐强"
   },
   {
     "name": "ロストアンブレラ",
@@ -2545,241 +2363,7 @@
     "fee": 8,
     "verified_audio_seconds": 204.497619,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "神っぽいな",
-    "artist": "ピノキオピー / 初音ミク",
-    "url": "https://music.163.com/song/media/outer/url?id=1878313261",
-    "pic": "https://p1.music.126.net/Gr4uK7UAQOpi6Ocpk8gDrQ==/109951166396172607.jpg",
-    "duration": 203.76,
-    "source": "https://music.163.com/song?id=1878313261",
-    "netease_id": 1878313261,
-    "fee": 8,
-    "verified_audio_seconds": 203.760431,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "粛聖!! ロリ神レクイエム☆",
-    "artist": "しぐれうい",
-    "url": "https://music.163.com/song/media/outer/url?id=2105652566",
-    "pic": "https://p1.music.126.net/vmEg_kUsGBh7gQHijvfB2w==/109951169137634836.jpg",
-    "duration": 275.005,
-    "source": "https://music.163.com/song?id=2105652566",
-    "netease_id": 2105652566,
-    "fee": 0,
-    "verified_audio_seconds": 275.005542,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "大大大大大好きな君へ♡",
-    "artist": "本渡楓 / 富田美憂 / 長縄まりあ / 瀬戸麻沙美 / 朝井彩加",
-    "url": "https://music.163.com/song/media/outer/url?id=2110680601",
-    "pic": "https://p2.music.126.net/pXsEfztFYLH3USc8waUD2g==/109951171997720321.jpg",
-    "duration": 227.766,
-    "source": "https://music.163.com/song?id=2110680601",
-    "netease_id": 2110680601,
-    "fee": 8,
-    "verified_audio_seconds": 227.766667,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "スイートサイン",
-    "artist": "岬なこ",
-    "url": "https://music.163.com/song/media/outer/url?id=2092249824",
-    "pic": "https://p2.music.126.net/SHEZMvqtPbL7BPyoXC2Fjw==/109951168993702458.jpg",
-    "duration": 205.237,
-    "source": "https://music.163.com/song?id=2092249824",
-    "netease_id": 2092249824,
-    "fee": 0,
-    "verified_audio_seconds": 205.237417,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "シネマ (feat. 小豆沢こはね&白石杏&東雲彰人&青柳冬弥&KAITO)",
-    "artist": "Ayase / Vivid BAD SQUAD / KAITO",
-    "url": "https://music.163.com/song/media/outer/url?id=1894065144",
-    "pic": "https://p1.music.126.net/wSCDTv2c6F6p6gWWKef1Sw==/109951166609202580.jpg",
-    "duration": 211,
-    "source": "https://music.163.com/song?id=1894065144",
-    "netease_id": 1894065144,
-    "fee": 8,
-    "verified_audio_seconds": 211,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "生きる",
-    "artist": "吐息 / v flower / Arh",
-    "url": "https://music.163.com/song/media/outer/url?id=1813850521",
-    "pic": "https://p1.music.126.net/GyxUk69XSr4_C4a_5DqJxQ==/109951165646990771.jpg",
-    "duration": 172.849,
-    "source": "https://music.163.com/song?id=1813850521",
-    "netease_id": 1813850521,
-    "fee": 0,
-    "verified_audio_seconds": 172.849342,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "ラヴィット",
-    "artist": "ピノキオピー / 初音ミク",
-    "url": "https://music.163.com/song/media/outer/url?id=1825037926",
-    "pic": "https://p1.music.126.net/SJ8vHgu99V4FuZA1VjE8bg==/109951165780056107.jpg",
-    "duration": 218.068,
-    "source": "https://music.163.com/song?id=1825037926",
-    "netease_id": 1825037926,
-    "fee": 8,
-    "verified_audio_seconds": 218.068957,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "追憶 (feat. nakotanmaru)",
-    "artist": "PIKASONIC / なこたんまる",
-    "url": "https://music.163.com/song/media/outer/url?id=1869161372",
-    "pic": "https://p1.music.126.net/o-vKXEDYyx_IfqljRvJIpg==/109951166279122045.jpg",
-    "duration": 249,
-    "source": "https://music.163.com/song?id=1869161372",
-    "netease_id": 1869161372,
-    "fee": 8,
-    "verified_audio_seconds": 249.000249,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "タイムパラドックス",
-    "artist": "森羅万象",
-    "url": "https://music.163.com/song/media/outer/url?id=2685882285",
-    "pic": "https://p1.music.126.net/fxEQtYTTs8eXwwFMmEEk9Q==/109951173518411056.jpg",
-    "duration": 270.121,
-    "source": "https://music.163.com/song?id=2685882285",
-    "netease_id": 2685882285,
-    "fee": 8,
-    "verified_audio_seconds": 270.121678,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "ハンマーを電波ソングにしてみた",
-    "artist": "Kana",
-    "url": "https://music.163.com/song/media/outer/url?id=472137233",
-    "pic": "https://p1.music.126.net/XNn4Hss5T8yzAvfVz5mlCg==/109951166152877465.jpg",
-    "duration": 147.888,
-    "source": "https://music.163.com/song?id=472137233",
-    "netease_id": 472137233,
-    "fee": 0,
-    "verified_audio_seconds": 147.892245,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "needLe (feat. 星乃一歌&天馬咲希&望月穂波&日野森志歩&初音ミク)",
-    "artist": "DECO*27 / Leo/need / 初音ミク",
-    "url": "https://music.163.com/song/media/outer/url?id=1848243530",
-    "pic": "https://p1.music.126.net/RqhCPU0UGabg3S2nAwMMfw==/109951166035859639.jpg",
-    "duration": 227,
-    "source": "https://music.163.com/song?id=1848243530",
-    "netease_id": 1848243530,
-    "fee": 8,
-    "verified_audio_seconds": 227,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "ねぇねぇねぇ。",
-    "artist": "ピノキオピー / 鏡音リン / 初音ミク",
-    "url": "https://music.163.com/song/media/outer/url?id=1859603835",
-    "pic": "https://p1.music.126.net/ScwYuq88dnahampgDQ9Hxw==/109951166158713797.jpg",
-    "duration": 210.607,
-    "source": "https://music.163.com/song?id=1859603835",
-    "netease_id": 1859603835,
-    "fee": 8,
-    "verified_audio_seconds": 210.607528,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "過去に囚われている",
-    "artist": "ツユ",
-    "url": "https://music.163.com/song/media/outer/url?id=1824982177",
-    "pic": "https://p1.music.126.net/nrLlp4F-sz_rC-osAlAgCw==/109951165779480390.jpg",
-    "duration": 229.333,
-    "source": "https://music.163.com/song?id=1824982177",
-    "netease_id": 1824982177,
-    "fee": 8,
-    "verified_audio_seconds": 229.333107,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "進め！そっちだ！",
-    "artist": "和ぬか",
-    "url": "https://music.163.com/song/media/outer/url?id=1911170342",
-    "pic": "https://p1.music.126.net/zccc2GZDl771GVmI1sWNJg==/109951166921340819.jpg",
-    "duration": 194.823,
-    "source": "https://music.163.com/song?id=1911170342",
-    "netease_id": 1911170342,
-    "fee": 8,
-    "verified_audio_seconds": 194.823537,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "snooze (feat. SHIKI)",
-    "artist": "wotaku / SHIKI",
-    "url": "https://music.163.com/song/media/outer/url?id=1873855825",
-    "pic": "https://p1.music.126.net/TUZNxthvHuRmgFBF7b4r3g==/109951166334540821.jpg",
-    "duration": 178,
-    "source": "https://music.163.com/song?id=1873855825",
-    "netease_id": 1873855825,
-    "fee": 8,
-    "verified_audio_seconds": 178.000021,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "Believe in You",
-    "artist": "nonoc",
-    "url": "https://music.163.com/song/media/outer/url?id=1964101508",
-    "pic": "https://p1.music.126.net/3KzWKSZ2A1e6MTaS1-nZRw==/109951171000240212.jpg",
-    "duration": 279.333,
-    "source": "https://music.163.com/song?id=1964101508",
-    "netease_id": 1964101508,
-    "fee": 8,
-    "verified_audio_seconds": 279.333333,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "かくれんぼっち",
-    "artist": "ツユ",
-    "url": "https://music.163.com/song/media/outer/url?id=1824990703",
-    "pic": "https://p1.music.126.net/rvTHAVHE2mDC_G723vxJ8Q==/109951165779523099.jpg",
-    "duration": 193.845,
-    "source": "https://music.163.com/song?id=1824990703",
-    "netease_id": 1824990703,
-    "fee": 8,
-    "verified_audio_seconds": 193.845964,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "深海少女",
-    "artist": "ゆうゆ / 初音ミク",
-    "url": "https://music.163.com/song/media/outer/url?id=22716877",
-    "pic": "https://p1.music.126.net/lwEzMvAV85VnXGSSwP97lA==/868614185967120.jpg",
-    "duration": 205.6,
-    "source": "https://music.163.com/song?id=22716877",
-    "netease_id": 22716877,
-    "fee": 0,
-    "verified_audio_seconds": 205.6,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
+    "scene": "节奏渐强"
   },
   {
     "name": "ハレハレヤ",
@@ -2792,7 +2376,345 @@
     "fee": 0,
     "verified_audio_seconds": 209.506667,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
+    "scene": "节奏渐强"
+  },
+  {
+    "name": "snooze (feat. SHIKI)",
+    "artist": "wotaku / SHIKI",
+    "url": "https://music.163.com/song/media/outer/url?id=1873855825",
+    "pic": "https://p1.music.126.net/TUZNxthvHuRmgFBF7b4r3g==/109951166334540821.jpg",
+    "duration": 178,
+    "source": "https://music.163.com/song?id=1873855825",
+    "netease_id": 1873855825,
+    "fee": 8,
+    "verified_audio_seconds": 178.000021,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "节奏渐强"
+  },
+  {
+    "name": "ギジコイ",
+    "artist": "浜野はるき",
+    "url": "https://music.163.com/song/media/outer/url?id=3322857829",
+    "pic": "https://p2.music.126.net/8tdrUCSoH3ZO-3kxz4S7Zw==/109951172356926313.jpg",
+    "duration": 216.875,
+    "source": "https://music.163.com/song?id=3322857829",
+    "netease_id": 3322857829,
+    "fee": 8,
+    "verified_audio_seconds": 216.875,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "はいよろこんで",
+    "artist": "こっちのけんと",
+    "url": "https://music.163.com/song/media/outer/url?id=2154219378",
+    "pic": "https://p2.music.126.net/_cqLAaqEBJnR_stKbnuE5g==/109951169575235469.jpg",
+    "duration": 161.632,
+    "source": "https://music.163.com/song?id=2154219378",
+    "netease_id": 2154219378,
+    "fee": 8,
+    "verified_audio_seconds": 161.632667,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "あっけなく、世界は (feat. iiマ)",
+    "artist": "遼遼 / iiマ",
+    "url": "https://music.163.com/song/media/outer/url?id=2031170908",
+    "pic": "https://p2.music.126.net/nG4ONdLU-p4iKpGPkUXx8Q==/109951168476363494.jpg",
+    "duration": 188.437,
+    "source": "https://music.163.com/song?id=2031170908",
+    "netease_id": 2031170908,
+    "fee": 8,
+    "verified_audio_seconds": 188.4375,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "ウミユリ海底譚",
+    "artist": "鹿乃",
+    "url": "https://music.163.com/song/media/outer/url?id=537854738",
+    "pic": "https://p2.music.126.net/iLcmytETSkZgd8xcGVEO5A==/109951163200361748.jpg",
+    "duration": 209.92,
+    "source": "https://music.163.com/song?id=537854738",
+    "netease_id": 537854738,
+    "fee": 0,
+    "verified_audio_seconds": 209.92,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "ずっとシットコム",
+    "artist": "natsumi / ヒトリヨブランコ",
+    "url": "https://music.163.com/song/media/outer/url?id=1985015584",
+    "pic": "https://p2.music.126.net/Oo7deCOTQlLShWnlcfTo-g==/109951167914303104.jpg",
+    "duration": 217.708,
+    "source": "https://music.163.com/song?id=1985015584",
+    "netease_id": 1985015584,
+    "fee": 8,
+    "verified_audio_seconds": 217.708118,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "もうどくちゅうい",
+    "artist": "でんの子P / 蒼姫ラピス",
+    "url": "https://music.163.com/song/media/outer/url?id=1805381913",
+    "pic": "https://p1.music.126.net/FM6fZvJCUL3mf828teqF3A==/109951172525705120.jpg",
+    "duration": 169.201,
+    "source": "https://music.163.com/song?id=1805381913",
+    "netease_id": 1805381913,
+    "fee": 8,
+    "verified_audio_seconds": 169.201134,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "想像フォレスト",
+    "artist": "鹿乃",
+    "url": "https://music.163.com/song/media/outer/url?id=1334399698",
+    "pic": "https://p1.music.126.net/wuTPy1akYWTeYej6blA06g==/109951163734962039.jpg",
+    "duration": 272.559,
+    "source": "https://music.163.com/song?id=1334399698",
+    "netease_id": 1334399698,
+    "fee": 0,
+    "verified_audio_seconds": 272.559292,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "六兆年と一夜物語",
+    "artist": "鹿乃",
+    "url": "https://music.163.com/song/media/outer/url?id=1334398675",
+    "pic": "https://p1.music.126.net/wuTPy1akYWTeYej6blA06g==/109951163734962039.jpg",
+    "duration": 222.209,
+    "source": "https://music.163.com/song?id=1334398675",
+    "netease_id": 1334398675,
+    "fee": 0,
+    "verified_audio_seconds": 222.209521,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "ちきゅう大爆発",
+    "artist": "P丸様。 / ピノキオピー",
+    "url": "https://music.163.com/song/media/outer/url?id=1985010166",
+    "pic": "https://p1.music.126.net/El9_PCejmBcfO5RLz8qlmg==/109951167914233841.jpg",
+    "duration": 195.373,
+    "source": "https://music.163.com/song?id=1985010166",
+    "netease_id": 1985010166,
+    "fee": 8,
+    "verified_audio_seconds": 195.373333,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "神っぽいな",
+    "artist": "ピノキオピー / 初音ミク",
+    "url": "https://music.163.com/song/media/outer/url?id=1878313261",
+    "pic": "https://p1.music.126.net/Gr4uK7UAQOpi6Ocpk8gDrQ==/109951166396172607.jpg",
+    "duration": 203.76,
+    "source": "https://music.163.com/song?id=1878313261",
+    "netease_id": 1878313261,
+    "fee": 8,
+    "verified_audio_seconds": 203.760431,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "粛聖!! ロリ神レクイエム☆",
+    "artist": "しぐれうい",
+    "url": "https://music.163.com/song/media/outer/url?id=2105652566",
+    "pic": "https://p1.music.126.net/vmEg_kUsGBh7gQHijvfB2w==/109951169137634836.jpg",
+    "duration": 275.005,
+    "source": "https://music.163.com/song?id=2105652566",
+    "netease_id": 2105652566,
+    "fee": 0,
+    "verified_audio_seconds": 275.005542,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "大大大大大好きな君へ♡",
+    "artist": "本渡楓 / 富田美憂 / 長縄まりあ / 瀬戸麻沙美 / 朝井彩加",
+    "url": "https://music.163.com/song/media/outer/url?id=2110680601",
+    "pic": "https://p2.music.126.net/pXsEfztFYLH3USc8waUD2g==/109951171997720321.jpg",
+    "duration": 227.766,
+    "source": "https://music.163.com/song?id=2110680601",
+    "netease_id": 2110680601,
+    "fee": 8,
+    "verified_audio_seconds": 227.766667,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "スイートサイン",
+    "artist": "岬なこ",
+    "url": "https://music.163.com/song/media/outer/url?id=2092249824",
+    "pic": "https://p2.music.126.net/SHEZMvqtPbL7BPyoXC2Fjw==/109951168993702458.jpg",
+    "duration": 205.237,
+    "source": "https://music.163.com/song?id=2092249824",
+    "netease_id": 2092249824,
+    "fee": 0,
+    "verified_audio_seconds": 205.237417,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "シネマ (feat. 小豆沢こはね&白石杏&東雲彰人&青柳冬弥&KAITO)",
+    "artist": "Ayase / Vivid BAD SQUAD / KAITO",
+    "url": "https://music.163.com/song/media/outer/url?id=1894065144",
+    "pic": "https://p1.music.126.net/wSCDTv2c6F6p6gWWKef1Sw==/109951166609202580.jpg",
+    "duration": 211,
+    "source": "https://music.163.com/song?id=1894065144",
+    "netease_id": 1894065144,
+    "fee": 8,
+    "verified_audio_seconds": 211,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "生きる",
+    "artist": "吐息 / v flower / Arh",
+    "url": "https://music.163.com/song/media/outer/url?id=1813850521",
+    "pic": "https://p1.music.126.net/GyxUk69XSr4_C4a_5DqJxQ==/109951165646990771.jpg",
+    "duration": 172.849,
+    "source": "https://music.163.com/song?id=1813850521",
+    "netease_id": 1813850521,
+    "fee": 0,
+    "verified_audio_seconds": 172.849342,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "ラヴィット",
+    "artist": "ピノキオピー / 初音ミク",
+    "url": "https://music.163.com/song/media/outer/url?id=1825037926",
+    "pic": "https://p1.music.126.net/SJ8vHgu99V4FuZA1VjE8bg==/109951165780056107.jpg",
+    "duration": 218.068,
+    "source": "https://music.163.com/song?id=1825037926",
+    "netease_id": 1825037926,
+    "fee": 8,
+    "verified_audio_seconds": 218.068957,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "追憶 (feat. nakotanmaru)",
+    "artist": "PIKASONIC / なこたんまる",
+    "url": "https://music.163.com/song/media/outer/url?id=1869161372",
+    "pic": "https://p1.music.126.net/o-vKXEDYyx_IfqljRvJIpg==/109951166279122045.jpg",
+    "duration": 249,
+    "source": "https://music.163.com/song?id=1869161372",
+    "netease_id": 1869161372,
+    "fee": 8,
+    "verified_audio_seconds": 249.000249,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "タイムパラドックス",
+    "artist": "森羅万象",
+    "url": "https://music.163.com/song/media/outer/url?id=2685882285",
+    "pic": "https://p1.music.126.net/fxEQtYTTs8eXwwFMmEEk9Q==/109951173518411056.jpg",
+    "duration": 270.121,
+    "source": "https://music.163.com/song?id=2685882285",
+    "netease_id": 2685882285,
+    "fee": 8,
+    "verified_audio_seconds": 270.121678,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "ハンマーを電波ソングにしてみた",
+    "artist": "Kana",
+    "url": "https://music.163.com/song/media/outer/url?id=472137233",
+    "pic": "https://p1.music.126.net/XNn4Hss5T8yzAvfVz5mlCg==/109951166152877465.jpg",
+    "duration": 147.888,
+    "source": "https://music.163.com/song?id=472137233",
+    "netease_id": 472137233,
+    "fee": 0,
+    "verified_audio_seconds": 147.892245,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "needLe (feat. 星乃一歌&天馬咲希&望月穂波&日野森志歩&初音ミク)",
+    "artist": "DECO*27 / Leo/need / 初音ミク",
+    "url": "https://music.163.com/song/media/outer/url?id=1848243530",
+    "pic": "https://p1.music.126.net/RqhCPU0UGabg3S2nAwMMfw==/109951166035859639.jpg",
+    "duration": 227,
+    "source": "https://music.163.com/song?id=1848243530",
+    "netease_id": 1848243530,
+    "fee": 8,
+    "verified_audio_seconds": 227,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "ねぇねぇねぇ。",
+    "artist": "ピノキオピー / 鏡音リン / 初音ミク",
+    "url": "https://music.163.com/song/media/outer/url?id=1859603835",
+    "pic": "https://p1.music.126.net/ScwYuq88dnahampgDQ9Hxw==/109951166158713797.jpg",
+    "duration": 210.607,
+    "source": "https://music.163.com/song?id=1859603835",
+    "netease_id": 1859603835,
+    "fee": 8,
+    "verified_audio_seconds": 210.607528,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "過去に囚われている",
+    "artist": "ツユ",
+    "url": "https://music.163.com/song/media/outer/url?id=1824982177",
+    "pic": "https://p1.music.126.net/nrLlp4F-sz_rC-osAlAgCw==/109951165779480390.jpg",
+    "duration": 229.333,
+    "source": "https://music.163.com/song?id=1824982177",
+    "netease_id": 1824982177,
+    "fee": 8,
+    "verified_audio_seconds": 229.333107,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "進め！そっちだ！",
+    "artist": "和ぬか",
+    "url": "https://music.163.com/song/media/outer/url?id=1911170342",
+    "pic": "https://p1.music.126.net/zccc2GZDl771GVmI1sWNJg==/109951166921340819.jpg",
+    "duration": 194.823,
+    "source": "https://music.163.com/song?id=1911170342",
+    "netease_id": 1911170342,
+    "fee": 8,
+    "verified_audio_seconds": 194.823537,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "かくれんぼっち",
+    "artist": "ツユ",
+    "url": "https://music.163.com/song/media/outer/url?id=1824990703",
+    "pic": "https://p1.music.126.net/rvTHAVHE2mDC_G723vxJ8Q==/109951165779523099.jpg",
+    "duration": 193.845,
+    "source": "https://music.163.com/song?id=1824990703",
+    "netease_id": 1824990703,
+    "fee": 8,
+    "verified_audio_seconds": 193.845964,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "深海少女",
+    "artist": "ゆうゆ / 初音ミク",
+    "url": "https://music.163.com/song/media/outer/url?id=22716877",
+    "pic": "https://p1.music.126.net/lwEzMvAV85VnXGSSwP97lA==/868614185967120.jpg",
+    "duration": 205.6,
+    "source": "https://music.163.com/song?id=22716877",
+    "netease_id": 22716877,
+    "fee": 0,
+    "verified_audio_seconds": 205.6,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
   },
   {
     "name": "なにやってもうまくいかない (feat.asmi)",
@@ -2805,7 +2727,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 148.022676,
-    "scene": "尽兴再出发"
+    "scene": "高能收尾"
   },
   {
     "name": "九九八十一",
@@ -2818,33 +2740,7 @@
     "fee": 8,
     "verified_audio_seconds": 282.488163,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "Dawn (黎明将至)",
-    "artist": "三角洲行动 / Lithium Done",
-    "url": "https://music.163.com/song/media/outer/url?id=2635604273",
-    "pic": "https://p2.music.126.net/TGkyRWFROgBq-KquGM4itg==/109951170035458235.jpg",
-    "duration": 242.823,
-    "source": "https://music.163.com/song?id=2635604273",
-    "netease_id": 2635604273,
-    "fee": 8,
-    "verified_audio_seconds": 242.823375,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "坎农",
-    "artist": "塞西尔",
-    "url": "https://music.163.com/song/media/outer/url?id=2044858935",
-    "pic": "https://p1.music.126.net/9Gv4ApnX9VG2ttX7UNYW9g==/109951172369840472.jpg",
-    "duration": 198.4,
-    "source": "https://music.163.com/song?id=2044858935",
-    "netease_id": 2044858935,
-    "fee": 8,
-    "verified_audio_seconds": 198.4,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
+    "scene": "高能收尾"
   },
   {
     "name": "咲き誇れ",
@@ -2857,7 +2753,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 246.850583,
-    "scene": "尽兴再出发"
+    "scene": "高能收尾"
   },
   {
     "name": "愛♡スクリ～ム！",
@@ -2870,7 +2766,7 @@
     "fee": 8,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 262.106667,
-    "scene": "尽兴再出发"
+    "scene": "高能收尾"
   },
   {
     "name": "あの夏に咲け",
@@ -2883,20 +2779,7 @@
     "fee": 0,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "verified_audio_seconds": 258.88,
-    "scene": "尽兴再出发"
-  },
-  {
-    "name": "我和我的祖国",
-    "artist": "中央乐团合唱团",
-    "url": "https://music.163.com/song/media/outer/url?id=1304261116",
-    "pic": "https://p1.music.126.net/w0viJOXZgoULFGQeCdA3xw==/109951163497243319.jpg",
-    "duration": 182.253,
-    "source": "https://music.163.com/song?id=1304261116",
-    "netease_id": 1304261116,
-    "fee": 8,
-    "verified_audio_seconds": 182.253333,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
+    "scene": "高能收尾"
   },
   {
     "name": "何人继其踪",
@@ -2909,7 +2792,7 @@
     "fee": 0,
     "verified_audio_seconds": 272.87675,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
+    "scene": "高能收尾"
   },
   {
     "name": "我家里有蜘蛛！！！",
@@ -2922,6 +2805,58 @@
     "fee": 0,
     "verified_audio_seconds": 144,
     "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "尽兴再出发"
+    "scene": "高能收尾"
+  },
+  {
+    "name": "Dawn (黎明将至)",
+    "artist": "三角洲行动 / Lithium Done",
+    "url": "https://music.163.com/song/media/outer/url?id=2635604273",
+    "pic": "https://p2.music.126.net/TGkyRWFROgBq-KquGM4itg==/109951170035458235.jpg",
+    "duration": 242.823,
+    "source": "https://music.163.com/song?id=2635604273",
+    "netease_id": 2635604273,
+    "fee": 8,
+    "verified_audio_seconds": 242.823375,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "反击(Counter Attack)",
+    "artist": "Cynthia_祁言 / BUTON",
+    "url": "https://music.163.com/song/media/outer/url?id=3433427007",
+    "pic": "https://p2.music.126.net/ibdFJXr14Pa8UDKXmnNTow==/109951173904970592.jpg",
+    "duration": 126.857,
+    "source": "https://music.163.com/song?id=3433427007",
+    "netease_id": 3433427007,
+    "fee": 8,
+    "verified_audio_seconds": 126.857146,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "dreams",
+    "artist": "dxnger.",
+    "url": "https://music.163.com/song/media/outer/url?id=2073372444",
+    "pic": "https://p2.music.126.net/2l3hTSF1i52PmrcvhIqtmA==/109951168842266223.jpg",
+    "duration": 150.857,
+    "source": "https://music.163.com/song?id=2073372444",
+    "netease_id": 2073372444,
+    "fee": 8,
+    "verified_audio_seconds": 150.857143,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
+  },
+  {
+    "name": "Lighting (Phonk Drum)",
+    "artist": "MIRBRO / SEVENOP / XloveSF",
+    "url": "https://music.163.com/song/media/outer/url?id=2612746628",
+    "pic": "https://p2.music.126.net/ddv7-pKvzeu_2xU4spBtwQ==/109951169830076229.jpg",
+    "duration": 131.75,
+    "source": "https://music.163.com/song?id=2612746628",
+    "netease_id": 2612746628,
+    "fee": 8,
+    "verified_audio_seconds": 131.75,
+    "verified_at": "2026-10-27T07:40:58.514Z",
+    "scene": "高能收尾"
   }
 ]

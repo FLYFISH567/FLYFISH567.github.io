@@ -1,14 +1,16 @@
 'use strict';
-const fs=require('fs'),path=require('path'),assert=require('assert/strict');
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),yaml=require('js-yaml');
 async function main(){
 const root=path.resolve(__dirname,'..'),out=path.join(root,'output/music-import'),destination=path.join(root,'source/music/playlists');
+const music=yaml.load(fs.readFileSync(path.join(root,'_config.flyfish.yml'),'utf8')).music;
+const excluded=new Set(music.excluded_netease_ids);
 const rows=JSON.parse(fs.readFileSync(path.join(out,'audited.json'),'utf8'));
 const audio=new Map(fs.readdirSync(out).filter(f=>/^official-audio-\d+\.json$/.test(f)).flatMap(f=>JSON.parse(fs.readFileSync(path.join(out,f),'utf8'))).map(row=>[row.id,row]));
 const created=JSON.parse(fs.readFileSync(path.join(out,'created-playlists.json'),'utf8'));
 const eligible=rows.filter(row=>row.rights?.status==='eligible');
 for(const row of eligible)assert.ok(audio.has(row.rights.id),'Missing official audio audit: '+row.rights.id);
-const approved=[...new Map(eligible.filter(row=>audio.get(row.rights.id).status==='full').map(row=>[row.rights.id,row])).values()];
-const passedRows=eligible.filter(row=>audio.get(row.rights.id).status==='full').length;
+const passedRows=eligible.filter(row=>audio.get(row.rights.id).status==='full'&&!excluded.has(row.rights.id));
+const approved=[...new Map(passedRows.map(row=>[row.rights.id,row])).values()];
 const definitions=[
  {slug:'instrumental',name:'留白时刻｜纯音乐',description:'钢琴、器乐、游戏配乐与电子纯音乐。',test:row=>row.language==='纯音乐'||row.language==='伴奏'},
  {slug:'japanese',name:'晴空电台｜日语',description:'日语流行、动漫与电子旋律，按原版本整理。',test:row=>row.language==='日语'},
@@ -26,7 +28,7 @@ for(const def of definitions){
  const response=await fetch('https://music.163.com/api/v6/playlist/detail?id='+native.id+'&n=1000&s=0',{headers:{Referer:'https://music.163.com/'},signal:AbortSignal.timeout(20000)});
  assert.ok(response.ok,'Official playlist request failed: '+native.id);
  const detail=await response.json();assert.equal(detail.code,200);assert.equal(String(detail.playlist?.id),String(native.id));
- const ids=detail.playlist.trackIds.map(track=>track.id);
+ const ids=detail.playlist.trackIds.map(track=>track.id).filter(id=>!excluded.has(id));
  assert.equal(new Set(ids).size,ids.length,'Duplicate native recordings: '+def.name);
  assert.deepEqual(new Set(ids),new Set(byId.keys()),'Native membership changed; audit songs before publishing: '+def.name);
  const chosen=ids.map(id=>byId.get(id)),orderCheckedAt=new Date().toISOString();
@@ -42,6 +44,7 @@ fs.writeFileSync(path.join(out,'collection-plan.json'),JSON.stringify(manifest,n
 const acceptedIds=new Set(approved.map(row=>row.rights.id));
 const categoryFor=id=>collections.filter(c=>c.ids.includes(id)).map(c=>c.name).join('；');
 function result(row){
+ if(excluded.has(row.rights?.id))return ['未加入','博客歌单主动移除'];
  if(row.rights?.status==='eligible'){const a=audio.get(row.rights.id);return a?.status==='full'?['可加入',row.rights.reason]:['未加入',a?.status==='preview'?'官方外链仅返回约 30 秒试听':'官方外链未确认完整时长'];}
  return ['未加入',row.rights?.reason||(row.status==='unmatched'?'未找到可确认的同歌手同版本录音':'搜索或核验未完成')];
 }
@@ -58,7 +61,7 @@ const text=[
  '',
  '核验日期：2026-10-27。两份酷狗源歌单共 693 条记录，合并后为 '+rows.length+' 条不同曲目记录。',
  '',
- '通过网易云未登录标准音质权限检查、并逐首验证官方公开外链实际完整时长后，可加入 '+approved.length+' 首不同歌曲。精选清单与其他分类重叠，不重复计算歌曲总数。'+(passedRows-approved.length)+' 条源曲目映射到相同的网易云录音，已合并；'+(eligible.length-passedRows)+' 条候选未通过实际音源检查。',
+ '通过网易云未登录标准音质权限检查、逐首验证官方公开外链实际完整时长并应用博客歌单的移除记录后，可加入 '+approved.length+' 首不同歌曲。精选清单与其他分类重叠，不重复计算歌曲总数。'+(passedRows.length-approved.length)+' 条源曲目映射到相同的网易云录音，已合并；'+eligible.filter(row=>audio.get(row.rights.id).status!=='full').length+' 条候选未通过实际音源检查。',
  '',
  '## 分类歌单',
  '',

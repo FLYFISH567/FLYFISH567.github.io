@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('fs'),assert=require('assert/strict'),{JSDOM}=require('jsdom'),ejs=require('ejs');
+const fs=require('fs'),assert=require('assert/strict'),{JSDOM}=require('jsdom'),ejs=require('ejs'),yaml=require('js-yaml');
 const source=fs.readFileSync('themes/flyfish/source/js/global-music.js','utf8');
 const partial=fs.readFileSync('themes/flyfish/layout/_partials/global-music.ejs','utf8');
 const pagePartial=fs.readFileSync('themes/flyfish/layout/_partials/music.ejs','utf8');
@@ -7,7 +7,7 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const list=(id='123')=>[{name:'<b>First '+id+'</b>',artist:'Composer',url:'https://music.test/?id='+id+'1',duration:120,scene:'Soft'},{name:'Second '+id,url:'https://music.test/?id='+id+'2',duration:120,scene:'Rhythm'}];
 function setup(options={}){
  const playlists=options.playlists||['123','456','789'].map(id=>({id,name:'Collection '+id,backup_playlist_url:'/data/'+id+'.json',api:'https://api.test/playlist/:id'}));
- const music={id:'123',server:'netease',api:'https://api.test/playlist/:id',playlists};
+ const music={id:'123',server:'netease',api:'https://api.test/playlist/:id',playlists,excluded_netease_ids:options.excludedNeteaseIds};
  const dom=new JSDOM('<main data-page-content>'+(options.home?'':ejs.render(pagePartial,{theme:{music},partial:()=>''}))+'</main>'+ejs.render(partial,{url_for:value=>value,theme:{music}}),{url:'http://localhost/music/',runScripts:'outside-only'});
  const w=dom.window,doc=w.document,audio=doc.querySelector('audio'),requests=[],timers=new Map();let paused=true,position=0,src='',plays=0,enabled=0;
  if(options.saved)w.sessionStorage.setItem('flyfish-music-session',JSON.stringify(options.saved));
@@ -129,17 +129,19 @@ function setup(options={}){
  const timed=setup({fakeTimers:true});await flush();timed.click('[data-music-action=play]');await flush();timed.event('waiting');timed.timers.get(20000)();assert.equal(timed.paused,true);assert.match(timed.doc.querySelector('[data-music-status]').textContent,/连接超时/);timed.dom.window.close();
  const preview=setup({duration:30,tracks:[{name:'Preview',url:'https://music.test/?server=netease&id=1',duration:200}]});await flush();preview.event('loadedmetadata');preview.click('[data-music-action=loop]');const count=preview.plays;preview.event('ended');await flush();assert.equal(preview.plays,count);assert.match(preview.doc.querySelector('[data-music-status]').textContent,/试听/);preview.dom.window.close();
  const manifest=JSON.parse(fs.readFileSync('source/music/playlists/manifest.json','utf8'));
+ const {excluded_netease_ids:excludedNeteaseIds}=yaml.load(fs.readFileSync('_config.flyfish.yml','utf8')).music;
+ const removedTracks=excludedNeteaseIds.map(id=>({title:'Removed '+id,url:'https://music.test/?id='+id}));
  for(const collection of manifest.collections){
    const snapshot=JSON.parse(fs.readFileSync('source/music/playlists/'+collection.slug+'.json','utf8')),byId=new Map(snapshot.map(track=>[track.netease_id,track]));
    const nativeOrder=collection.ids.map(id=>byId.get(id));let finishLive;
-   const ordered=setup({playlists:[{id:'123',name:collection.name,backup_playlist_url:'/ordered.json',api:'https://api.test/ordered'}],fetch:url=>url.startsWith('http://localhost/')?Promise.resolve(response(snapshot)):new Promise(resolve=>finishLive=resolve)});
+   const ordered=setup({excludedNeteaseIds,playlists:[{id:'123',name:collection.name,backup_playlist_url:'/ordered.json',api:'https://api.test/ordered'}],fetch:url=>url.startsWith('http://localhost/')?Promise.resolve(response(snapshot)):new Promise(resolve=>finishLive=resolve)});
    await flush();
    assert.equal(ordered.doc.querySelector('[data-track-title]').textContent,nativeOrder[0].name,'The initial snapshot selects the actual native first song: '+collection.name);
    const beforeSource=ordered.audio.src;
-   finishLive(response(nativeOrder.map(track=>({title:track.name,author:track.artist,url:track.url}))));await flush();
+   finishLive(response([...removedTracks,...nativeOrder.map(track=>({title:track.name,author:track.artist,url:track.url}))]));await flush();
    assert.equal(ordered.doc.querySelector('[data-music-track="0"]').getAttribute('aria-pressed'),'true','Background live metadata must keep the initial first song at 01: '+collection.name);
    assert.equal(ordered.doc.querySelector('[data-track-title]').textContent,nativeOrder[0].name);assert.equal(ordered.audio.src,beforeSource);assert.equal(ordered.plays,0);
-   assert.deepEqual(Array.from(ordered.doc.querySelectorAll('[data-music-track] strong'),node=>node.textContent),nativeOrder.map(track=>track.name));
+   assert.deepEqual(Array.from(ordered.doc.querySelectorAll('[data-music-track] strong'),node=>node.textContent),nativeOrder.map(track=>track.name),'Background refresh must exclude removed songs and preserve the remaining order');
    ordered.dom.window.close();
  }
  console.log('PASS: song and artist search, original queue continuity, no-script fallback, native order for all five snapshots and background updates, playback and playlist switching, loading feedback, rate limits, progress, recovery, controls, navigation and resume.');

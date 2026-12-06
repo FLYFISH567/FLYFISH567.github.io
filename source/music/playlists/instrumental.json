@@ -168,18 +168,6 @@
     "verified_at": "2026-10-27T06:43:49.707Z"
   },
   {
-    "name": "無責任な守護者",
-    "artist": "根岸貴幸",
-    "url": "https://music.163.com/song/media/outer/url?id=28785339",
-    "pic": "https://p2.music.126.net/WJvcgE_9nNizzGUgctazrg==/6053911023211377.jpg",
-    "duration": 129.96,
-    "source": "https://music.163.com/song?id=28785339",
-    "netease_id": 28785339,
-    "fee": 0,
-    "verified_audio_seconds": 129.960703,
-    "verified_at": "2026-10-27T06:43:49.707Z"
-  },
-  {
     "name": "君を忘れてた",
     "artist": "Falcom Sound Team J.D.K.",
     "url": "https://music.163.com/song/media/outer/url?id=4964085",
@@ -204,18 +192,6 @@
     "verified_at": "2026-10-27T06:43:49.707Z"
   },
   {
-    "name": "Okamochi & Jersey",
-    "artist": "佐藤直紀",
-    "url": "https://music.163.com/song/media/outer/url?id=509905",
-    "pic": "https://p2.music.126.net/0LLIjYuYZNyxoGjEL5jNUA==/858718581293130.jpg",
-    "duration": 77.6,
-    "source": "https://music.163.com/song?id=509905",
-    "netease_id": 509905,
-    "fee": 0,
-    "verified_audio_seconds": 77.6,
-    "verified_at": "2026-10-27T06:43:49.707Z"
-  },
-  {
     "name": "温泉わくわくしんちゃん",
     "artist": "浜口史郎",
     "url": "https://music.163.com/song/media/outer/url?id=4990678",
@@ -226,30 +202,6 @@
     "fee": 0,
     "verified_audio_seconds": 39.119438,
     "verified_at": "2026-10-27T06:43:49.707Z"
-  },
-  {
-    "name": "小心な侵入者",
-    "artist": "根岸貴幸",
-    "url": "https://music.163.com/song/media/outer/url?id=28785388",
-    "pic": "https://p2.music.126.net/tR0vmFNnWvnlSEjwuWduDQ==/5930765720588813.jpg",
-    "duration": 96.533,
-    "source": "https://music.163.com/song?id=28785388",
-    "netease_id": 28785388,
-    "fee": 0,
-    "verified_audio_seconds": 96.533696,
-    "verified_at": "2026-10-27T06:43:49.707Z"
-  },
-  {
-    "name": "特別な一日",
-    "artist": "コーコーヤ",
-    "url": "https://music.163.com/song/media/outer/url?id=27514091",
-    "pic": "https://p1.music.126.net/ROoeYAyHTJ8RiN5X-ztHTQ==/2766371255529869.jpg",
-    "duration": 116,
-    "source": "https://music.163.com/song?id=27514091",
-    "netease_id": 27514091,
-    "fee": 0,
-    "verified_audio_seconds": 116.257959,
-    "verified_at": "2026-10-27T06:43:49.032Z"
   },
   {
     "name": "偷功",

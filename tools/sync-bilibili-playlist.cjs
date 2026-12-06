@@ -4,15 +4,8 @@ const yaml = require('js-yaml');
 
 const readYaml = file => yaml.load(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
 const { music } = readYaml('_config.flyfish.yml');
-const playlist = music.playlists.find(item => item.server === 'bilibili' && item.id === 'vip-bilibili');
-const folder = new URL(playlist.source_url);
-const folderId = folder.pathname.match(/^\/list\/ml(\d+)\/?$/)?.[1];
-if (folder.origin !== 'https://www.bilibili.com' || !folderId) throw new Error('Expected a public Bilibili favorites URL');
-
-const file = path.join(__dirname, '..', 'source', playlist.playlist_url);
-const fallback = JSON.parse(fs.readFileSync(file, 'utf8'));
 const isBvid = value => typeof value === 'string' && /^BV[0-9A-Za-z]{10}$/.test(value);
-const curated = new Map(fallback.map(track => [track.bvid, track]));
+const isTrackList = value => Array.isArray(value) && value.every(track => isBvid(track?.bvid) && typeof track.name === 'string');
 
 async function readJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
@@ -20,7 +13,7 @@ async function readJson(url) {
   return response.json();
 }
 
-async function readFavorites() {
+async function readFavorites(folderId, curated) {
   const tracks = new Map();
   for (let page = 1; page <= 50; page++) {
     const url = new URL('https://api.bilibili.com/x/v3/fav/resource/list');
@@ -43,23 +36,39 @@ async function readFavorites() {
   throw new Error('Bilibili favorites exceeded 50 pages');
 }
 
-async function main() {
+async function syncPlaylist(playlist) {
+  const folder = new URL(playlist.source_url);
+  const folderId = folder.pathname.match(/^\/list\/ml(\d+)\/?$/)?.[1];
+  if (folder.origin !== 'https://www.bilibili.com' || !folderId) throw new Error('Expected a public Bilibili favorites URL');
+
+  const file = path.join(__dirname, '..', 'source', playlist.playlist_url);
+  const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!isTrackList(snapshot)) throw new Error(`Invalid Bilibili snapshot: ${playlist.playlist_url}`);
+  const curated = new Map(snapshot.map(track => [track.bvid, track]));
   let tracks;
   try {
-    tracks = await readFavorites();
+    tracks = await readFavorites(folderId, curated);
   } catch (error) {
     if (!process.argv.includes('--published-fallback')) throw error;
-    console.warn(`Bilibili sync failed: ${error.message}`);
+    console.warn(`${playlist.name} sync failed: ${error.message}`);
     const publishedUrl = new URL(playlist.playlist_url, readYaml('_config.yml').url);
-    const published = await readJson(publishedUrl);
-    if (!Array.isArray(published) || !published.every(track => isBvid(track?.bvid) && typeof track.name === 'string')) {
-      throw new Error('Published fallback is not a Bilibili track list');
+    try {
+      tracks = await readJson(publishedUrl);
+      if (!isTrackList(tracks)) throw new Error('Published fallback is not a Bilibili track list');
+      console.warn(`Using the last published playlist for ${playlist.name}`);
+    } catch (fallbackError) {
+      console.warn(`Keeping the repository playlist for ${playlist.name}: ${fallbackError.message}`);
+      return;
     }
-    tracks = published;
-    console.warn('Keeping the last published Bilibili playlist');
   }
   fs.writeFileSync(file, JSON.stringify(tracks, null, 2) + '\n');
-  console.log(`Bilibili playlist: ${tracks.length} tracks`);
+  console.log(`${playlist.name}: ${tracks.length} tracks`);
+}
+
+async function main() {
+  for (const playlist of music.playlists.filter(item => item.server === 'bilibili')) {
+    await syncPlaylist(playlist);
+  }
 }
 
 main().catch(error => {

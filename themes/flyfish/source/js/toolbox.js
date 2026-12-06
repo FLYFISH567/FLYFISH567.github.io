@@ -5,30 +5,86 @@
   if (!root || root.dataset.toolboxReady) return;
   root.dataset.toolboxReady = 'true';
   const input = root.querySelector('[data-tool-input]'), output = root.querySelector('[data-tool-output]'), status = root.querySelector('[data-tool-status]');
-  const title = root.querySelector('[data-tool-title]'), description = root.querySelector('[data-tool-description]'), label = root.querySelector('[data-tool-input-label]');
+  const title = root.querySelector('[data-tool-title]'), label = root.querySelector('[data-tool-input-label]');
   const primary = root.querySelector('[data-tool-action="primary"]'), secondary = root.querySelector('[data-tool-action="secondary"]'), now = root.querySelector('[data-tool-now]');
+  const textTool = root.querySelector('[data-tool-text]'), dateTool = root.querySelector('[data-tool-date]');
   const configs = {
-    json: ['JSON 格式化', '粘贴 JSON，一键整理或压缩。', '例如 {"hello":"world"}', '格式化', '压缩'],
-    url: ['URL 编解码', '转换单个链接参数中的特殊字符。', '输入需要处理的文本', '编码', '解码'],
-    base64: ['Base64 编解码', '将 UTF-8 文本与 Base64 相互转换。', '输入文本或 Base64', '编码', '解码'],
-    time: ['时间戳转换', '支持秒或毫秒时间戳。日期时间可加 Z 或 +08:00，省略时区时使用本地时间。', '例如 1700000000 或 2026-11-12 10:00:00+08:00', '时间戳 → 日期', '日期 → 时间戳']
+    json: ['格式化', '压缩'],
+    url: ['编码', '解码'],
+    base64: ['编码', '解码'],
+    time: ['时间戳 → 日期', '日期 → 时间戳']
   };
   const workspace = root.querySelector('[data-tool-workspace]');
+  const toolButtons = [...root.querySelectorAll('[data-tool]')];
   const drafts = new Map();
-  let active;
-  function selectTool(key) {
-    if (active) drafts.set(active, {input: input.value, output: output.value});
-    active = key; const config = configs[key];
-    const draft = drafts.get(key);
+  let active, dateInitialized = false;
+  function selectTool(button) {
+    const key = button.dataset.tool;
+    if (active && active !== 'date') drafts.set(active, {input: input.value, output: output.value});
+    active = key;
     workspace.hidden = false;
-    root.querySelectorAll('[data-tool]').forEach(button => button.setAttribute('aria-expanded', String(button.dataset.tool === key)));
-    title.textContent = config[0]; description.textContent = config[1]; input.placeholder = config[2]; primary.textContent = config[3]; secondary.textContent = config[4]; now.hidden = key !== 'time';
-    label.textContent = key === 'time' ? '时间戳或日期' : '输入内容';
-    input.value = draft?.input ?? ''; output.value = draft?.output ?? ''; status.textContent = '';
+    toolButtons.forEach(item => item.setAttribute('aria-expanded', String(item === button)));
+    title.textContent = button.querySelector('strong').textContent;
+    textTool.hidden = key === 'date'; dateTool.hidden = key !== 'date';
+    if (key === 'date') {
+      if (!dateInitialized) { resetDateTool(); dateInitialized = true; }
+    } else {
+      const draft = drafts.get(key);
+      [primary.textContent, secondary.textContent] = configs[key];
+      now.hidden = key !== 'time';
+      label.textContent = key === 'time' ? '时间戳或日期' : '输入内容';
+      input.placeholder = key === 'time' ? '1700000000 或 2026-11-12 10:00:00+08:00' : '';
+      input.value = draft?.input ?? ''; output.value = draft?.output ?? ''; status.textContent = '';
+    }
     title.focus({preventScroll:true}); workspace.scrollIntoView({behavior:'auto',block:'nearest'});
   }
-  root.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click', () => selectTool(button.dataset.tool)));
-  root.querySelector('[data-tool-close]').addEventListener('click', () => { workspace.hidden = true; root.querySelectorAll('[data-tool]').forEach(button => button.setAttribute('aria-expanded', 'false')); Array.from(root.querySelectorAll('[data-tool]')).find(button => button.dataset.tool === active)?.focus(); });
+  toolButtons.forEach(button => button.addEventListener('click', () => selectTool(button)));
+  root.querySelector('[data-tool-close]').addEventListener('click', () => { workspace.hidden = true; toolButtons.forEach(button => button.setAttribute('aria-expanded', 'false')); toolButtons.find(button => button.dataset.tool === active)?.focus(); });
+  const difference = dateTool.querySelector('[data-date-difference]'), offset = dateTool.querySelector('[data-date-offset]');
+  const dayMs = 86400000;
+  function resetDateTool() {
+    const local = new Date();
+    const today = [local.getFullYear(), local.getMonth() + 1, local.getDate()].map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-');
+    for (const form of [difference, offset]) {
+      form.reset();
+      form.querySelector('output').value = '';
+      form.querySelector('[data-date-today]').value = today;
+    }
+  }
+  function shiftMonths(date, months) {
+    const result = new Date(date);
+    result.setUTCMonth(date.getUTCMonth() + months + 1, 0);
+    result.setUTCDate(Math.min(date.getUTCDate(), result.getUTCDate()));
+    return result;
+  }
+  // The inputs are calendar dates. UTC arithmetic keeps every day the same length.
+  function bindDateForm(form, calculate) {
+    const result = form.querySelector('output');
+    form.addEventListener('input', () => { result.value = ''; });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (form.checkValidity()) result.value = calculate(form.elements);
+    });
+  }
+  bindDateForm(difference, fields => {
+    const start = new Date(fields.start.valueAsNumber), end = new Date(fields.end.valueAsNumber);
+    const days = (end - start) / dayMs, absolute = Math.abs(days);
+    const [earlier, later] = days < 0 ? [end, start] : [start, end];
+    let months = (later.getUTCFullYear() - earlier.getUTCFullYear()) * 12 + later.getUTCMonth() - earlier.getUTCMonth();
+    if (shiftMonths(earlier, months) > later) months--;
+    const remainingDays = (later - shiftMonths(earlier, months)) / dayMs;
+    return `相差 ${days} 天\n${Math.floor(absolute / 7)} 周 ${absolute % 7} 天 · ${months} 个月 ${remainingDays} 天${days < 0 ? '（结束日期在前）' : ''}`;
+  });
+  bindDateForm(offset, fields => {
+    const date = new Date(fields.base.valueAsNumber);
+    const amount = fields.amount.valueAsNumber * Number(fields.direction.value);
+    const unit = fields.unit.value;
+    const result = unit === 'month' ? shiftMonths(date, amount) : new Date(+date + amount * (unit === 'week' ? 7 : 1) * dayMs);
+    if (!(result.getUTCFullYear() >= 1 && result.getUTCFullYear() <= 9999)) return '结果超出可计算范围（0001–9999 年）。';
+    const weekday = result.toLocaleDateString('zh-CN', {weekday:'long', timeZone:'UTC'});
+    const clamped = unit === 'month' && result.getUTCDate() !== date.getUTCDate();
+    return `${result.toISOString().slice(0, 10)} · ${weekday}${clamped ? '\n目标月份没有对应日期，已取月末。' : ''}`;
+  });
   function parseDate(raw) {
     const parts = /^(\d{4})([-/])(\d{2})\2(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d{1,3})?)?\s*(Z|[+-]\d{2}:?\d{2})?)?$/i.exec(raw);
     if (!parts) throw new Error('请使用 YYYY-MM-DD 或 YYYY-MM-DD HH:mm[:ss] 格式');
@@ -60,12 +116,15 @@
         if (action === 'primary') { const raw = value.trim(); if (!/^-?\d+(?:\.\d+)?$/.test(raw)) throw new Error('请输入数字时间戳'); const number = Number(raw), date = new Date(Math.abs(number) < 1e11 ? number * 1000 : number); if (Number.isNaN(date.getTime())) throw new Error('时间戳超出范围'); result = `${date.toLocaleString('zh-CN', {hour12: false})}（本地时间）\n${date.toISOString()}（UTC）`; }
         else { const date = parseDate(value.trim()); result = `秒：${Math.floor(date.getTime() / 1000)}\n毫秒：${date.getTime()}`; }
       }
-      output.value = result; status.textContent = '完成。';
+      output.value = result; status.textContent = '';
     } catch (error) { output.value = ''; status.textContent = `转换失败：${error.message || '请检查输入内容'}`; }
   }
   primary.addEventListener('click', () => convert('primary')); secondary.addEventListener('click', () => convert('secondary'));
   now.addEventListener('click', () => { input.value = String(Math.floor(Date.now() / 1000)); convert('primary'); });
-  root.querySelector('[data-tool-clear]').addEventListener('click', () => { input.value = ''; output.value = ''; status.textContent = ''; input.focus(); });
+  root.querySelector('[data-tool-clear]').addEventListener('click', () => {
+    if (active === 'date') { resetDateTool(); difference.elements.start.focus(); return; }
+    input.value = ''; output.value = ''; status.textContent = ''; input.focus();
+  });
   root.querySelector('[data-tool-copy]').addEventListener('click', async () => {
     const value = output.value, tool = active;
     if (!value) { status.textContent = '还没有可复制的结果。'; return; }

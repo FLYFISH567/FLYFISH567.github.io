@@ -35,13 +35,15 @@ music:
   # 可选：自托管 JSON 歌单（优先加载），使用自己有权发布的完整音频。
   # 格式及示例见 CONTENT_GUIDE.md 的“音乐”段落。
   playlist_url: ''
+  # 博客歌单中主动移除的网易云曲目：四首动画配乐、Way Back Home 中文版。
+  excluded_netease_ids: [27514091, 28785388, 509905, 28785339, 1823016268]
   # 原歌单 + 从两份酷狗收藏中筛选、创建的网易云分类歌单。
   # 新分类的音频走网易云官方免费外链；先加载核验过的本站列表，再后台更新分类歌单。
   # audio_api 中的 :id 指歌曲 ID；api 中的 :id 指歌单 ID。
   playlists:
     - name: FLYFISH_World
       id: '12908278323'
-      description: '轻柔留白 → 舒缓人声 → 轻快日常 → 电子节拍 → 律动说唱 → 高能收尾'
+      description: '安静器乐 → 轻松舒展 → 轻快日常 → 节奏渐强 → 高能收尾'
       # 主歌单的场景顺序以已与网易云逐首核对的编排为准，避免第三方缓存打乱顺序。
       playlist_url: '/music/playlists/original.json'
       audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
@@ -77,12 +79,20 @@ music:
       audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
       backup_playlist_url: '/music/playlists/favorites.json'
       backup_checked_at: '2026-10-27'
-    - name: 'VIP 补充｜B 站'
+    - name: '拾音手记｜B 站'
       id: vip-bilibili
       server: bilibili
       description: 网易云受限曲目的 B 站完整版本
       playlist_url: '/music/playlists/vip-bilibili.json'
       source_url: 'https://www.bilibili.com/list/ml4779231938'
+      api: ''
+      fallback_apis: []
+    - name: '专注环境音｜B 站'
+      id: focus-ambience
+      server: bilibili
+      description: 学习与阅读时可以放在背景里的环境声音
+      playlist_url: '/music/playlists/focus-ambience.json'
+      source_url: 'https://www.bilibili.com/list/ml4919362238'
       api: ''
       fallback_apis: []
 summaries:
