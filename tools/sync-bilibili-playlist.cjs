@@ -13,7 +13,7 @@ async function readJson(url) {
   return response.json();
 }
 
-async function readFavorites(folderId, curated) {
+async function readFavorites(folderId) {
   const tracks = new Map();
   for (let page = 1; page <= 50; page++) {
     const url = new URL('https://api.bilibili.com/x/v3/fav/resource/list');
@@ -25,7 +25,7 @@ async function readFavorites(folderId, curated) {
     }
     for (const item of entries) {
       if (item.type !== 2 || (item.attr & 1) || !isBvid(item.bvid) || !item.title?.trim()) continue;
-      tracks.set(item.bvid, curated.get(item.bvid) || {
+      tracks.set(item.bvid, {
         name: item.title.trim(),
         artist: item.upper?.name || '',
         bvid: item.bvid,
@@ -44,10 +44,9 @@ async function syncPlaylist(playlist) {
   const file = path.join(__dirname, '..', 'source', playlist.playlist_url);
   const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!isTrackList(snapshot)) throw new Error(`Invalid Bilibili snapshot: ${playlist.playlist_url}`);
-  const curated = new Map(snapshot.map(track => [track.bvid, track]));
   let tracks;
   try {
-    tracks = await readFavorites(folderId, curated);
+    tracks = await readFavorites(folderId);
   } catch (error) {
     if (!process.argv.includes('--published-fallback')) throw error;
     console.warn(`${playlist.name} sync failed: ${error.message}`);
@@ -61,8 +60,10 @@ async function syncPlaylist(playlist) {
       return;
     }
   }
-  fs.writeFileSync(file, JSON.stringify(tracks, null, 2) + '\n');
-  console.log(`${playlist.name}: ${tracks.length} tracks`);
+  const available = new Map(tracks.map(track => [track.bvid, track]));
+  const ordered = [...snapshot.filter(track => available.delete(track.bvid)), ...available.values()];
+  fs.writeFileSync(file, JSON.stringify(ordered, null, 2) + '\n');
+  console.log(`${playlist.name}: ${ordered.length} tracks`);
 }
 
 async function main() {

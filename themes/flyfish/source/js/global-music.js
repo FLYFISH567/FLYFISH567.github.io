@@ -8,7 +8,7 @@
   let tracks=[],index=0,pending=null,loading=false,playing=false,phase='idle',message='',loop='list',saved=null,seekAfterMetadata=0,selection=0,lastSaved=0,loadVersion=0,loadController=null;
   let trackQuery='',filteredRanks=null;
   const rendered=new WeakMap();
-  const sourceCooldowns=new Map(),playlistCache=new Map();
+  const sourceCooldowns=new Map(),playlistCache=new Map(),backupOrders=new Map();
   let mediaTrack=null,playIntent=0,bufferTimer=0;
   const previewNote=()=>tracks[index]?.shortAudio?'当前音源约 30 秒，可能是试听片段；可在网易云收听完整版。':'';
   const $=selector=>document.querySelector(selector),$$=selector=>Array.from(document.querySelectorAll(selector));
@@ -219,7 +219,7 @@
     if(target.server==='bilibili')return data.filter(track=>track&&typeof track.name==='string'&&typeof track.bvid==='string'&&/^BV[0-9A-Za-z]{10}$/.test(track.bvid)).slice(0,1000).map(track=>{
       const part=Number.isInteger(track.part)&&track.part>0?track.part:1;
       const url='https://www.bilibili.com/video/'+track.bvid+'/?p='+part;
-      return {name:track.name,artist:String(track.artist||''),bvid:track.bvid,part,url,source:url};
+      return {name:track.name,artist:String(track.artist||''),bvid:track.bvid,part,url,source:url,scene:String(track.scene||'')};
     });
     return data.map(track=>track&&({...track,name:track.name||track.title,artist:track.artist||track.author})).filter(track=>track&&typeof track.name==='string'&&typeof track.url==='string'&&safeURL(track.url)).slice(0,1000).map(track=>{
       let url=safeURL(track.url);
@@ -289,12 +289,23 @@
       const accept=list=>{if(!current()||!list||(!list.length&&target.server!=='bilibili'))return false;playlistCache.set(target.key,list);ready=true;applyList(list,target);loading=false;render();return true;};
       if(playlistCache.has(target.key))accept(playlistCache.get(target.key));
       // The same-origin snapshot makes every collection selectable even when the public API is slow.
-      if(!ready&&target.backup_playlist_url)accept(await read(target.backup_playlist_url));
+      if((!ready||target.use_backup_order&&!backupOrders.has(target.key))&&target.backup_playlist_url){
+        const backup=await read(target.backup_playlist_url);
+        if(current()&&target.use_backup_order&&backup?.length){
+          backupOrders.set(target.key,new Map(backup.map((track,position)=>[track.url,{position,scene:track.scene}])));
+        }
+        if(!ready||target.use_backup_order)accept(backup);
+      }
       if(!current())return false;
       if(ready&&target.playlist_url===target.backup_playlist_url)return true;
       const sources=[target.playlist_url,target.api,...(Array.isArray(target.fallback_apis)?target.fallback_apis:[])].filter(value=>typeof value==='string'&&value.trim());
       for(const source of [...new Set(sources)]){
         const list=await read(source);if(!current())return false;
+        const order=backupOrders.get(target.key);
+        if(list&&order){
+          for(const track of list)track.scene=order.get(track.url)?.scene??'新增曲目';
+          list.sort((a,b)=>(order.get(a.url)?.position??order.size)-(order.get(b.url)?.position??order.size));
+        }
         if(accept(list))return true;
       }
       if(!ready){

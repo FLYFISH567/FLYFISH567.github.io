@@ -1,34 +1,93 @@
 [
   {
-    "name": "群丁",
-    "artist": "秋桔-",
-    "bvid": "BV1Y7SWYpERP"
+    "name": "第一夜",
+    "artist": "ヨルシカ",
+    "bvid": "BV1Yh411P7uY",
+    "scene": "安静开场"
+  },
+  {
+    "name": "唯一",
+    "artist": "告五人",
+    "bvid": "BV12p4y1w7mA",
+    "scene": "安静开场"
+  },
+  {
+    "name": "消愁",
+    "artist": "毛不易",
+    "bvid": "BV1UM4y187WJ",
+    "scene": "安静开场"
+  },
+  {
+    "name": "无名的人",
+    "artist": "毛不易",
+    "bvid": "BV17K4y1w7NQ",
+    "scene": "安静开场"
+  },
+  {
+    "name": "岸上还有岸",
+    "artist": "青阳寻雪",
+    "bvid": "BV1wvn96rEVA",
+    "scene": "抒情与叙事"
+  },
+  {
+    "name": "我不难过",
+    "artist": "孙燕姿",
+    "bvid": "BV1Cs7WzNErk",
+    "scene": "抒情与叙事"
+  },
+  {
+    "name": "雨爱",
+    "artist": "杨丞琳",
+    "bvid": "BV118411B7XU",
+    "scene": "抒情与叙事"
+  },
+  {
+    "name": "开始懂了",
+    "artist": "孙燕姿",
+    "bvid": "BV1TY411q7zh",
+    "scene": "抒情与叙事"
+  },
+  {
+    "name": "逆光",
+    "artist": "孙燕姿",
+    "bvid": "BV1w2421c7Bi",
+    "scene": "抒情与叙事"
+  },
+  {
+    "name": "Honey Honey",
+    "artist": "孙燕姿",
+    "bvid": "BV1DY6qBdEkm",
+    "scene": "轻快流行"
+  },
+  {
+    "name": "如果有一天我变得很有钱",
+    "artist": "毛不易",
+    "bvid": "BV1af4y1m7ez",
+    "scene": "轻快流行"
+  },
+  {
+    "name": "绿光",
+    "artist": "孙燕姿",
+    "bvid": "BV1cW4y1A7bt",
+    "scene": "轻快流行"
+  },
+  {
+    "name": "直来直往",
+    "artist": "孙燕姿",
+    "bvid": "BV1CwZ1YHE2H",
+    "scene": "轻快流行"
   },
   {
     "name": "群青",
     "artist": "YOASOBI",
     "bvid": "BV1TK4y1e7dr",
-    "part": 2
+    "part": 2,
+    "scene": "高能收尾"
   },
   {
-    "name": "第一夜",
-    "artist": "ヨルシカ",
-    "bvid": "BV1Yh411P7uY"
-  },
-  {
-    "name": "唯一",
-    "artist": "告五人",
-    "bvid": "BV12p4y1w7mA"
-  },
-  {
-  "name": "直来直往",
-  "artist": "孙燕姿",
-  "bvid": "BV1CwZ1YHE2H"
-  },
-  {
-  "name": "岸上还有岸",
-  "artist": "青阳寻雪",
-  "bvid": "BV1wvn96rEVA"
+    "name": "群丁",
+    "artist": "秋桔-",
+    "bvid": "BV1Y7SWYpERP",
+    "scene": "高能收尾"
   }
-
 ]

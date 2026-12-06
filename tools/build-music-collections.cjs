@@ -12,29 +12,31 @@ for(const row of eligible)assert.ok(audio.has(row.rights.id),'Missing official a
 const passedRows=eligible.filter(row=>audio.get(row.rights.id).status==='full'&&!excluded.has(row.rights.id));
 const approved=[...new Map(passedRows.map(row=>[row.rights.id,row])).values()];
 const definitions=[
- {slug:'instrumental',name:'留白时刻｜纯音乐',description:'钢琴、器乐、游戏配乐与电子纯音乐。',test:row=>row.language==='纯音乐'||row.language==='伴奏'},
- {slug:'japanese',name:'晴空电台｜日语',description:'日语流行、动漫与电子旋律，按原版本整理。',test:row=>row.language==='日语'},
- {slug:'chinese',name:'日常心事｜华语',description:'华语流行与说唱，熟悉的词句，随手循环。',test:row=>['国语','粤语','闽南语'].includes(row.language)},
- {slug:'world',name:'世界漫游｜外语',description:'英语、韩语等不同语种的旋律，一路换换风景。',test:row=>!['纯音乐','伴奏','日语','国语','粤语','闽南语'].includes(row.language)},
- {slug:'favorites',name:'偏爱循环｜精选',description:'第二份收藏里通过核验的曲目。',test:row=>row.source_playlists.includes(2)}
+ {slug:'instrumental',name:'留白时刻｜纯音乐',test:row=>row.language==='纯音乐'||row.language==='伴奏'},
+ {slug:'japanese',name:'晴空电台｜日语',test:row=>row.language==='日语'},
+ {slug:'chinese',name:'日常心事｜华语',test:row=>['国语','粤语','闽南语'].includes(row.language)},
+ {slug:'world',name:'世界漫游｜外语',test:row=>!['纯音乐','伴奏','日语','国语','粤语','闽南语'].includes(row.language)}
 ];
 fs.mkdirSync(destination,{recursive:true});
 const collections=[],snapshots=new Map();
 for(const def of definitions){
  const candidates=approved.filter(def.test),byId=new Map(candidates.map(row=>[row.rights.id,row]));
  const native=created.find(row=>row.name===def.name);assert.ok(native?.id,'Missing created playlist: '+def.name);
- // NetEase inserts imported batches in a different order. Read the actual saved
- // order rather than assuming source-file order or blindly reversing a list.
+ const config=music.playlists.find(item=>String(item.id)===String(native.id));
+ // Verify official membership, then keep the site's listening order for known songs.
  const response=await fetch('https://music.163.com/api/v6/playlist/detail?id='+native.id+'&n=1000&s=0',{headers:{Referer:'https://music.163.com/'},signal:AbortSignal.timeout(20000)});
  assert.ok(response.ok,'Official playlist request failed: '+native.id);
  const detail=await response.json();assert.equal(detail.code,200);assert.equal(String(detail.playlist?.id),String(native.id));
  const ids=detail.playlist.trackIds.map(track=>track.id).filter(id=>!excluded.has(id));
  assert.equal(new Set(ids).size,ids.length,'Duplicate native recordings: '+def.name);
  assert.deepEqual(new Set(ids),new Set(byId.keys()),'Native membership changed; audit songs before publishing: '+def.name);
- const chosen=ids.map(id=>byId.get(id)),orderCheckedAt=new Date().toISOString();
- const tracks=chosen.map(row=>({name:row.rights.name,artist:row.rights.artists.join(' / '),url:'https://music.163.com/song/media/outer/url?id='+row.rights.id,pic:row.rights.pic,duration:row.rights.duration,source:'https://music.163.com/song?id='+row.rights.id,netease_id:row.rights.id,fee:row.rights.fee,verified_audio_seconds:audio.get(row.rights.id).seconds,verified_at:row.rights.checked_at}));
+ const snapshot=JSON.parse(fs.readFileSync(path.join(destination,def.slug+'.json'),'utf8'));
+ const scenes=new Map(snapshot.map(track=>[track.netease_id,track.scene]));
+ const order=[...[...scenes.keys()].filter(id=>byId.has(id)),...ids.filter(id=>!scenes.has(id))];
+ const chosen=order.map(id=>byId.get(id)),nativeCheckedAt=new Date().toISOString();
+ const tracks=chosen.map(row=>({name:row.rights.name,artist:row.rights.artists.join(' / '),url:'https://music.163.com/song/media/outer/url?id='+row.rights.id,pic:row.rights.pic,duration:row.rights.duration,source:'https://music.163.com/song?id='+row.rights.id,netease_id:row.rights.id,fee:row.rights.fee,verified_audio_seconds:audio.get(row.rights.id).seconds,verified_at:row.rights.checked_at,scene:scenes.get(row.rights.id)||'新增曲目'}));
  snapshots.set(def.slug,tracks);
- collections.push({slug:def.slug,name:def.name,description:def.description,id:String(native.id),count:tracks.length,source_url:'https://music.163.com/playlist?id='+native.id,backup_playlist_url:'/music/playlists/'+def.slug+'.json',order_source:'netease-playlist-trackIds',order_checked_at:orderCheckedAt,native_track_update_time:detail.playlist.trackUpdateTime,ids:tracks.map(track=>track.netease_id)});
+ collections.push({slug:def.slug,name:def.name,description:config.description,id:String(native.id),count:tracks.length,source_url:'https://music.163.com/playlist?id='+native.id,backup_playlist_url:'/music/playlists/'+def.slug+'.json',order_source:'site-playlist',native_checked_at:nativeCheckedAt,native_track_update_time:detail.playlist.trackUpdateTime,ids:tracks.map(track=>track.netease_id)});
 }
 // Do not write partial snapshots if any official-order check failed above.
 for(const [slug,tracks] of snapshots)fs.writeFileSync(path.join(destination,slug+'.json'),JSON.stringify(tracks,null,2)+'\n');
@@ -61,7 +63,7 @@ const text=[
  '',
  '核验日期：2026-10-27。两份酷狗源歌单共 693 条记录，合并后为 '+rows.length+' 条不同曲目记录。',
  '',
- '通过网易云未登录标准音质权限检查、逐首验证官方公开外链实际完整时长并应用博客歌单的移除记录后，可加入 '+approved.length+' 首不同歌曲。精选清单与其他分类重叠，不重复计算歌曲总数。'+(passedRows.length-approved.length)+' 条源曲目映射到相同的网易云录音，已合并；'+eligible.filter(row=>audio.get(row.rights.id).status!=='full').length+' 条候选未通过实际音源检查。',
+ '通过网易云未登录标准音质权限检查、逐首验证官方公开外链实际完整时长并应用博客歌单的移除记录后，可加入 '+approved.length+' 首不同歌曲。'+(passedRows.length-approved.length)+' 条源曲目映射到相同的网易云录音，已合并；'+eligible.filter(row=>audio.get(row.rights.id).status!=='full').length+' 条候选未通过实际音源检查。',
  '',
  '## 分类歌单',
  '',

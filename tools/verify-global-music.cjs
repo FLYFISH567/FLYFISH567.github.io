@@ -23,7 +23,7 @@ function setup(options={}){
  const click=selector=>{const el=doc.querySelector(selector);assert.ok(el,'Missing '+selector);el.click();};
  const event=name=>audio.dispatchEvent(new w.Event(name));
  const input=(selector,value)=>{const el=doc.querySelector(selector);el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));};
- const choose=id=>{const el=doc.querySelector('[data-music-playlist-select]');el.value='netease:'+id;el.dispatchEvent(new w.Event('change',{bubbles:true}));};
+ const choose=(id,server='netease')=>{const el=doc.querySelector('[data-music-playlist-select]');el.value=server+':'+id;el.dispatchEvent(new w.Event('change',{bubbles:true}));};
  return {dom,w,doc,audio,requests,timers,click,event,input,choose,actions,options,get plays(){return plays;},get paused(){return paused;},get enabled(){return enabled;},position(value){position=value;event('timeupdate');}};
 }
 (async()=>{
@@ -129,20 +129,38 @@ function setup(options={}){
  const timed=setup({fakeTimers:true});await flush();timed.click('[data-music-action=play]');await flush();timed.event('waiting');timed.timers.get(20000)();assert.equal(timed.paused,true);assert.match(timed.doc.querySelector('[data-music-status]').textContent,/连接超时/);timed.dom.window.close();
  const preview=setup({duration:30,tracks:[{name:'Preview',url:'https://music.test/?server=netease&id=1',duration:200}]});await flush();preview.event('loadedmetadata');preview.click('[data-music-action=loop]');const count=preview.plays;preview.event('ended');await flush();assert.equal(preview.plays,count);assert.match(preview.doc.querySelector('[data-music-status]').textContent,/试听/);preview.dom.window.close();
  const manifest=JSON.parse(fs.readFileSync('source/music/playlists/manifest.json','utf8'));
- const {excluded_netease_ids:excludedNeteaseIds}=yaml.load(fs.readFileSync('_config.flyfish.yml','utf8')).music;
+ const music=yaml.load(fs.readFileSync('_config.flyfish.yml','utf8')).music;
+ const excludedNeteaseIds=music.excluded_netease_ids;
  const removedTracks=excludedNeteaseIds.map(id=>({title:'Removed '+id,url:'https://music.test/?id='+id}));
  for(const collection of manifest.collections){
-   const snapshot=JSON.parse(fs.readFileSync('source/music/playlists/'+collection.slug+'.json','utf8')),byId=new Map(snapshot.map(track=>[track.netease_id,track]));
-   const nativeOrder=collection.ids.map(id=>byId.get(id));let finishLive;
-   const ordered=setup({excludedNeteaseIds,playlists:[{id:'123',name:collection.name,backup_playlist_url:'/ordered.json',api:'https://api.test/ordered'}],fetch:url=>url.startsWith('http://localhost/')?Promise.resolve(response(snapshot)):new Promise(resolve=>finishLive=resolve)});
+   const snapshot=JSON.parse(fs.readFileSync('source/music/playlists/'+collection.slug+'.json','utf8'));
+   const config=music.playlists.find(item=>String(item.id)===collection.id);
+   let finishLive;
+   const ordered=setup({excludedNeteaseIds,playlists:[{...config,id:'123',api:'https://api.test/ordered'}],fetch:url=>url.startsWith('http://localhost/')?Promise.resolve(response(snapshot)):new Promise(resolve=>finishLive=resolve)});
    await flush();
-   assert.equal(ordered.doc.querySelector('[data-track-title]').textContent,nativeOrder[0].name,'The initial snapshot selects the actual native first song: '+collection.name);
+   assert.equal(ordered.doc.querySelector('[data-track-title]').textContent,snapshot[0].name,'The initial snapshot selects the curated first song: '+collection.name);
    const beforeSource=ordered.audio.src;
-   finishLive(response([...removedTracks,...nativeOrder.map(track=>({title:track.name,author:track.artist,url:track.url}))]));await flush();
+   const shuffled=[...snapshot].reverse().map(track=>({title:track.name,author:track.artist,url:track.url}));
+   finishLive(response([...removedTracks,{title:'New track from NetEase',url:'https://music.test/?id=9999999'},...shuffled]));await flush();
    assert.equal(ordered.doc.querySelector('[data-music-track="0"]').getAttribute('aria-pressed'),'true','Background live metadata must keep the initial first song at 01: '+collection.name);
-   assert.equal(ordered.doc.querySelector('[data-track-title]').textContent,nativeOrder[0].name);assert.equal(ordered.audio.src,beforeSource);assert.equal(ordered.plays,0);
-   assert.deepEqual(Array.from(ordered.doc.querySelectorAll('[data-music-track] strong'),node=>node.textContent),nativeOrder.map(track=>track.name),'Background refresh must exclude removed songs and preserve the remaining order');
+   assert.equal(ordered.doc.querySelector('[data-track-title]').textContent,snapshot[0].name);assert.equal(ordered.audio.src,beforeSource);assert.equal(ordered.plays,0);
+   assert.deepEqual(Array.from(ordered.doc.querySelectorAll('[data-music-track] strong'),node=>node.textContent),[...snapshot.map(track=>track.name),'New track from NetEase'],'Refresh preserves the site order and puts new songs at the end');
+   assert.deepEqual(Array.from(ordered.doc.querySelectorAll('.music-scene-heading'),node=>node.textContent),[...new Set(snapshot.map(track=>track.scene)),'新增曲目']);
    ordered.dom.window.close();
  }
- console.log('PASS: song and artist search, original queue continuity, no-script fallback, native order for all five snapshots and background updates, playback and playlist switching, loading feedback, rate limits, progress, recovery, controls, navigation and resume.');
+ const videos=setup({playlists:music.playlists,fetch:async url=>{
+   const endpoint=new URL(url);
+   return response(endpoint.hostname==='localhost'?JSON.parse(fs.readFileSync('source'+endpoint.pathname,'utf8')):[]);
+ }});
+ await flush();
+ assert.equal(videos.doc.querySelector('.music-library-picker select').options.length,7);
+ assert.equal(videos.doc.querySelector('option[value="netease:18530838929"]'),null);
+ videos.choose('vip-bilibili','bilibili');await flush();
+ const videoSnapshot=JSON.parse(fs.readFileSync('source/music/playlists/vip-bilibili.json','utf8'));
+ assert.deepEqual(Array.from(videos.doc.querySelectorAll('[data-music-track] strong'),node=>node.textContent),videoSnapshot.map(track=>track.name));
+ assert.deepEqual(Array.from(videos.doc.querySelectorAll('.music-scene-heading'),node=>node.textContent),[...new Set(videoSnapshot.map(track=>track.scene))]);
+ videos.choose('focus-ambience','bilibili');await flush();
+ assert.equal(videos.doc.querySelector('[data-music-track="0"] strong').textContent,'远处强雷暴｜怀旧田野');
+ videos.dom.window.close();
+ console.log('PASS: curated song order and sections through live refresh, Bilibili sections, seven selectable playlists, search, queue continuity, playback, loading, rate limits, recovery, navigation and resume.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

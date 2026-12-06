@@ -51,34 +51,32 @@ music:
       backup_checked_at: '2026-10-27'
     - name: 留白时刻｜纯音乐
       id: '18530770239'
-      description: 钢琴、器乐、游戏配乐与电子纯音乐。
+      description: 安静器乐、趣味配乐、电子节拍。
       audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
       backup_playlist_url: '/music/playlists/instrumental.json'
       backup_checked_at: '2026-10-27'
+      use_backup_order: true
     - name: 晴空电台｜日语
       id: '18530890597'
-      description: 日语流行、动漫与电子旋律，按原版本整理。
+      description: 轻声慢唱、轻快流行、电子与高能旋律。
       audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
       backup_playlist_url: '/music/playlists/japanese.json'
       backup_checked_at: '2026-10-27'
+      use_backup_order: true
     - name: 日常心事｜华语
       id: '18530881693'
-      description: 华语流行与说唱，熟悉的词句，随手循环。
+      description: 抒情人声、轻快流行、律动与说唱。
       audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
       backup_playlist_url: '/music/playlists/chinese.json'
       backup_checked_at: '2026-10-27'
+      use_backup_order: true
     - name: 世界漫游｜外语
       id: '18530938406'
-      description: 英语、韩语等不同语种的旋律，一路换换风景。
+      description: 轻柔人声、轻快流行、舞曲与律动。
       audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
       backup_playlist_url: '/music/playlists/world.json'
       backup_checked_at: '2026-10-27'
-    - name: 偏爱循环｜精选
-      id: '18530838929'
-      description: 第二份收藏里通过核验的曲目。
-      audio_api: 'https://music.163.com/song/media/outer/url?id=:id'
-      backup_playlist_url: '/music/playlists/favorites.json'
-      backup_checked_at: '2026-10-27'
+      use_backup_order: true
     - name: '拾音手记｜B 站'
       id: vip-bilibili
       server: bilibili

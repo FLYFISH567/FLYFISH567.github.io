@@ -8,7 +8,7 @@ fs.mkdirSync(out,{recursive:true});
 async function get(url){const response=await fetch(url,{headers:{Referer:'https://music.163.com/'},signal:AbortSignal.timeout(20000)});assert.ok(response.ok,'HTTP '+response.status);const data=await response.json();assert.equal(data.code,200);return data;}
 async function prepare(){
  const definition=read(path.join(base,'style-order.json')),previous=read(path.join(base,'study-structure.json')),before=read(path.join(base,'original.json'));
- const pool=new Map(['instrumental','japanese','chinese','world','favorites','original'].flatMap(slug=>read(path.join(base,slug+'.json'))).filter(t=>!excluded.has(t.netease_id)).map(t=>[t.netease_id,t]));
+ const pool=new Map(['instrumental','japanese','chinese','world','original'].flatMap(slug=>read(path.join(base,slug+'.json'))).filter(t=>!excluded.has(t.netease_id)).map(t=>[t.netease_id,t]));
  const sections=definition.sections.map(s=>({...s})),ids=sections.flatMap(s=>s.ids);
  assert.equal(new Set(ids).size,ids.length);assert.deepEqual(new Set(ids),new Set(pool.keys()),'Every approved recording belongs to exactly one scene');
  const songs=new Map(),players=new Map(),checkedAt=new Date().toISOString();
