@@ -6,26 +6,14 @@
   padding-bottom: 40px;
 }
 
-.toolbox-hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 176px;
-  align-items: center;
-  gap: 20px;
-  padding: clamp(20px, 3vw, 32px) clamp(24px, 4vw, 47px);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: linear-gradient(120deg, var(--surface), var(--toolbox-accent));
-}
-
-.toolbox-hero h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(29px, 4vw, 42px); line-height: 1.25; letter-spacing: -1px; }
-.toolbox-hero h1 span { color: var(--blue); font-weight: 450; }
-
-.toolbox-hero-art { position: relative; justify-self: center; display: grid; place-items: center; width: 120px; height: 120px; color: var(--blue); }
+.toolbox-page .heading-art.toolbox-heading-art { display: grid; place-items: center; opacity: 1; }
+.toolbox-compass-art { position: relative; display: grid; place-items: center; width: 120px; height: 120px; }
 .toolbox-orbit { position: absolute; border: 1px solid color-mix(in srgb, var(--blue) 22%, transparent); border-radius: 50%; }
-.orbit-one { inset: 15px; }
-.orbit-two { inset: 0; transform: rotate(-32deg) scaleY(.64); }
+.toolbox-orbit.orbit-one { inset: 15px; }
+.toolbox-orbit.orbit-two { inset: 0; transform: rotate(-32deg) scaleY(.64); }
+.toolbox-star { position: absolute; font-size: 16px; }
+.toolbox-star.star-one { top: 14px; right: 4px; }
+.toolbox-star.star-two { bottom: 13px; left: 3px; }
 .toolbox-compass {
   display: grid;
   place-items: center;
@@ -37,11 +25,9 @@
   font-size: 32px;
   transform: rotate(-10deg);
 }
-.toolbox-star { position: absolute; font-size: 16px; }
-.star-one { top: 14px; right: 4px; }
-.star-two { bottom: 13px; left: 3px; }
 
-.toolbox-sites, .toolbox-local { margin-top: 38px; scroll-margin-top: 95px; }
+.toolbox-sites, .toolbox-local { scroll-margin-top: 95px; }
+.toolbox-local { margin-top: 38px; }
 .toolbox-section-title { margin: 0 0 16px; font-size: 23px; }
 .toolbox-directory + .toolbox-directory { margin-top: 21px; }
 .toolbox-directory h3 { margin: 0 0 8px; font-size: 15px; }
@@ -175,14 +161,12 @@
   .toolbox-text-fields, .toolbox-date { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .toolbox-hero { grid-template-columns: minmax(0, 1fr); padding: 25px 20px; }
-  .toolbox-hero h1 { max-width: 8em; }
-  .toolbox-hero h1 span { display: block; }
-  .toolbox-hero-art { position: absolute; right: 12px; top: 14px; width: 92px; height: 92px; opacity: .6; }
-  .toolbox-compass { width: 38px; height: 38px; border-radius: 11px; font-size: 21px; }
-  .orbit-one { inset: 9px; }
+  .toolbox-page .heading-art.toolbox-heading-art { opacity: .6; }
+  .toolbox-compass-art { width: 92px; height: 92px; }
+  .toolbox-orbit.orbit-one { inset: 9px; }
   .toolbox-star { font-size: 11px; }
-  .toolbox-sites, .toolbox-local { margin-top: 29px; }
+  .toolbox-compass { width: 38px; height: 38px; border-radius: 11px; font-size: 21px; }
+  .toolbox-local { margin-top: 29px; }
   .toolbox-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .toolbox-site, .toolbox-tools button { gap: 8px; min-height: 51px; padding: 8px 9px; }
   .toolbox-site-mark, .toolbox-tool-icon { flex-basis: 31px; width: 31px; height: 31px; border-radius: 8px; }
