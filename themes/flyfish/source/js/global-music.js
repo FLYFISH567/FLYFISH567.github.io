@@ -133,6 +133,7 @@
   }
   function render(){
     const isVideo=active.server==='bilibili';
+    const canPlayCollection=isVideo&&tracks.length>0;
     const isContinuous=isVideo&&!!$('[data-music-video].is-continuous:not([hidden])');
     const track=tracks[index];
     const name=isContinuous?'连续播放':track?.name||saved?.name||active.name;
@@ -196,11 +197,11 @@
     for(const button of $$('[data-music-track]')){const selected=!isContinuous&&Number(button.dataset.musicTrack)===index;button.setAttribute('aria-pressed',String(selected));button.classList.toggle('is-current',selected);}
     for(const link of $$('[data-music-source]')){const url=sourceURL();link.hidden=!url;if(url)link.href=url;else link.removeAttribute('href');link.querySelector('[data-music-source-label]').textContent=platform+'收听';link.title=track?track.name+' · 在'+platform+'收听':active.name;link.setAttribute('aria-label',link.title+'（新窗口）');}
     for(const link of $$('[data-music-playlist-source]')){
-      link.hidden=isVideo&&(!active.source_url||!tracks.length);
+      link.hidden=isVideo&&!active.source_url;
       link.href=active.server==='netease'?'https://music.163.com/playlist?id='+active.id:active.source_url;
-      link.querySelector('span').textContent=isVideo?'连续播放':'原歌单';
-      link.title=isVideo?'用 B 站收藏夹连续播放，窄屏在新标签页打开':'在'+platform+'打开「'+active.name+'」';
-      link.setAttribute('aria-label',isVideo?link.title:link.title+'（新标签页打开）');
+      link.querySelector('span').textContent=canPlayCollection?'连续播放':isVideo?'打开收藏夹':'原歌单';
+      link.title=canPlayCollection?'用 B 站收藏夹连续播放，窄屏在新标签页打开':'在'+platform+'打开「'+active.name+'」';
+      link.setAttribute('aria-label',canPlayCollection?link.title:link.title+'（新标签页打开）');
     }
     for(const link of $$('.music-library-link'))link.hidden=!!$('[data-music-page]');
     const cover=dock.querySelector('[data-music-cover]');
@@ -369,7 +370,7 @@
   document.addEventListener('click',event=>{
     const retryButton=event.target.closest('[data-retry-music]');if(retryButton){load(true);return;}
     const playlistSource=event.target.closest('[data-music-playlist-source]');
-    if(playlistSource&&active.server==='bilibili'&&active.source_url&&window.matchMedia?.('(min-width: 1200px)').matches
+    if(playlistSource&&active.server==='bilibili'&&active.source_url&&tracks.length&&window.matchMedia?.('(min-width: 1200px)').matches
       &&!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
       event.preventDefault();playBilibili(true);return;
     }

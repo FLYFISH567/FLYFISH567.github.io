@@ -9,13 +9,13 @@
     rain:{count:16,dropLength:[4,9],nearLength:[8,15],fallDuration:[4.4,6.8],nearDuration:[3.2,5],drift:[-3.5,3.5],hits:2,hitDuration:5.8,rippleSize:[14,22],splash:false},
     heavy:{count:28,dropLength:[12,25],nearLength:[23,49],fallDuration:[1.65,2.8],nearDuration:[.92,1.72],drift:[-32,-10],hits:4,hitDuration:2.45,rippleSize:[23,37],splash:true}
   };
-  const valid=value=>value==='on'?'auto':Object.hasOwn(labels,value)?value:'off';
+  const valid=value=>Object.hasOwn(labels,value)?value:'auto';
   function readWeather(value){
     if(value==='thunder')return {rain:'rain',lightning:true};
     const [rain,lightning]=String(value??'').split('+');
     return Object.hasOwn(rainLabels,rain)?{rain,lightning:lightning==='lightning'}:{rain:'off',lightning:false};
   }
-  let mode='off',weather=readWeather(null),timer=0,signature='',pageHidden=false,frame=0,lastFrame=0,windGroups=[],particles=[];
+  let mode='auto',weather=readWeather(null),timer=0,signature='',pageHidden=false,frame=0,lastFrame=0,windGroups=[],particles=[];
   try{mode=valid(localStorage.getItem(key));weather=readWeather(localStorage.getItem(weatherKey));}catch{}
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   // One shared environment drives all particles. Values are in pixels per second.
@@ -449,8 +449,7 @@
     layer.hidden=!!quiet||mode==='off';
     if(layer.hidden){stopWind();return;}
     const season=root.dataset.atmosphereSeason;
-    const seasonalCount=innerWidth<611?8:root.dataset.effects==='lively'?18:12;
-    const count=weather.rain==='heavy'?Math.ceil(seasonalCount*2/3):seasonalCount,next=season+count;
+    const count=innerWidth<611?8:root.dataset.effects==='lively'?18:12,next=season+count;
     if(signature===next){if(!frame)frame=setTimeout(tickWind,250);return;}signature=next;layer.replaceChildren();layer.dataset.season=season;particles=[];wind.local=null;
     windGroups=[.55,.9,1.25].map((response,index)=>{const el=document.createElement('div');el.className='seasonal-wind-group';layer.append(el);return {el,offset:0,response,gustResponse:index===2?.55:0};});
     for(let i=0;i<count;i++){

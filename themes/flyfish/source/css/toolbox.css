@@ -9,35 +9,20 @@
 .toolbox-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 215px;
+  grid-template-columns: minmax(0, 1fr) 176px;
   align-items: center;
   gap: 20px;
-  min-height: 190px;
-  padding: clamp(25px, 4vw, 47px);
+  padding: clamp(20px, 3vw, 32px) clamp(24px, 4vw, 47px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 22px;
   background: linear-gradient(120deg, var(--surface), var(--toolbox-accent));
 }
 
-.toolbox-hero-copy { position: relative; z-index: 1; }
-.toolbox-hero h1 { margin: 0; font-size: clamp(29px, 4vw, 42px); line-height: 1.25; letter-spacing: -1px; }
+.toolbox-hero h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(29px, 4vw, 42px); line-height: 1.25; letter-spacing: -1px; }
 .toolbox-hero h1 span { color: var(--blue); font-weight: 450; }
-.toolbox-quick { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
-.toolbox-quick a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 42px;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 650;
-}
 
-.toolbox-hero-art { position: relative; justify-self: center; display: grid; place-items: center; width: 140px; height: 140px; color: var(--blue); }
+.toolbox-hero-art { position: relative; justify-self: center; display: grid; place-items: center; width: 120px; height: 120px; color: var(--blue); }
 .toolbox-orbit { position: absolute; border: 1px solid color-mix(in srgb, var(--blue) 22%, transparent); border-radius: 50%; }
 .orbit-one { inset: 15px; }
 .orbit-two { inset: 0; transform: rotate(-32deg) scaleY(.64); }
@@ -142,7 +127,7 @@
 .toolbox-workspace :is(textarea, input, select):focus-visible { outline: 1px solid var(--blue); outline-offset: 1px; }
 .toolbox-tools button[aria-expanded=true] { border-color: var(--toolbox-accent-line); background: var(--toolbox-accent); }
 @media (hover: hover) {
-  .toolbox-page :is(.toolbox-quick a, .toolbox-site, .toolbox-tools button, .toolbox-workspace button):hover {
+  .toolbox-page :is(.toolbox-site, .toolbox-tools button, .toolbox-workspace button):hover {
     border-color: var(--toolbox-accent-line);
     background: var(--toolbox-accent);
   }
@@ -190,7 +175,7 @@
   .toolbox-text-fields, .toolbox-date { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .toolbox-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 25px 20px; }
+  .toolbox-hero { grid-template-columns: minmax(0, 1fr); padding: 25px 20px; }
   .toolbox-hero h1 { max-width: 8em; }
   .toolbox-hero h1 span { display: block; }
   .toolbox-hero-art { position: absolute; right: 12px; top: 14px; width: 92px; height: 92px; opacity: .6; }
@@ -204,7 +189,7 @@
   .toolbox-site strong, .toolbox-tools strong { font-size: 13px; }
   .toolbox-workspace textarea { min-height: 112px; }
   .toolbox-workspace :is(textarea, input, select) { font-size: 16px; }
-  .toolbox-workspace button, .toolbox-quick a { min-height: 44px; }
+  .toolbox-workspace button { min-height: 44px; }
 }
 @media (max-width: 360px) {
   .toolbox-date-fields:not(.toolbox-date-fields-offset) { grid-template-columns: minmax(0, 1fr); }

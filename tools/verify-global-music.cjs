@@ -148,12 +148,14 @@ function setup(options={}){
    assert.deepEqual(Array.from(ordered.doc.querySelectorAll('.music-scene-heading'),node=>node.textContent),[...new Set(snapshot.map(track=>track.scene)),'新增曲目']);
    ordered.dom.window.close();
  }
+ let longVideo;
  const videos=setup({playlists:music.playlists,fetch:async url=>{
    const endpoint=new URL(url);
+   if(endpoint.pathname==='/music/playlists/long-instrumental.json')return response(longVideo?[longVideo]:[]);
    return response(endpoint.hostname==='localhost'?JSON.parse(fs.readFileSync('source'+endpoint.pathname,'utf8')):[]);
  }});
  await flush();
- assert.equal(videos.doc.querySelector('.music-library-picker select').options.length,7);
+ assert.equal(videos.doc.querySelector('.music-library-picker select').options.length,8);
  assert.equal(videos.doc.querySelector('option[value="netease:18530838929"]'),null);
  videos.choose('vip-bilibili','bilibili');await flush();
  const videoSnapshot=JSON.parse(fs.readFileSync('source/music/playlists/vip-bilibili.json','utf8'));
@@ -161,6 +163,26 @@ function setup(options={}){
  assert.deepEqual(Array.from(videos.doc.querySelectorAll('.music-scene-heading'),node=>node.textContent),[...new Set(videoSnapshot.map(track=>track.scene))]);
  videos.choose('focus-ambience','bilibili');await flush();
  assert.equal(videos.doc.querySelector('[data-music-track="0"] strong').textContent,'远处强雷暴｜怀旧田野');
+ videos.choose('long-instrumental','bilibili');await flush();
+ const favoritesLink=videos.doc.querySelector('[data-music-playlist-source]');
+ assert.equal(favoritesLink.hidden,false);
+ assert.equal(favoritesLink.href,'https://www.bilibili.com/list/ml4889413738');
+ assert.equal(favoritesLink.textContent.trim(),'打开收藏夹');
+ assert.match(videos.doc.querySelector('[data-player-status]').textContent,/暂无可点播的曲目/);
+ assert.equal(videos.doc.querySelector('[data-music-video] iframe'),null);
+ videos.w.matchMedia=()=>({matches:true});
+ let nativeNavigation;
+ videos.doc.addEventListener('click',event=>{nativeNavigation=!event.defaultPrevented;event.preventDefault();},{once:true});
+ favoritesLink.click();
+ assert.equal(nativeNavigation,true,'Empty collections open the source instead of trying to play');
+ longVideo={name:'Long instrumental example',artist:'Example',bvid:'BV1Aa4y1Z7ZX'};
+ videos.choose('long-instrumental','bilibili');await flush();
+ assert.equal(favoritesLink.textContent.trim(),'连续播放');
+ assert.equal(videos.doc.querySelector('[data-music-video] iframe'),null,'Selecting a populated collection does not load the player');
+ videos.click('[data-music-track="0"]');await flush();
+ const embedded=new URL(videos.doc.querySelector('[data-music-video] iframe').src);
+ assert.equal(embedded.origin,'https://player.bilibili.com');
+ assert.equal(embedded.searchParams.get('bvid'),longVideo.bvid);
  videos.dom.window.close();
- console.log('PASS: curated song order and sections through live refresh, Bilibili sections, seven selectable playlists, search, queue continuity, playback, loading, rate limits, recovery, navigation and resume.');
+ console.log('PASS: curated song order through live refresh, eight selectable playlists, empty Bilibili collections and click-to-load playback, search, queue continuity, recovery and resume.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

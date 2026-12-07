@@ -156,19 +156,6 @@
     "scene": "轻巧旋律"
   },
   {
-    "name": "君を忘れてた",
-    "artist": "Falcom Sound Team J.D.K.",
-    "url": "https://music.163.com/song/media/outer/url?id=4964085",
-    "pic": "https://p2.music.126.net/XzfOjM6Bx1UXzTZlWDPWyA==/109951169885762988.jpg",
-    "duration": 104.843,
-    "source": "https://music.163.com/song?id=4964085",
-    "netease_id": 4964085,
-    "fee": 8,
-    "verified_audio_seconds": 104.843878,
-    "verified_at": "2026-10-27T06:43:49.707Z",
-    "scene": "轻巧旋律"
-  },
-  {
     "name": "Geisha",
     "artist": "Dino Sor",
     "url": "https://music.163.com/song/media/outer/url?id=407007703",
@@ -231,19 +218,6 @@
     "fee": 0,
     "verified_audio_seconds": 44.199184,
     "verified_at": "2026-10-27T06:43:49.707Z",
-    "scene": "趣味配乐"
-  },
-  {
-    "name": "偷功",
-    "artist": "胡伟立",
-    "url": "https://music.163.com/song/media/outer/url?id=30031085",
-    "pic": "https://p1.music.126.net/JhSmkHWLZ_bPj62MFn1OJw==/3227066630677019.jpg",
-    "duration": 93.38,
-    "source": "https://music.163.com/song?id=30031085",
-    "netease_id": 30031085,
-    "fee": 0,
-    "verified_audio_seconds": 93.380658,
-    "verified_at": "2026-10-27T06:43:49.032Z",
     "scene": "趣味配乐"
   },
   {

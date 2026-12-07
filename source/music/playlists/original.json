@@ -130,19 +130,6 @@
     "scene": "静下来"
   },
   {
-    "name": "君を忘れてた",
-    "artist": "Falcom Sound Team J.D.K.",
-    "url": "https://music.163.com/song/media/outer/url?id=4964085",
-    "pic": "https://p2.music.126.net/XzfOjM6Bx1UXzTZlWDPWyA==/109951169885762988.jpg",
-    "duration": 104.843,
-    "source": "https://music.163.com/song?id=4964085",
-    "netease_id": 4964085,
-    "fee": 8,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "verified_audio_seconds": 104.843878,
-    "scene": "静下来"
-  },
-  {
     "name": "Are You Lost",
     "artist": "Park Bird",
     "url": "https://music.163.com/song/media/outer/url?id=3444367012",
@@ -2089,19 +2076,6 @@
     "netease_id": 26218845,
     "fee": 0,
     "verified_audio_seconds": 44.199184,
-    "verified_at": "2026-10-27T07:40:58.514Z",
-    "scene": "节奏渐强"
-  },
-  {
-    "name": "偷功",
-    "artist": "胡伟立",
-    "url": "https://music.163.com/song/media/outer/url?id=30031085",
-    "pic": "https://p1.music.126.net/JhSmkHWLZ_bPj62MFn1OJw==/3227066630677019.jpg",
-    "duration": 93.38,
-    "source": "https://music.163.com/song?id=30031085",
-    "netease_id": 30031085,
-    "fee": 0,
-    "verified_audio_seconds": 93.380658,
     "verified_at": "2026-10-27T07:40:58.514Z",
     "scene": "节奏渐强"
   },

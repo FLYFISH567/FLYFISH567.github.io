@@ -35,8 +35,8 @@ music:
   # 可选：自托管 JSON 歌单（优先加载），使用自己有权发布的完整音频。
   # 格式及示例见 CONTENT_GUIDE.md 的“音乐”段落。
   playlist_url: ''
-  # 博客歌单中主动移除的网易云曲目：四首动画配乐、Way Back Home 中文版。
-  excluded_netease_ids: [27514091, 28785388, 509905, 28785339, 1823016268]
+  # 博客歌单中主动移除的网易云曲目 ID。
+  excluded_netease_ids: [27514091, 28785388, 509905, 28785339, 1823016268, 4964085, 30031085]
   # 原歌单 + 从两份酷狗收藏中筛选、创建的网易云分类歌单。
   # 新分类的音频走网易云官方免费外链；先加载核验过的本站列表，再后台更新分类歌单。
   # audio_api 中的 :id 指歌曲 ID；api 中的 :id 指歌单 ID。
@@ -83,6 +83,13 @@ music:
       description: 网易云受限曲目的 B 站完整版本
       playlist_url: '/music/playlists/vip-bilibili.json'
       source_url: 'https://www.bilibili.com/list/ml4779231938'
+      api: ''
+      fallback_apis: []
+    - name: '长时纯音乐｜B 站'
+      id: long-instrumental
+      server: bilibili
+      playlist_url: '/music/playlists/long-instrumental.json'
+      source_url: 'https://www.bilibili.com/list/ml4889413738'
       api: ''
       fallback_apis: []
     - name: '专注环境音｜B 站'

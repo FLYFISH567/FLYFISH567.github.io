@@ -28,8 +28,9 @@ function setup({saved,savedWeather,blocked,random}={}){
  return {w,doc,timers,frames,media,strikes,choose:mode=>doc.querySelector(`[data-seasonal-mode="${mode}"]`).click(),chooseRain:mode=>doc.querySelector(`[data-weather-mode="${mode}"]`).click(),toggleLightning:()=>doc.querySelector('[data-weather-lightning]').click(),setTime(date){now=date.getTime();},visibility(value){hidden=value;doc.dispatchEvent(new w.Event('visibilitychange'));},tick(ms){now+=ms;animationTime+=ms;for(const[n,t]of[...timers])if(t.at<=now){timers.delete(n);t.fn();}},paint(time){animationTime=time;for(const[n,fn]of[...frames]){frames.delete(n);fn();}},close(){w.dispatchEvent(new w.Event('pagehide'));dom.window.close();}};
 }
 (async()=>{
-const s=setup(),root=s.doc.documentElement,layer=s.doc.querySelector('.seasonal-particles');assert.ok(s.doc.querySelector('.site-footer .seasonal-settings'));assert.equal(s.doc.querySelector('nav .seasonal-settings'),null);assert.equal(layer.hidden,true);assert.equal(s.timers.size,0);
-s.choose('auto');assert.equal(root.dataset.atmosphereSeason,'spring');assert.equal(root.dataset.atmosphereTime,'morning');assert.equal(root.dataset.theme,'dark');assert.ok(layer.querySelectorAll('.seasonal-wind-group>span').length>0&&layer.querySelectorAll('.seasonal-wind-group>span').length<=18);s.tick(60000);assert.equal(root.dataset.atmosphereTime,'day');assert.equal(s.timers.size,1);
+const s=setup(),root=s.doc.documentElement,layer=s.doc.querySelector('.seasonal-particles');assert.ok(s.doc.querySelector('.site-footer .seasonal-settings'));assert.equal(s.doc.querySelector('nav .seasonal-settings'),null);
+assert.equal(s.doc.querySelector('[data-seasonal-mode="auto"]').getAttribute('aria-pressed'),'true');assert.equal(s.w.localStorage.getItem('flyfish-seasonal-atmosphere'),null);assert.equal(layer.hidden,false);
+assert.equal(root.dataset.atmosphereSeason,'spring');assert.equal(root.dataset.atmosphereTime,'morning');assert.equal(root.dataset.theme,'dark');assert.ok(layer.querySelectorAll('.seasonal-wind-group>span').length>0&&layer.querySelectorAll('.seasonal-wind-group>span').length<=18);s.tick(60000);assert.equal(root.dataset.atmosphereTime,'day');assert.equal(s.timers.size,1);
 assert.equal(s.frames.size,1);s.paint(100);s.paint(150);assert.match(layer.querySelector('.seasonal-wind-group').style.transform,/translate3d/);assert.equal(s.frames.size,1,'Only one wind update is scheduled');
 for(const season of ['spring','summer','autumn','winter']){s.choose(season);assert.equal(layer.dataset.season,season);assert.equal(root.dataset.atmosphereSeason,season);assert.equal(s.doc.querySelectorAll('[data-seasonal-mode][aria-pressed=true]').length,1);if(season==='winter'){assert.equal(layer.querySelectorAll('svg').length,layer.querySelectorAll('.seasonal-wind-group>span').length,'Every winter particle is a vector snow crystal');for(const svg of layer.querySelectorAll('svg'))assert.ok(svg.querySelector('path').getAttribute('d').includes('M12 2v20'));}else if(season==='autumn'){assert.equal(layer.querySelectorAll('.leaf-blade').length,layer.querySelectorAll('.seasonal-wind-group>span').length);assert.equal(layer.querySelectorAll('.leaf-veins').length,layer.querySelectorAll('.leaf-blade').length);assert.equal(layer.querySelectorAll('[data-leaf-tone]').length,layer.querySelectorAll('.leaf-blade').length);}else{assert.equal(layer.querySelectorAll('svg').length,0);if(season==='summer')for(const item of layer.querySelectorAll('.seasonal-wind-group>span')){assert.ok(item.style.getPropertyValue('--glow-duration'));assert.ok(item.style.getPropertyValue('--glow-delay'));assert.ok(item.style.getPropertyValue('--float-y'));}}}
 s.visibility(true);assert.equal(s.timers.size,0);assert.equal(s.frames.size,0);assert.equal(layer.hidden,true);s.visibility(false);assert.equal(layer.hidden,false);assert.equal(s.frames.size,1);
@@ -41,7 +42,25 @@ Object.defineProperty(s.w,'innerWidth',{value:390,configurable:true});s.w.dispat
 s.choose('auto');for(const[date,id]of[[new Date(2026,9,1,12),'national-day'],[new Date(2026,11,25,12),'christmas'],[new Date(2027,0,1,12),'new-year']]){s.setTime(date);s.doc.dispatchEvent(new s.w.Event('flyfish:page'));assert.equal(root.dataset.atmosphereFestival,id);assert.equal(root.dataset.theme,'dark');}
 s.setTime(new Date(2027,0,2,0));s.w.dispatchEvent(new s.w.Event('pageshow'));assert.equal(root.dataset.atmosphereFestival,undefined);s.w.eval(source);assert.equal(s.doc.querySelectorAll('.seasonal-settings').length,1);assert.equal(s.doc.querySelectorAll('.seasonal-particles').length,1);
 s.w.dispatchEvent(new s.w.StorageEvent('storage',{key:'flyfish-seasonal-atmosphere',newValue:'off'}));assert.equal(root.dataset.atmosphereSeason,undefined);assert.equal(layer.hidden,true);assert.equal(s.frames.size,0);s.close();
-const old=setup({saved:'on'});assert.equal(old.doc.documentElement.dataset.atmosphereSeason,'spring');old.close();const blocked=setup({blocked:true});blocked.choose('winter');assert.equal(blocked.doc.documentElement.dataset.atmosphereSeason,'winter');blocked.close();
+for(const [saved,season] of [['off',undefined],['autumn','autumn'],['on','spring'],['invalid','spring']]){
+ const reopened=setup({saved});assert.equal(reopened.doc.documentElement.dataset.atmosphereSeason,season);reopened.close();
+}
+const blocked=setup({blocked:true});assert.equal(blocked.doc.documentElement.dataset.atmosphereSeason,'spring');blocked.choose('winter');assert.equal(blocked.doc.documentElement.dataset.atmosphereSeason,'winter');blocked.close();
+const snow=setup({saved:'winter'});
+const snowflakes=[...snow.doc.querySelectorAll('.seasonal-wind-group>span')];
+const [snowFrame]=snow.frames.keys();
+assert.equal(snowflakes.length,12);
+for(const rain of ['rain','off','heavy','rain','heavy','off']){
+ snow.chooseRain(rain);
+ const current=[...snow.doc.querySelectorAll('.seasonal-wind-group>span')];
+ assert.equal(current.length,snowflakes.length);
+ assert.ok(current.every((flake,index)=>flake===snowflakes[index]),'Rain changes preserve the running snowflake nodes');
+ assert.ok(snow.frames.has(snowFrame),'Rain changes preserve the pending seasonal wind update');
+}
+snow.toggleLightning();
+assert.equal(snow.doc.querySelector('.seasonal-wind-group>span'),snowflakes[0]);
+assert.ok(snow.frames.has(snowFrame));
+snow.close();
 const weather=setup({saved:'auto',savedWeather:'thunder',random:0});
 const weatherRoot=weather.doc.documentElement,backdrop=weather.doc.querySelector('.atmosphere-weather'),motion=backdrop.querySelector('.weather-motion'),rainField=motion.querySelector('.weather-rain');
 assert.equal(weatherRoot.dataset.atmosphereSeason,'spring');
@@ -58,7 +77,6 @@ weather.chooseRain('heavy');
 assert.equal(weather.w.localStorage.getItem('flyfish-atmosphere-weather'),'heavy+lightning');
 assert.equal(weatherRoot.dataset.atmosphereWeather,'heavy');
 assert.equal(weatherRoot.hasAttribute('data-atmosphere-lightning'),true);
-assert.equal(weather.doc.querySelectorAll('.seasonal-wind-group>span').length,8,'Heavy rain reduces overlapping seasonal particles');
 assert.equal(motion.querySelectorAll('.weather-drop').length,56);
 assert.equal(motion.querySelectorAll('.weather-landing').length,8);
 assert.equal(motion.querySelectorAll('.weather-splash').length,8,'Every heavy rain impact can throw a small spray');
@@ -66,8 +84,12 @@ const heavyDrops=[...motion.querySelectorAll('.weather-drop')];
 assert.ok(Math.max(...heavyDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--length'))))>Math.max(...lightDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--length')))),'Heavy rain has longer foreground drops');
 assert.ok(heavyDrops.every(drop=>parseFloat(drop.style.getPropertyValue('--slide'))<0),'Heavy rain drifts in one prevailing direction');
 assert.ok(Math.max(...heavyDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--fall'))))<Math.min(...lightDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--fall')))),'Heavy drops fall faster in both layers');
+const pendingStrike=[...weather.timers].find(([,timer])=>timer.at-weather.w.Date.now()===1250)?.[0];
+assert.ok(pendingStrike);
 weather.choose('off');
 assert.equal(backdrop.hidden,false,'Weather can run with the season turned off');
+assert.ok(heavyDrops.every((drop,index)=>motion.querySelectorAll('.weather-drop')[index]===drop),'Season changes preserve the running rain drop nodes');
+assert.ok(weather.timers.has(pendingStrike),'Season changes preserve the pending lightning strike');
 assert.equal(weather.frames.size,0,'Weather does not start the seasonal wind loop');
 weather.tick(1249);
 assert.equal(weather.strikes.length,0);
@@ -146,7 +168,7 @@ assert.equal(weatherRoot.dataset.atmosphereSeason,'winter');
 weather.close();
 for(const [mode,min,max] of [['off',7400,11500],['rain',5900,9400],['heavy',4200,6900]]){
   for(const random of [0,.999]){
-    const cadence=setup({savedWeather:mode+'+lightning',random});
+    const cadence=setup({saved:'off',savedWeather:mode+'+lightning',random});
     cadence.tick(1250);
     const [next]=cadence.timers.values();
     const delay=next.at-cadence.w.Date.now();
@@ -165,5 +187,5 @@ for(const season of ['spring','summer','autumn','winter']){
  assert.ok(peak>10,`${season} has a visible local gust`);assert.equal(localX(items[2]),0,`${season} leaves distant particles outside the gust`);assert.equal(localX(items[0]),0,`${season} gust settles back`);assert.equal(local.frames.size,1);gustPeaks[season]=peak;local.close();
 }
 assert.ok(gustPeaks.autumn>gustPeaks.spring&&gustPeaks.spring>gustPeaks.summer&&gustPeaks.winter>gustPeaks.summer,'Seasonal gusts have distinct strengths');
-console.log('PASS: separate seasons, rain and lightning, eight short and six long silhouettes, three cadences, motion/dialog/visibility suspension, calendar and old storage migration.');
+console.log('PASS: automatic seasons, saved choices, independent seasonal particles, rain and lightning, motion suspension, and calendar changes.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
