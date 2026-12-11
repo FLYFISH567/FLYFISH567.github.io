@@ -1,4 +1,5 @@
 <% const view = is_post() ? 'post' : is_home() ? 'home' : ff_page_kind(page); const inLife=['life','essay','album','album_detail','bangumi','shelf'].includes(view); const hasAside=['home','post'].includes(view);
+   const lockedPost = view === 'post' && page.password !== undefined;
    const title = view==='home' ? config.title + ' · ' + config.subtitle : (view==='warning'?'前方高能 · 小彩蛋':page.title || page.category || page.tag || '文章库') + ' · ' + config.title;
    const descriptions = {articles:'浏览飞飞鱼的学习笔记和生活文章，可按主题、年份或关键词查找。',about:'认识飞飞鱼，看看最近在做什么、旅行足迹和生活收藏。',briefing:'汇集国内外新闻、AI 动态和市场行情，支持按来源订阅和收藏。',album:'翻看飞飞鱼的旅行和日常相册。',toolbox:'常用在线工具与网站收藏，包括 JSON 格式化、编码转换和时间戳转换。',music:'飞飞鱼的音乐馆，收听按风格整理的歌单。',contact:'在飞飞鱼的留言板打个招呼，聊聊你感兴趣的话题。'};
    const description = is_post() ? ff_summary(page) : descriptions[view] || config.description + ' · 学习笔记与生活记录';
@@ -40,6 +41,10 @@
   <script defer src="<%= ff_asset('js/explore.js') %>"></script>
   <script defer src="<%= ff_asset('js/motion.js') %>"></script>
   <script defer src="<%= ff_asset('js/details.js') %>"></script>
+  <% if(lockedPost) { %>
+  <link data-page-asset rel="stylesheet" href="<%= ff_asset('css/post-lock.css') %>">
+  <script data-page-asset defer src="<%= ff_asset('js/post-lock.js') %>"></script>
+  <% } %>
   <% if(view==='home') { %>
   <script data-page-asset defer src="<%= ff_asset('js/daily-card.js') %>"></script>
   <% } %>
@@ -91,7 +96,7 @@
     <button type="button" class="nav-search" data-open-search aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search">搜索 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button>
     <button class="theme-toggle" aria-label="切换深色模式" title="切换显示模式"><span class="theme-symbol" aria-hidden="true">◐</span></button>
   </nav>
-</div><div class="reading-progress" role="progressbar" aria-label="正文阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" <%- view==='post'?'':'hidden' %>><span></span></div></header>
+</div><div class="reading-progress" role="progressbar" aria-label="正文阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" <%- view==='post'&&!lockedPost?'':'hidden' %>><span></span></div></header>
 <div class="site-shell">
   <div class="page-content" data-page-content>
   <% if(view==='home' && (!page.current || page.current===1)) { %><%- partial('_partials/hero') %><% } %>

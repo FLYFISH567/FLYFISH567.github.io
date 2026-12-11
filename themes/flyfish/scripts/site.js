@@ -31,7 +31,9 @@ hexo.extend.helper.register('ff_topic', topic);
 hexo.extend.helper.register('ff_plain', plain);
 hexo.extend.helper.register('ff_summary', function (post) {
   const explicit = hexo.theme.config.summaries?.[post.title] || post.description;
-  const text = plain(explicit || post.content) || `${post.title}，保存学习过程中的代码与笔记。`;
+  const text = post.password !== undefined
+    ? plain(explicit)
+    : plain(explicit || post.content) || `${post.title}，保存学习过程中的代码与笔记。`;
   return text.slice(0, 105) + (text.length > 105 ? '…' : '');
 });
 hexo.extend.helper.register('ff_topics', function () {
@@ -111,6 +113,7 @@ hexo.extend.helper.register('ff_updates', function () {
   const entries=[];
   for(const item of data().site_updates||[])if(item.date&&item.title&&/^\/(?!\/)/.test(item.url||''))entries.push({kind:'小站更新',title:item.title,date:String(item.date),url:this.url_for(item.url)});
   for(const post of allPosts()){
+    if(post.show_on_home===false)continue;
     if(moment(post.updated).startOf('day').isAfter(moment(post.date).startOf('day')))entries.push({kind:'文章修订',title:post.title,date:moment(post.updated).format('YYYY-MM-DD'),url:this.ff_post_url(post.path)});
   }
   for(const album of data().album||[])for(const [index,group] of (album.album_list||[]).entries()){

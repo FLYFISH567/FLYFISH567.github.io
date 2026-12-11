@@ -75,7 +75,7 @@
   }
   function toast(text){const node=$('.toast');node.textContent=text;node.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('visible'),2400);}
   const backTop=$('.back-top'),siteHeader=$('.site-header'),readingProgress=$('.reading-progress');
-  let readingBody=$('.article-body');
+  let readingBody=$('.article-body:not([hidden])');
   let scrollFrame=0;
   function updateReadingProgress(){
     if(!readingProgress||!readingBody)return;
@@ -88,12 +88,12 @@
   const updateScroll=()=>{scrollFrame=0;if(backTop)backTop.hidden=window.scrollY<650;siteHeader?.classList.toggle('is-scrolled',window.scrollY>16);updateReadingProgress();};
   const scheduleScroll=()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateScroll);};
   window.addEventListener('scroll',scheduleScroll,{passive:true});window.addEventListener('resize',scheduleScroll,{passive:true});
-  function initReading(){readingObserver?.disconnect();readingBody=$('.article-body');if(readingBody){readingObserver=new ResizeObserver(scheduleScroll);readingObserver.observe(readingBody);}updateScroll();}
+  function initReading(){readingObserver?.disconnect();readingBody=$('.article-body:not([hidden])');if(readingProgress&&$('[data-post-lock]'))readingProgress.hidden=!readingBody;if(readingBody){readingObserver=new ResizeObserver(scheduleScroll);readingObserver.observe(readingBody);}updateScroll();}
   window.addEventListener('pageshow',scheduleScroll);updateScroll();
   backTop?.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
   function imageFailed(img){if(!img.getAttribute('src'))return;if(img.matches('[data-music-cover]')){img.hidden=true;return;}img.classList.add('image-broken');if(!img.closest('#photo-viewer')&&!img.classList.contains('avatar'))img.parentElement?.classList.add('image-error');}
   document.addEventListener('error',event=>{if(event.target instanceof HTMLImageElement)imageFailed(event.target);},true);
-  function scanImages(){$$('img').filter(img=>img.complete&&img.getAttribute('src')&&!img.naturalWidth).forEach(imageFailed);}
+  function scanImages(scope=document){$$('img',scope).filter(img=>img.complete&&img.getAttribute('src')&&!img.naturalWidth).forEach(imageFailed);}
   function initLibraries(){
   const hub=$('[data-article-hub]');
   if(hub){
@@ -282,9 +282,10 @@
     }
   });
   viewer?.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'){event.preventDefault();displayPhoto(photoIndex-1);}if(event.key==='ArrowRight'){event.preventDefault();displayPhoto(photoIndex+1);}});
-  function initArticle(){
+  function initArticle(scope=document){
+  codeObserver?.disconnect();tocObserver?.disconnect();
   if(viewer?.showModal){
-    $$('.reading-panel .article-body img').forEach((img,index)=>{
+    $$('.reading-panel .article-body img',scope).forEach((img,index)=>{
       if(img.closest('a,button')||!img.getAttribute('src'))return;
       const image=img.closest('picture')||img,button=document.createElement('button');
       button.type='button';button.className='article-image-zoom';
@@ -294,8 +295,8 @@
     });
   }
   // 复制仅提取代码列，避免把 Hexo 的行号一起复制。
-  $$('figure.highlight').forEach(figure=>{const tools=document.createElement('div');tools.className='code-tools';const language=document.createElement('span');language.textContent=figure.className.replace('highlight','').trim()||'CODE';const button=document.createElement('button');button.type='button';button.textContent='复制代码';tools.append(language,button);figure.prepend(tools);button.addEventListener('click',async()=>{const lines=$$('.code .line',figure);const code=lines.length?lines.map(line=>line.textContent).join('\n'):$('.code pre',figure)?.textContent||$('pre',figure)?.textContent||'';try{await navigator.clipboard.writeText(code);toast('代码已复制');}catch{toast('暂时无法复制，请手动选择代码。');}});});
-  const article=$('.article-body');if(article){const fit=()=>article.style.setProperty('--code-width',Math.max(140,article.clientWidth-55)+'px');fit();codeObserver=new ResizeObserver(fit);codeObserver.observe(article);const links=$$('.toc-nav a');tocObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){links.forEach(a=>a.classList.toggle('active',decodeURIComponent(a.hash.slice(1))===entry.target.id));}},{rootMargin:'-10% 0px -65% 0px'});$$('h2[id],h3[id]',article).forEach(h=>tocObserver.observe(h));}
+  $$('figure.highlight',scope).forEach(figure=>{if($('.code-tools',figure))return;const tools=document.createElement('div');tools.className='code-tools';const language=document.createElement('span');language.textContent=figure.className.replace('highlight','').trim()||'CODE';const button=document.createElement('button');button.type='button';button.textContent='复制代码';tools.append(language,button);figure.prepend(tools);button.addEventListener('click',async()=>{const lines=$$('.code .line',figure);const code=lines.length?lines.map(line=>line.textContent).join('\n'):$('.code pre',figure)?.textContent||$('pre',figure)?.textContent||'';try{await navigator.clipboard.writeText(code);toast('代码已复制');}catch{toast('暂时无法复制，请手动选择代码。');}});});
+  const article=$('.article-body:not([hidden])');if(article){const fit=()=>article.style.setProperty('--code-width',Math.max(140,article.clientWidth-55)+'px');fit();codeObserver=new ResizeObserver(fit);codeObserver.observe(article);const links=$$('.toc-nav a');tocObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){links.forEach(a=>a.classList.toggle('active',decodeURIComponent(a.hash.slice(1))===entry.target.id));}},{rootMargin:'-10% 0px -65% 0px'});$$('h2[id],h3[id]',article).forEach(h=>tocObserver.observe(h));}
   }
   function initializePage(){
     initLights();initLibraries();initArticle();initReading();scanImages();
@@ -306,5 +307,9 @@
     if(viewer?.open)viewer.close();gallery=[];++photoRequest;clearTimeout(photoTimer);photoAnimation?.cancel();
   });
   document.addEventListener('flyfish:page',()=>{pageController=new AbortController();initializePage();});
+  document.addEventListener('flyfish:article-content',event=>{
+    if($('.article-body[hidden]',event.target)&&viewer?.open)viewer.close();
+    initArticle(event.target);initReading();scanImages(event.target);
+  });
   initializePage();
 })();

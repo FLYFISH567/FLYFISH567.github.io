@@ -1,0 +1,60 @@
+.post-lock-notice {
+  padding: 16px 0;
+  color: var(--sub);
+}
+.post-lock-notice p { margin: 0 0 12px; }
+.post-lock-summary { line-height: 1.7; color: var(--sub); }
+.post-lock-dialog {
+  box-sizing: border-box;
+  width: min(24rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1rem, 5vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--surface);
+}
+.post-lock-dialog::backdrop { background: rgb(0 0 0 / .48); }
+.post-lock-dialog h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+.post-lock-dialog label { display: block; margin-bottom: .4rem; }
+.post-lock-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  color: inherit;
+  background: var(--soft);
+  font: inherit;
+}
+.post-lock-dialog input:focus { outline: 1px solid var(--blue); outline-offset: 1px; }
+.post-lock-dialog [role="status"] {
+  min-height: 1.4em;
+  margin: .55rem 0;
+  font-size: .875rem;
+  color: light-dark(#a3262d, #ffb3b5);
+}
+.post-lock-actions { display: flex; align-items: center; gap: .5rem; }
+.post-lock-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-end: auto;
+  color: var(--sub);
+  font-size: .875rem;
+  text-underline-offset: .2em;
+  white-space: nowrap;
+}
+.post-lock-home:is(:hover, :focus-visible) { color: var(--blue); text-decoration: underline; }
+.post-lock-home:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
+.post-lock-actions .button, .post-lock-notice .button { min-height: 44px; }
+.post-lock-actions [type="submit"] { color: var(--blue); background: var(--soft); }
+[data-post-lock] .article-body :is(h1, h2, h3, h4)[id] {
+  scroll-margin-top: 7rem;
+}
+[data-post-lock-focus]:is(h1, h2, h3, h4, h5, h6):focus { outline: none; }
+.keyboard-navigation [data-post-lock-focus]:is(h1, h2, h3, h4, h5, h6):focus-visible {
+  text-decoration: underline 1px var(--blue);
+  text-underline-offset: .22em;
+}

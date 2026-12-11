@@ -1096,3 +1096,4 @@ body.dialog-open .music-dock{visibility:hidden}
 :is(.article-browse, .article-terms, .archive-months) a:focus-visible { outline: 1px solid var(--blue); outline-offset: 1px; }
 .article-image-zoom{display:inline-block;max-width:100%;padding:0;background:transparent;vertical-align:middle;cursor:zoom-in}
 .article-image-zoom:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.post-lock-label{font-size:12px;font-weight:600;color:var(--sub)}

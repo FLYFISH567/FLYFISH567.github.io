@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+{% macro entry(record, isPost) %}
+  {% if record.indexing == undefined or record.indexing %}
+  <entry>
+    <title>{{ record.title | escape }}</title>
+    <link href="{{ (url + record.path) | uriencode | escape }}"/>
+    <url>{{ (url + record.path) | uriencode | escape }}</url>
+    {% if content and (not isPost or record.password == undefined) %}
+    <content type="html"><![CDATA[{{ record.content | noControlChars | replace("]]>", "]]]]><![CDATA[>") | safe }}]]></content>
+    {% endif %}
+    {% if record.categories and record.categories.length %}
+    <categories>
+      {% for category in record.categories.toArray() %}
+      <category>{{ category.name | escape }}</category>
+      {% endfor %}
+    </categories>
+    {% endif %}
+    {% if record.tags and record.tags.length %}
+    <tags>
+      {% for tag in record.tags.toArray() %}
+      <tag>{{ tag.name | escape }}</tag>
+      {% endfor %}
+    </tags>
+    {% endif %}
+  </entry>
+  {% endif %}
+{% endmacro %}
+<search>
+  {% if posts %}
+    {% for post in posts.toArray() %}{{ entry(post, true) }}{% endfor %}
+  {% endif %}
+  {% if pages %}
+    {% for page in pages.toArray() %}{{ entry(page, false) }}{% endfor %}
+  {% endif %}
+</search>

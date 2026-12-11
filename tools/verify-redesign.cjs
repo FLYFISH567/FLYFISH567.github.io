@@ -24,7 +24,12 @@ for(const post of expectedPosts){
   assert.ok(Math.abs(Date.parse(published)-Date.parse(post.date))<1000,`Date changed: ${post.title}; actual ${published}, expected ${post.date}`);
   assert.ok($('.article-body').length,`Missing body: ${post.title}`);
 }
-const hub=load('articles/index.html');assert.equal(hub('[data-post-card]').length,expectedPosts.length,'Article hub must include all retained posts');
+const articlePath=url=>decodeURIComponent(new URL(url,'http://localhost').pathname);
+const hub=load('articles/index.html');
+const hubPaths=hub('[data-post-card]').map((_,card)=>articlePath(hub(card).attr('data-url'))).get();
+for(const post of expectedPosts){
+  assert.ok(hubPaths.includes('/'+post.path),`Article hub is missing ${post.title}`);
+}
 const cardURLs=file=>{const $=load(file);return $('.post-card').map((_,el)=>$(el).attr('data-url')).get();};
 const march=cardURLs('archives/2026/03/index.html'),marchNext=cardURLs('archives/2026/03/page/2/index.html');
 const april=cardURLs('archives/2026/04/index.html');
@@ -81,8 +86,11 @@ for(const route of ['life/index.html','essay/index.html','album/index.html','ban
 }
 const life=load('life/index.html');assert.equal(life('.collection-links,.sidebar').length,0,'Life notes should not repeat sibling recommendations or unrelated sidebar content');
 const searchIndex=JSON.parse(fs.readFileSync(path.join(output,'search-index.json'),'utf8'));
-assert.equal(searchIndex.posts.length,expectedPosts.length,'Search must contain every retained article');
-assert.deepEqual(searchIndex.posts.map(post=>post.title).sort(),expectedPosts.map(post=>post.title).sort(),'Search titles must match the content inventory');
+const indexedTitles=new Map(searchIndex.posts.map(post=>[articlePath(post.url),post.title]));
+assert.deepEqual(searchIndex.posts.map(post=>articlePath(post.url)).sort(),hubPaths.slice().sort(),'Search must contain the same articles as the article hub');
+for(const post of expectedPosts){
+  assert.equal(indexedTitles.get('/'+post.path),post.title,`Search is missing ${post.title}`);
+}
 for(const post of searchIndex.posts){
   const local=decodeURIComponent(new URL(post.url,'http://localhost').pathname);
   assert.ok(fs.existsSync(path.join(output,local,'index.html')),`Broken search result URL: ${post.url}`);

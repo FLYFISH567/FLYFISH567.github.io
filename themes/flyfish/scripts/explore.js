@@ -52,7 +52,7 @@ hexo.extend.helper.register('ff_album_map_links',album=>{
 hexo.extend.generator.register('flyfish-explore-index',()=>{
   const items=[],seen=new Set(),excluded=new Set(hexo.theme.config.explore?.exclude_images||[]);
   for(const post of hexo.locals.get('posts').sort('-date').toArray()){
-    if(!hasBody(post))continue;
+    if(post.show_on_home===false||!hasBody(post))continue;
     items.push({id:'article:'+post.path,kind:'article',title:post.title,url:localUrl(post.path),
       date:moment(post.date).format('YYYY.MM.DD'),label:hexo.extend.helper.get('ff_topic')(post),
       summary:hexo.extend.helper.get('ff_summary')(post)});
