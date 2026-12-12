@@ -212,9 +212,14 @@
 [data-extra=markdown] :is(textarea,.tool-preview){min-height:260px}
 [data-extra=latex] .tool-preview{font-size:22px;align-content:center}
 .tool-diff{white-space:pre-wrap;margin-top:12px;padding:0;font:13px/1.7 var(--font-code);tab-size:4}
-.tool-diff span{display:block;padding:3px 12px}
+.tool-diff>span{display:block;padding:0 12px}
+.tool-diff>span:first-child{padding-top:4px}
+.tool-diff>span:last-child{padding-bottom:4px}
 .tool-diff .inserted{background:light-dark(#e1f6ea,#16382f);color:light-dark(#115534,#a4f2cd)}
 .tool-diff .removed{background:light-dark(#fff0ef,#43242c);color:light-dark(#943333,#ffbbb6)}
+.tool-diff span span{border-radius:2px}
+.tool-diff span .inserted{background:light-dark(#bcf0d0,#20573e)}
+.tool-diff span .removed{background:light-dark(#ffd2cf,#652e3b)}
 :root:not(.keyboard-navigation) .toolbox-workspace :is(button,input,select,textarea):focus{outline:none;box-shadow:none}
 .toolbox-workspace :is(textarea,input,select):focus{border-color:var(--toolbox-accent-line)}
 @media(max-width:600px){

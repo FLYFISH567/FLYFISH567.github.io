@@ -14,6 +14,57 @@
     loaded.set(url,promise);
     return promise;
   }
+  // Match similar lines in order so an insertion doesn't shift every later edit.
+  function alignLines(left, right, deadline) {
+    if(left.length===1 && right.length===1)return [[0,0]];
+    // Adjacent characters distinguish similar code, singles also cover edits like x1 → x2.
+    function tokens(line) {
+      const chars=Array.from(line.trim() || line);
+      const keys=new Set(chars);
+      for(let i=1;i<chars.length;i++)keys.add(chars[i-1]+chars[i]);
+      return keys;
+    }
+    const a=left.map(tokens), b=right.map(tokens);
+    const scores=Array.from({length:a.length+1},()=>new Float64Array(b.length+1));
+    for(let i=1;i<=a.length;i++){
+      if(Date.now()>deadline)return;
+      for(let j=1;j<=b.length;j++){
+        const x=a[i-1], y=b[j-1];
+        let common=0;
+        for(const token of x)if(y.has(token))common++;
+        const similarity=common ? 2*common/(x.size+y.size) : 0;
+        scores[i][j]=Math.max(scores[i-1][j],scores[i][j-1],scores[i-1][j-1]+similarity);
+      }
+    }
+    const matches=[];
+    let i=a.length, j=b.length;
+    while(i && j){
+      if(scores[i][j]===scores[i-1][j])i--;
+      else if(scores[i][j]===scores[i][j-1])j--;
+      else{
+        i--; j--;
+        matches.push([i,j]);
+      }
+    }
+    return matches.reverse();
+  }
+
+  function inlineChanges(left, right, deadline) {
+    // Keep inserted words intact, then refine replacements such as text1 → textA.
+    const words=window.Diff.diffWordsWithSpace(left,right,{timeout:deadline-Date.now()});
+    if(!words)return;
+    const changes=[];
+    for(let i=0;i<words.length;i++){
+      if(words[i].removed && words[i+1]?.added){
+        const chars=window.Diff.diffChars(words[i].value,words[i+1].value,{timeout:deadline-Date.now()});
+        if(!chars)return;
+        for(const part of chars)changes.push(part);
+        i++;
+      }else changes.push(words[i]);
+    }
+    return changes;
+  }
+
   function initExtras(root) {
     const libraries = JSON.parse(root.dataset.libraries);
     const panes = [...root.querySelectorAll('[data-extra]')];
@@ -92,19 +143,69 @@
       resetDiff();
       if(!diff.dataset.ready){show('diff');return;}
       if(before.value===after.value){report(diff,before.value?'两段文本相同。':'请先输入要比较的内容。');return;}
-      const parts=window.Diff.diffLines(before.value,after.value,{timeout:800,maxEditLength:3000});
-      if(!parts){report(diff,'差异过多，请分段对比。');return;}
       const differentEnd=before.value.endsWith('\n')!==after.value.endsWith('\n');
+      const timeout=800, deadline=Date.now()+timeout;
+      // Appending a line to "a" should not report "a" itself as a replacement.
+      const parts=window.Diff.diffLines(before.value,after.value,{
+        timeout,maxEditLength:3000,ignoreNewlineAtEof:!differentEnd
+      });
+      const tooLarge=()=>report(diff,'差异过多，请分段对比。');
+      if(!parts)return tooLarge();
+      const output=document.createDocumentFragment();
       let added=0,removed=0;
-      for(const part of parts){
-        if(part.added)added+=part.count;
-        if(part.removed)removed+=part.count;
-        const block=document.createElement('span');
-        block.className=part.added?'inserted':part.removed?'removed':'';
-        const prefix=part.added?'+ ':part.removed?'− ':'  ';
-        block.textContent=part.value.replace(/\n$/,'').split('\n').map(line=>prefix+line).join('\n')+(differentEnd&&!part.value.endsWith('\n')?' 〔末尾无换行〕':'');
-        result.append(block);
+      const lines=part=>part.value.replace(/\n$/,'').split('\n');
+      function appendLine(part,values,index,changes){
+        const row=document.createElement('span');
+        const kind=part.added?'inserted':'removed';
+        row.append(part.added?'+ ':'− ');
+        if(changes){
+          for(const change of changes){
+            if(part.added?change.removed:change.added)continue;
+            if(!change.added && !change.removed)row.append(change.value);
+            else{
+              const mark=document.createElement('span');
+              mark.className=kind;
+              mark.textContent=change.value;
+              row.append(mark);
+            }
+          }
+        }else{
+          row.className=kind;
+          row.append(values[index]);
+        }
+        if(differentEnd && index===values.length-1 && !part.value.endsWith('\n'))row.append(' 〔末尾无换行〕');
+        output.append(row);
       }
+      for(let p=0;p<parts.length;p++){
+        const part=parts[p];
+        if(!part.added && !part.removed){
+          const block=document.createElement('span');
+          block.textContent=lines(part).map(line=>'  '+line).join('\n');
+          output.append(block);
+          continue;
+        }
+        const oldPart=part.removed?part:null;
+        let newPart=part.added?part:null;
+        if(oldPart && parts[p+1]?.added)newPart=parts[++p];
+        const left=oldPart?lines(oldPart):[], right=newPart?lines(newPart):[];
+        removed+=left.length;
+        added+=right.length;
+        const matches=oldPart && newPart?alignLines(left,right,deadline):[];
+        if(!matches)return tooLarge();
+        let i=0, j=0;
+        for(const [x,y] of matches){
+          while(i<x)appendLine(oldPart,left,i++);
+          while(j<y)appendLine(newPart,right,j++);
+          const changes=inlineChanges(left[i],right[j],deadline);
+          if(!changes)return tooLarge();
+          const inline=changes.some(c=>!c.removed && !c.added)?changes:null;
+          appendLine(oldPart,left,i++,inline);
+          appendLine(newPart,right,j++,inline);
+        }
+        while(i<left.length)appendLine(oldPart,left,i++);
+        while(j<right.length)appendLine(newPart,right,j++);
+      }
+      result.append(output);
       result.hidden=false;report(diff,'新增 '+added+' 行，删除 '+removed+' 行。');
     };
     const [original,processed]=text.querySelectorAll('textarea');
