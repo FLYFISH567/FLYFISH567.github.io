@@ -1,8 +1,7 @@
 (() => {
   'use strict';
   if(window.FlyfishSeasonalAtmosphere)return;
-  const root=document.documentElement,key='flyfish-seasonal-atmosphere',weatherKey='flyfish-atmosphere-weather',footer=document.querySelector('.site-footer');
-  if(!footer)return;
+  const root=document.documentElement,key='flyfish-seasonal-atmosphere',weatherKey='flyfish-atmosphere-weather';
   const labels={auto:'跟随季节',spring:'春日花瓣',summer:'夏夜流萤',autumn:'秋日落叶',winter:'冬日飘雪',off:'关闭'},times={morning:'清晨',day:'白昼',evening:'黄昏',night:'夜晚'};
   const rainLabels={off:'无雨',rain:'细雨',heavy:'暴雨'};
   const rainStyles={
@@ -43,7 +42,13 @@
     return result;
   }
   let mode='auto',weather=readWeather(null),timer=0,signature='',pageHidden=false,frame=0,lastFrame=0,windGroups=[],particles=[];
-  try{mode=valid(localStorage.getItem(key));weather=readWeather(localStorage.getItem(weatherKey));}catch{}
+  let seasonalDefault=true;
+  try{
+    const saved=localStorage.getItem(key),savedWeather=localStorage.getItem(weatherKey);
+    mode=valid(saved);
+    weather=readWeather(savedWeather);
+    seasonalDefault=saved===null&&savedWeather===null;
+  }catch{}
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   // One shared environment drives all particles. Values are in pixels per second.
   const climates={
@@ -74,7 +79,7 @@
       wind.local=anchor?{x:anchor.rect.left,y:anchor.rect.top,direction:Math.random()<.5?-1:1}:null;
     }
     if(wind.gust){wind.gustTime+=dt;wind.gustStrength=Math.sin(Math.PI*Math.min(1,wind.gustTime/wind.gustDuration));if(wind.gustTime>=wind.gustDuration){wind.gust=false;wind.gustStrength=0;wind.gustIn=25+Math.random()*35;}}
-    const force=[1,1.4,2.75][weather.wind];
+    const force=[1,1.7,2.5][weather.wind];
     wind.speed=(climate.speed*wind.strength+climate.gust*wind.gustStrength)*force;
     // Read positions together before updating transforms to avoid repeated layout work.
     const localPositions=wind.local?particles.map(particle=>particle.track.getBoundingClientRect()):[];
@@ -83,7 +88,9 @@
       const edge=Math.max(0,1-Math.abs(group.offset)/150);
       const response=group.response*(1+group.gustResponse*wind.gustStrength);
       group.offset=Math.max(-150,Math.min(150,group.offset+wind.direction*wind.speed*response*dt*(Math.sign(wind.direction)===Math.sign(group.offset)?edge:1)));
-      group.el.style.transform=`translate3d(${group.offset.toFixed(2)}px,0,0)`;
+      // Keep gusts moving even when the slow ambient drift reaches a margin.
+      const sweep=weather.wind===2?Math.min(innerWidth*.12,160)*Math.sin(time*.00125+group.response*2)*group.response:0;
+      group.el.style.transform=`translate3d(${(group.offset+sweep).toFixed(2)}px,0,0)`;
     }
     if(wind.local){
       particles.forEach((particle,index)=>{
@@ -100,7 +107,13 @@
   const scriptURL=document.currentScript?.src||document.baseURI;
   const tree=season=>new URL('../images/seasonal-tree-'+season+'.webp',scriptURL).href;
   controls.innerHTML=`<details class="seasonal-settings">
-    <summary>背景氛围<span data-seasonal-label></span></summary>
+    <summary aria-label="背景氛围">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3V1.8M5.6 5.6l-1-1M3 12H1.8M18.4 5.6l1-1M7 13a5.2 5.2 0 0 1 9.6-4"/>
+        <path d="M8 21a3.6 3.6 0 1 1 .5-7.16 5.6 5.6 0 0 1 10.9.3A3.45 3.45 0 0 1 19 21Z"/>
+      </svg>
+      <span data-seasonal-label aria-hidden="true"></span>
+    </summary>
     <div class="seasonal-panel">
       <div class="seasonal-panel-title">季节<button type="button" data-seasonal-close>收起面板</button></div>
       <div class="atmosphere-options" role="group" aria-label="季节" data-field="season"></div>
@@ -119,7 +132,7 @@
       <p data-seasonal-note hidden></p>
     </div>
   </details>`;
-  footer.append(controls);
+  document.body.append(controls);
   const details=controls.querySelector('details'),label=controls.querySelector('[data-seasonal-label]'),note=controls.querySelector('[data-seasonal-note]');
   const summary=details.querySelector('summary'),panel=details.querySelector('.seasonal-panel');
   function closePanel(){
@@ -129,11 +142,9 @@
   controls.querySelector('[data-seasonal-close]').addEventListener('click',closePanel);
   details.addEventListener('keydown',event=>{if(event.key==='Escape'&&details.open)closePanel();});
   document.addEventListener('click',event=>{if(details.open&&!details.contains(event.target))details.open=false;});
-  function fitPanel(){
-    if(details.open)panel.style.maxHeight=Math.max(140,summary.getBoundingClientRect().top-92)+'px';
-  }
-  details.addEventListener('toggle',fitPanel);
-  window.addEventListener('resize',fitPanel);
+  details.addEventListener('focusout',event=>{
+    if(event.relatedTarget&&!details.contains(event.relatedTarget))details.open=false;
+  });
   const layer=document.createElement('div');layer.className='seasonal-particles';layer.setAttribute('aria-hidden','true');layer.hidden=true;
   const weatherLayer=document.createElement('div');
   weatherLayer.className='atmosphere-weather';
@@ -144,7 +155,7 @@
   weatherMotion.hidden=true;
   weatherMotion.innerHTML=`<div class="weather-rain" hidden>
     <div class="weather-edge weather-edge-left"></div><div class="weather-edge weather-edge-right"></div>
-  </div><div class="weather-strike"><canvas width="600" height="440"></canvas></div>`;
+  </div><div class="weather-strike"><canvas width="0" height="0"></canvas></div>`;
   const rainField=weatherMotion.querySelector('.weather-rain');
   const strike=weatherMotion.querySelector('.weather-strike');
   const strikeCanvas=strike.querySelector('canvas');
@@ -153,12 +164,18 @@
   skyCanvas.className='seasonal-sky';
   skyCanvas.setAttribute('aria-hidden','true');
   skyCanvas.hidden=true;
-  document.body.append(skyCanvas,layer,weatherLayer);
+  const gusts=document.createElement('div');
+  gusts.className='weather-gusts';
+  gusts.setAttribute('aria-hidden','true');
+  gusts.innerHTML='<i></i>'.repeat(6);
+  document.body.append(skyCanvas,layer,weatherLayer,gusts);
 
   function save(field){
+    const wasDefault=seasonalDefault;
+    seasonalDefault=false;
     try{
       if(field==='season'||field==='preset')localStorage.setItem(key,mode);
-      if(field!=='season'){
+      if(wasDefault||field!=='season'){
         const tokens=[weather.rain];
         if(weather.lightning)tokens.push('lightning');
         if(weather.rainbow)tokens.push('rainbow');
@@ -167,11 +184,6 @@
       }
     }catch{} // Private browsing may only allow in-memory preferences.
     update();
-    // Switching the home panorama changes the height of the content above the footer.
-    if(details.open&&summary.getBoundingClientRect().bottom>innerHeight){
-      footer.scrollIntoView({block:'end',behavior:'instant'});
-    }
-    fitPanel();
   }
   const choices=[];
   function addChoice(field,value,name){
@@ -237,7 +249,7 @@
         const drop=document.createElement('span');
         const duration=between(...(near?style.nearDuration:style.fallDuration));
         const length=between(...(near?style.nearLength:style.dropLength));
-        const drift=(between(...style.drift)-[0,5,30][weather.wind])*(near?1:.56);
+        const drift=(between(...style.drift)-[0,9,66][weather.wind])*(near?1:.56);
         drop.className='weather-drop';
         drop.dataset.depth=near?'near':'far';
         drop.style.cssText=`--lane:${between(5,95)}%;--fall:${duration}s;--phase:${between(-duration,0)}s;--length:${length}px;--slide:${drift}px;--lean:${-drift*.23}deg;--strength:${near?between(.48,.85):between(.23,.49)}`;
@@ -246,288 +258,99 @@
     }
   }
 
-  // Silhouettes borrow the branching forms of cloud and ground flashes in NSSL photographs.
-  const bolts=[
-    {name:'stepped',duration:460,strength:.92,channels:[
-      [[229,8],[231,33],[221,45],[236,68],[229,89],[248,112],[243,129],[258,151],[256,165],[271,194]],
-      [[236,68],[253,73],[259,92],[273,99],[279,112]],
-      [[248,112],[224,124],[214,149],[192,164]],
-      [[258,151],[274,152],[285,171]]
-    ]},
-    {name:'cloud-bridge',duration:510,strength:.82,channels:[
-      [[291,29],[277,42],[270,37],[252,50],[238,44],[230,58],[218,56],[208,72],[192,69],[177,88]],
-      [[270,37],[263,57],[248,75],[250,86],[235,105]],
-      [[238,44],[237,32],[223,30],[216,22]],
-      [[218,56],[211,65],[202,62],[188,74]]
-    ]},
-    {name:'descending-fork',duration:430,strength:.96,channels:[
-      [[256,5],[268,27],[259,45],[273,65],[250,80],[252,101],[234,116],[242,135],[216,162],[212,192]],
-      [[250,80],[267,92],[271,112],[287,123],[287,142]],
-      [[234,116],[218,117],[211,132],[191,141],[177,167]],
-      [[216,162],[227,171],[220,187]]
-    ]},
-    {name:'split-run',duration:490,strength:.90,channels:[
-      [[206,10],[223,27],[219,45],[242,59],[235,76],[261,94],[254,111],[272,130],[270,156],[292,176]],
-      [[235,76],[218,91],[220,104],[203,122],[208,143],[186,179]],
-      [[218,91],[203,88],[196,95],[179,92],[165,106]],
-      [[254,111],[279,112],[284,122],[299,125]]
-    ]},
-    {name:'anvil-web',duration:570,strength:.83,channels:[
-      [[298,65],[282,60],[275,70],[258,63],[248,76],[235,74],[228,87],[211,78],[192,88],[179,81],[158,94]],
-      [[282,60],[277,47],[263,46],[251,32],[236,35],[227,24]],
-      [[258,63],[254,90],[240,103],[235,113],[222,110],[209,130]],
-      [[228,87],[225,100],[212,101],[204,115],[191,119],[176,139]],
-      [[235,74],[222,66],[211,64],[209,52],[189,48]],
-      [[192,88],[181,99],[168,104],[155,116]]
-    ]},
-    {name:'twin-strike',duration:400,strength:.94,mainCount:2,channels:[
-      [[244,13],[241,31],[251,41],[245,57],[259,65],[256,82],[270,100],[265,117],[280,135],[276,157],[288,181]],
-      [[241,31],[226,46],[230,59],[212,73],[218,91],[209,109],[221,126],[213,145],[226,161],[222,183]],
-      [[270,100],[279,105],[282,115],[295,119]],
-      [[212,73],[198,80],[199,91],[185,99]]
-    ]},
-    {name:'diagonal-fan',duration:530,strength:.91,channels:[
-      [[297,21],[285,38],[271,41],[266,54],[252,59],[245,79],[228,87],[231,101],[217,112],[219,130],[201,143],[196,164]],
-      [[266,54],[264,72],[276,82],[273,94],[287,105],[290,124]],
-      [[245,79],[235,73],[222,76],[212,64],[202,67],[194,57]],
-      [[228,87],[211,91],[203,107],[188,110],[182,122],[165,128]],
-      [[217,112],[226,123],[233,137],[248,142],[254,156]]
-    ]},
-    {name:'veiled-thread',duration:590,strength:.59,channels:[
-      [[289,49],[280,44],[268,53],[260,50],[251,62],[241,59],[235,69],[224,66],[214,78],[203,75]],
-      [[268,53],[266,66],[256,75],[258,89],[247,99]],
-      [[241,59],[230,52],[224,57],[213,49]],
-      [[235,69],[231,86],[220,93],[216,107],[201,113]]
-    ]}
-  ];
+  function paintGlow(x,y,rx,ry,color,c){
+    c.save();c.translate(x,y);c.scale(rx,ry);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+  }
+
   const strikeIntervals={off:[7400,11500],rain:[5900,9400],heavy:[4200,6900]};
-  const strikeRegions=[
-    {name:'top'},
-    {name:'left-upper',side:'left',height:[.14,.30]},
-    {name:'right-upper',side:'right',height:[.14,.30]},
-    {name:'left-middle',side:'left',height:[.36,.57]},
-    {name:'right-middle',side:'right',height:[.36,.57]}
-  ];
-  const largeBolts=[
-    {name:'sky-crawler',sky:{width:[.91,.96],height:[.095,.125],maxHeight:110},duration:570,strength:.95,channels:[
-      [[.99,.16],[.95,.22],[.91,.18],[.89,.40],[.84,.52],[.80,.41],[.76,.46],[.71,.33],[.67,.51],[.62,.50],[.58,.66],[.54,.53],[.50,.56],[.47,.41],[.42,.35],[.39,.51],[.35,.52],[.31,.64],[.27,.46],[.23,.43],[.20,.30],[.16,.39],[.13,.25],[.09,.40],[.06,.39],[.01,.53]],
-      [[.89,.40],[.86,.60],[.82,.64],[.79,.86],[.74,.83],[.71,.97]],
-      [[.71,.33],[.67,.24],[.65,.10],[.61,.16],[.57,.05],[.54,.12]],
-      [[.58,.66],[.54,.78],[.51,.74],[.48,.93],[.44,.90]],
-      [[.39,.51],[.35,.33],[.33,.35],[.29,.19],[.25,.22]],
-      [[.23,.43],[.19,.61],[.16,.58],[.13,.78],[.08,.83],[.05,.94]]
-    ]},
-    {name:'bent-descent',duration:520,strength:.94,core:1.85,channels:[
-      [[.80,.02],[.75,.10],[.65,.14],[.73,.18],[.54,.27],[.62,.31],[.34,.38],[.17,.46],[.12,.52],[.31,.58],[.25,.63],[.48,.70],[.40,.76],[.62,.81],[.59,.88],[.78,.96],[.72,.99]],
-      [[.65,.14],[.47,.16],[.44,.21],[.25,.27],[.16,.36]],
-      [[.34,.38],[.54,.42],[.49,.47],[.67,.51],[.70,.58],[.87,.62]],
-      [[.12,.52],[.04,.60],[.12,.65],[.08,.73]],
-      [[.48,.70],[.66,.73],[.73,.79],[.88,.81],[.95,.88]],
-      [[.70,.58],[.61,.61],[.65,.67],[.57,.71]]
-    ]},
-    {name:'diagonal-sweep',diagonal:true,duration:560,strength:.96,core:1.9,channels:[
-      [[.03,.04],[.10,.08],[.18,.09],[.17,.16],[.26,.21],[.23,.26],[.35,.31],[.42,.30],[.46,.39],[.56,.45],[.53,.53],[.65,.56],[.74,.60],[.70,.67],[.82,.70],[.84,.77],[.92,.80],[.89,.87],[.97,.91],[.99,.98]],
-      [[.18,.09],[.25,.05],[.30,.08],[.37,.05],[.42,.10]],
-      [[.35,.31],[.36,.42],[.43,.47],[.41,.54],[.49,.60]],
-      [[.56,.45],[.65,.41],[.72,.44],[.79,.39],[.83,.43],[.91,.40]],
-      [[.74,.60],[.81,.58],[.87,.62],[.94,.60],[.96,.66]],
-      [[.84,.77],[.80,.84],[.83,.88],[.79,.94],[.82,.98]]
-    ]},
-    {name:'long-fork',duration:560,strength:.98,channels:[
-      [[.46,.01],[.50,.08],[.39,.13],[.44,.19],[.35,.24],[.55,.30],[.53,.34],[.63,.41],[.52,.48],[.59,.53],[.41,.59],[.46,.65],[.32,.70],[.40,.75],[.29,.81],[.33,.87],[.19,.93],[.23,.99]],
-      [[.44,.19],[.58,.23],[.71,.22],[.78,.29],[.91,.32],[.86,.37]],
-      [[.35,.24],[.26,.29],[.30,.35],[.18,.40],[.20,.46],[.07,.50]],
-      [[.63,.41],[.76,.44],[.70,.50],[.83,.56],[.79,.63],[.91,.69]],
-      [[.41,.59],[.31,.61],[.22,.59],[.18,.65],[.07,.71]],
-      [[.40,.75],[.56,.79],[.53,.86],[.65,.92],[.61,.97]]
-    ]},
-    {name:'broken-arc',sky:{width:[.76,.88],height:[.14,.18],maxHeight:152},duration:545,strength:.91,core:1.55,channels:[
-      [[.99,.77],[.95,.66],[.91,.69],[.88,.46],[.83,.49],[.80,.32],[.76,.40],[.72,.23],[.67,.28],[.63,.16],[.58,.25],[.53,.18],[.48,.31],[.45,.23],[.42,.31],[.38,.25],[.34,.39],[.30,.33],[.26,.45],[.27,.57],[.21,.53],[.16,.69],[.13,.65],[.11,.80],[.05,.87],[.01,.97]],
-      [[.88,.46],[.85,.22],[.80,.24],[.77,.12],[.70,.13],[.66,.08]],
-      [[.72,.23],[.69,.42],[.62,.45],[.59,.61],[.51,.64],[.48,.81]],
-      [[.58,.25],[.54,.09],[.47,.12],[.44,.05],[.39,.09]],
-      [[.34,.39],[.31,.20],[.26,.23],[.18,.11],[.13,.16],[.06,.10]],
-      [[.21,.53],[.22,.72],[.17,.78],[.20,.91],[.16,.95]]
-    ]},
-    {name:'split-descent',duration:600,strength:.98,core:1.85,mainCount:2,channels:[
-      [[.62,.02],[.57,.10],[.64,.18],[.47,.24],[.50,.29],[.38,.37],[.47,.43],[.31,.49],[.34,.55],[.22,.61],[.27,.66],[.14,.73],[.22,.78],[.11,.87],[.17,.91],[.08,.99]],
-      [[.47,.24],[.66,.30],[.59,.35],[.74,.42],[.69,.46],[.86,.53],[.78,.60],[.88,.68],[.83,.77],[.95,.86],[.86,.91],[.90,.98]],
-      [[.38,.37],[.23,.34],[.18,.40],[.07,.39],[.04,.46]],
-      [[.31,.49],[.19,.52],[.15,.50],[.09,.57],[.05,.57]],
-      [[.74,.42],[.82,.37],[.84,.31],[.92,.30],[.95,.23]],
-      [[.78,.60],[.66,.65],[.72,.72],[.60,.77],[.64,.81],[.52,.92]],
-      [[.22,.78],[.30,.79],[.27,.87],[.36,.92],[.33,.98]]
-    ]}
-  ];
-  const boltQueue=[],regionQueue=[];
-  let lastBolt,lastRegion,smallStrikeCount=0,largeStrikeIndex=0;
-  function nextStrikeChoice(choices,queue,previous){
-    if(!queue.length){
-      queue.push(...choices);
-      for(let index=queue.length-1;index>0;index--){
-        const other=Math.floor(Math.random()*(index+1));
-        [queue[index],queue[other]]=[queue[other],queue[index]];
-      }
-      if(queue.at(-1)===previous){
-        const end=queue.length-1;
-        [queue[end],queue[0]]=[queue[0],queue[end]];
-      }
-    }
-    return queue.pop();
-  }
-
-  function positionStrike(bolt,region,area){
-    const {width,height,content,headerBottom}=area;
-    const side=region.side??(Math.random()<.5?'left':'right');
-    const gutter=Math.min(width/3,Math.max(width<611?32:78,side==='left'?content.left:width-content.right));
-    const margin=width<611?3:8;
-    // The original shapes use one edge of the canvas. Fit the visible branches into the gutter.
-    const points=bolt.channels.flat(),xs=points.map(([x])=>x),ys=points.map(([,y])=>y);
-    const minX=Math.max(0,Math.min(...xs)-5),maxX=Math.min(300,Math.max(...xs)+5);
-    const minY=Math.max(0,Math.min(...ys)-5),maxY=Math.max(117,Math.max(...ys)+5);
-    const visualWidth=maxX-minX,visualHeight=maxY-minY;
-    const scale=region.side
-      ?Math.min(1.25,(gutter-margin*2)/visualWidth,height*.34/visualHeight)
-      :Math.min(.82,width*.19/visualWidth,Math.min(76,height*.10)/visualHeight);
-    const spread=region.side?between(margin,gutter-margin-visualWidth*scale):between(width*.16,width*.84-visualWidth*scale);
-    const visibleLeft=region.side==='right'?width-spread-visualWidth*scale:spread;
-    const visibleTop=region.height
-      ?between(region.height[0]*height,region.height[1]*height)
-      :between(Math.max(10,headerBottom-30),Math.max(10,headerBottom-30)+Math.min(20,height*.036));
-    return {
-      side,region:region.name,width:300*scale,
-      left:visibleLeft-(side==='left'?300-maxX:minX)*scale,
-      top:Math.min(visibleTop,height*.74-visualHeight*scale)-minY*scale
-    };
-  }
-
-  function largeStrike(area,index){
-    const bolt=largeBolts[index%largeBolts.length];
-    const {sky,diagonal}=bolt;
-    const {width,height,content,headerBottom}=area;
-    const side=index%4<2?'right':'left';
-    const gutter=side==='left'?content.left:width-content.right;
-    const narrow=width<611;
-    const inset=narrow?2:5;
-    const diagonalWidth=narrow?Math.min(width*.23,Math.max(44,gutter*2.4))
-      :Math.min(width*.38,Math.max(width*.30,gutter*1.4));
-    const canvasWidth=sky?width*between(...sky.width)
-      :diagonal?diagonalWidth
-      :Math.min(184,Math.max(narrow?30:76,gutter-20));
-    const canvasHeight=sky?Math.min(sky.maxHeight,height*between(...sky.height))
-      :height*(diagonal?between(.32,.39):between(.55,.61));
-    const offset=between(inset,Math.max(inset,gutter-canvasWidth-6));
-    const left=sky?between(8,width-canvasWidth-8):side==='left'?offset:width-canvasWidth-offset;
-    const top=sky
-      ?Math.min(Math.max(10,headerBottom-Math.min(60,canvasHeight*.68)),height*.74-canvasHeight)
-      :height*between(.065,.11);
-    return {
-      ...bolt,side,region:sky?'across':`${side}-${diagonal?'diagonal':'long'}`,large:true,
-      width:canvasWidth,height:canvasHeight,left,top,
-      channels:bolt.channels.map(points=>points.map(([x,y])=>[x*canvasWidth,y*canvasHeight]))
-    };
-  }
-
   function scheduleStrike(){
     const delay=Number.isFinite(lastStrike)?lastStrike+between(...strikeIntervals[weather.rain])-performance.now():1250;
     clearTimeout(strikeTimer);
     strikeTimer=setTimeout(showStrike,Math.max(1250,delay));
     scheduledRain=weather.rain;
   }
-  function traceChannel(ctx,points,fray){
-    ctx.beginPath();
-    ctx.moveTo(...points[0]);
-    for(let index=1;index<points.length;index++){
-      const [x,y]=points[index-1],[nextX,nextY]=points[index];
-      const dx=nextX-x,dy=nextY-y,distance=Math.hypot(dx,dy);
-      const segments=Math.ceil(distance/5.5);
-      for(let segment=1;segment<segments;segment++){
-        const t=segment/segments;
-        const shift=between(-fray,fray);
-        ctx.lineTo(x+dx*t-dy/distance*shift,y+dy*t+dx/distance*shift);
-      }
-      ctx.lineTo(nextX,nextY);
-    }
-  }
 
+  // Subdivide a fresh channel for each flash. Forks start on the parent channel.
+  function lightningChannels(x,y,endX,endY,span){
+    const channels=[];
+    function split(a,b,depth,out){
+      if(!depth){out.push(b);return;}
+      const dx=b[0]-a[0],dy=b[1]-a[1],bend=between(-.23,.23),along=between(.4,.6);
+      const mid=[a[0]+dx*along-dy*bend,a[1]+dy*along+dx*bend];
+      split(a,mid,depth-1,out);
+      split(mid,b,depth-1,out);
+    }
+    function branch(a,b,level){
+      const points=[a];
+      split(a,b,7-2*level,points);
+      channels.push({points,a,b,level});
+      const count=[7,2,0][level];
+      for(let i=0;i<count;i++){
+        const from=points[Math.floor((points.length-1)*(.09+.77*(i+Math.random())/count))];
+        const len=span*(level?between(.035,.09):between(.10,.28));
+        const side=level?Math.sign(b[0]-a[0]):i%2?1:-1;
+        branch(from,[from[0]+len*side*between(.42,1),Math.min(endY,from[1]+len*between(.2,1.1))],level+1);
+      }
+    }
+    branch([x,y],[endX,endY],0);
+    return channels;
+  }
   function showStrike(){
     strikeTimer=0;
     if(weatherMotion.hidden||!weather.lightning)return;
     const ctx=strikeCanvas.getContext('2d');
     if(!ctx)return;
-    const width=weatherMotion.clientWidth||innerWidth,height=weatherMotion.clientHeight||innerHeight;
-    const area={
-      width,height,
-      content:document.querySelector('[data-page-content]')?.getBoundingClientRect()??{left:0,right:width},
-      headerBottom:document.querySelector('.site-header')?.getBoundingClientRect().bottom??0
-    };
-    let bolt,placement;
-    if(smallStrikeCount===3){
-      bolt=placement=largeStrike(area,largeStrikeIndex++);
-      smallStrikeCount=0;
-    }else{
-      bolt=lastBolt=nextStrikeChoice(bolts,boltQueue,lastBolt);
-      lastRegion=nextStrikeChoice(strikeRegions,regionQueue,lastRegion);
-      placement=positionStrike(bolt,lastRegion,area);
-      smallStrikeCount++;
+    const w=weatherMotion.clientWidth||innerWidth,h=weatherMotion.clientHeight||innerHeight;
+    const span=Math.min(w,h),hero=document.querySelector('.home-intro')?.getBoundingClientRect();
+    const openSky=hero&&hero.bottom>h*.45;
+    const margin=document.querySelector('[data-page-content]')?.getBoundingClientRect().left||w*.12;
+    const side=Math.random()<.5;
+    const x=openSky?w*between(.56,.84):side?margin*.6:w-margin*.6;
+    const y=h*between(.014,.09),endY=h*between(.60,.73);
+    const endX=openSky?x+(x>w*.72?-1:1)*span*between(.12,.29):x+(side?-1:1)*margin*.23;
+    const scale=Math.min(1.22,Math.max(.69,span/660));
+    const density=Math.min(window.devicePixelRatio||1,2);
+    strikeCanvas.width=Math.round(w*density);
+    strikeCanvas.height=Math.round(h*density);
+    ctx.setTransform(density,0,0,density,0,0);
+    ctx.clearRect(0,0,w,h);
+    ctx.lineCap=ctx.lineJoin='round';
+    paintGlow(x,y,span*.59,h*.36,'#829cff87',ctx);
+    paintGlow(x,y,span*.30,h*.16,'#d0deffa6',ctx);
+    for(let i=0;i<9;i++){
+      paintGlow(x+span*between(-.26,.26),y+h*between(-.06,.06),span*between(.08,.22),h*between(.048,.098),'#cacfff3a',ctx);
     }
-    const canvasWidth=bolt.large?placement.width:300,canvasHeight=bolt.large?placement.height:220;
-    if(strikeCanvas.width!==Math.round(canvasWidth*2))strikeCanvas.width=Math.round(canvasWidth*2);
-    if(strikeCanvas.height!==Math.round(canvasHeight*2))strikeCanvas.height=Math.round(canvasHeight*2);
-    ctx.setTransform(2,0,0,2,0,0);
-    ctx.clearRect(0,0,strikeCanvas.width/2,strikeCanvas.height/2);
-    ctx.lineJoin='round';
-    ctx.lineCap='round';
-    strike.style.left=`${placement.left}px`;
-    strike.style.top=`${placement.top}px`;
-    strike.style.width=`${placement.width}px`;
-    strike.dataset.side=placement.side;
-    strike.dataset.region=placement.region;
-    strike.dataset.shape=bolt.name;
-    strike.toggleAttribute('data-large',!!bolt.large);
-    // Light the cloud around the channel origin without flashing the whole page.
-    const [x,y]=bolt.channels[0][0];
-    const radius=Math.min(canvasWidth,canvasHeight)*.38;
-    const halo=ctx.createRadialGradient(x,y,0,x,y,radius);
-    halo.addColorStop(0,'#e7edff99');
-    halo.addColorStop(.35,'#a6bfff45');
-    halo.addColorStop(1,'#829cff00');
-    ctx.fillStyle=halo;
-    ctx.fillRect(x-radius,y-radius,2*radius,2*radius);
-    bolt.channels.forEach((points,index)=>{
-      const isBranch=index>=(bolt.mainCount??1);
-      traceChannel(ctx,points,isBranch?1.1:2.4);
-      const glow=ctx.createLinearGradient(...points[0],...points.at(-1));
-      glow.addColorStop(0,'#8398d800');
-      glow.addColorStop(.28,isBranch?'#91a4e357':'#91a8e49c');
-      glow.addColorStop(.67,isBranch?'#8797d139':'#8298d47c');
-      glow.addColorStop(1,'#8398d800');
-      ctx.strokeStyle=glow;
-      ctx.lineWidth=isBranch?1.65:3.15;
-      ctx.shadowColor='#8498e289';
-      ctx.shadowBlur=isBranch?3:7;
-      ctx.stroke();
-
-      ctx.shadowBlur=0;
-      const core=ctx.createLinearGradient(...points[0],...points.at(-1));
-      core.addColorStop(0,isBranch?'#e9ebff9a':'#e9ebff10');
-      core.addColorStop(.16,isBranch?'#e9ebffc8':'#f9f8ff');
-      core.addColorStop(.41,isBranch?'#e8e9ff78':'#f0f2ffbb');
-      core.addColorStop(.61,isBranch?'#e7e9ff46':'#fbfaff');
-      core.addColorStop(.84,isBranch?'#e7e9ff22':'#edeeff9a');
-      core.addColorStop(1,'#e7e9ff00');
-      ctx.strokeStyle=core;
-      ctx.lineWidth=isBranch?Math.max(.42,.88-index*.13)
-        :bolt.large?(index===0?bolt.core??1.7:1.25)
-        :index===0?1.38:1.05;
-      ctx.stroke();
-    });
+    paintGlow(endX,endY,span*.14,h*.066,'#bacaff62',ctx);
+    for(const {points,a,b,level} of lightningChannels(x,y,endX,endY,span)){
+      const width=scale*[1.8,1,.72][level];
+      ctx.globalAlpha=[1,.78,.54][level];
+      ctx.beginPath();ctx.moveTo(...a);
+      for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);
+      if(level<2){
+        const aura=ctx.createLinearGradient(...a,...b);
+        aura.addColorStop(0,'#a9beff00');aura.addColorStop(.16,'#a6bfff85');
+        aura.addColorStop(.65,'#92afff80');aura.addColorStop(1,'#a9beff00');
+        ctx.strokeStyle=aura;ctx.lineWidth=width*(level?1.9:2.35);
+        ctx.shadowColor='#91afff';ctx.shadowBlur=level?4:10;ctx.stroke();
+      }
+      const core=ctx.createLinearGradient(...a,...b);
+      core.addColorStop(0,level?'#eaf4ff':'#d7e1ff00');
+      core.addColorStop(.14,'#ffffff');core.addColorStop(.7,level?'#d8e6ff72':'#f4faff');
+      core.addColorStop(1,'#c3d8ff00');
+      ctx.lineWidth=width;ctx.strokeStyle=core;
+      ctx.shadowColor='#a4baff';ctx.shadowBlur=level?0:5;ctx.stroke();ctx.shadowBlur=0;
+    }
+    ctx.globalAlpha=1;
+    paintGlow(x,y,span*.105,h*.08,'#e7edffbe',ctx);
     strikeAnimation?.cancel();
-    const envelope=[[0,0],[.08,1],[.16,.81],[.37,.36],[.68,.10],[1,0]];
-    strikeAnimation=strike.animate(envelope.map(([offset,opacity])=>({offset,opacity:opacity*bolt.strength})),{duration:bolt.duration,easing:'linear'});
+    strikeAnimation=strike.animate([{opacity:0},{offset:.13,opacity:1},{offset:.26,opacity:.51},{offset:.53,opacity:.1},{opacity:0}],{duration:1120});
     lastStrike=performance.now();
     scheduleStrike();
   }
+
   function createSky(){
     const ctx=skyCanvas.getContext('2d');
     let w=0,h=0,t=0,drift=0,season,night,bow=null;
@@ -537,12 +360,7 @@
     const random=()=>((seed=seed*16807%2147483647)/2147483647);
     const points=Array.from({length:650},()=>({x:random(),y:random(),z:random(),a:random()*6.28}));
     const wrap=(x,max)=>(x%max+max)%max;
-    function glow(x,y,rx,ry,color,c=ctx){
-      c.save();c.translate(x,y);c.scale(rx,ry);
-      const g=c.createRadialGradient(0,0,0,0,0,1);
-      g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
-      c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
-    }
+    const glow=(x,y,rx,ry,color,c=ctx)=>paintGlow(x,y,rx,ry,color,c);
     function aurora(){
       ctx.save();ctx.globalCompositeOperation='lighter';
       for(let j=0;j<2;j++){
@@ -829,10 +647,10 @@
       if(now-last<40)return;
       const dt=Math.min(.1,(now-last)/1000);
       last=now;t+=dt;
-      drift+=dt*[8+18*Math.sin(t*.31),24,116+48*Math.sin(t*1.25)][weather.wind];
+      drift+=dt*[8+18*Math.sin(t*.31),24,-210-80*Math.sin(t*1.25)][weather.wind];
       draw();
     }
-    return function sync(paused,post){
+    return function sync(paused){
       if(animation)cancelAnimationFrame(animation);
       animation=0;
       if(skyCanvas.hidden){
@@ -841,7 +659,7 @@
         previousLight=0;
         return;
       }
-      const nextSeason=post?undefined:root.dataset.atmosphereSeason;
+      const nextSeason=root.dataset.atmosphereSeason;
       const scale=Math.min(1,1440/innerWidth,1080/innerHeight);
       const width=Math.round(innerWidth*scale),height=Math.round(innerHeight*scale);
       if(width!==skyCanvas.width||height!==skyCanvas.height||nextSeason!==season){
@@ -873,7 +691,7 @@
       root.dataset.atmosphereSky=['','night','night','night','dawn','dusk'][weather.light]||['mist','sun','clouds'][weather.sky];
       syncSky??=createSky();
     }
-    syncSky?.(quiet||post,post);
+    syncSky?.(quiet||post);
     layer.style.opacity=root.dataset.atmosphereSeason==='summer'&&(weather.rain==='heavy'||weather.light===2||weather.sky===1)?.34:1;
     weatherMotion.hidden=!!quiet||weatherLayer.hidden||post;
     rainField.hidden=weather.rain==='off';
@@ -890,7 +708,9 @@
     }else if(!strikeTimer||scheduledRain!==weather.rain){
       scheduleStrike();
     }
-    layer.hidden=!!quiet||mode==='off';
+    layer.hidden=!!quiet||post||mode==='off';
+    layer.dataset.wind=weather.wind;
+    gusts.hidden=!!quiet||post||weather.wind!==2;
     if(layer.hidden){stopWind();return;}
     const season=root.dataset.atmosphereSeason;
     const count=innerWidth<611?8:root.dataset.effects==='lively'?18:12,next=season+count;
@@ -919,18 +739,23 @@
   }
   function update(){
     clearTimeout(timer);timer=0;
+    const now=new Date(),month=now.getMonth(),hour=now.getHours();
+    const currentSeason=month<=1||month===11?'winter':month<=4?'spring':month<=7?'summer':'autumn';
+    const season=mode==='auto'?currentSeason:mode;
+    // With no preferences, follow the first recommendation of the local season.
+    if(seasonalDefault)weather={...presets.find(preset=>preset.season===currentSeason).settings};
     for(const {button,field,value} of choices){
       button.setAttribute('aria-pressed',String((field==='season'?mode:weather[field])===value));
     }
     let activePreset='';
     for(const {button,season,settings} of presets){
-      const match=season===mode&&Object.keys(defaults).every(field=>weather[field]===settings[field]);
+      const match=season===(seasonalDefault?currentSeason:mode)&&Object.keys(defaults).every(field=>weather[field]===settings[field]);
       button.setAttribute('aria-pressed',String(match));
       if(match)activePreset=button.textContent;
     }
     weatherLayer.hidden=weather.rain==='off'&&!weather.lightning;
     const customWeather=Object.keys(defaults).some(field=>weather[field]!==defaults[field]);
-    document.body.toggleAttribute('data-weather-scene',customWeather&&!!document.querySelector('.home-intro'));
+    document.body.toggleAttribute('data-weather-scene',customWeather);
     if(weather.rain==='off')delete root.dataset.atmosphereWeather;
     else root.dataset.atmosphereWeather=weather.rain;
     root.toggleAttribute('data-atmosphere-lightning',weather.lightning);
@@ -942,7 +767,6 @@
       delete root.dataset.atmosphereTime;
       delete root.dataset.atmosphereFestival;
     }else{
-      const now=new Date(),month=now.getMonth(),hour=now.getHours(),season=mode==='auto'?(month<=1||month===11?'winter':month<=4?'spring':month<=7?'summer':'autumn'):mode;
       const time=hour>=5&&hour<10?'morning':hour>=10&&hour<17?'day':hour>=17&&hour<20?'evening':'night';
       root.dataset.atmosphereSeason=season;root.dataset.atmosphereTime=time;
       const festival={'1-1':['new-year','元旦'],'10-1':['national-day','国庆'],'12-25':['christmas','圣诞']}[`${month+1}-${now.getDate()}`];
@@ -957,18 +781,25 @@
     if(weather.rainbow)activeLabels.push('彩虹');
     for(const field of Object.keys(options))if(weather[field])activeLabels.push(options[field][weather[field]]);
     const descriptionLabels=activeLabels.join(' · ');
-    label.textContent=' · '+(activePreset||(activeLabels.length>3?'自定义天气':descriptionLabels||'关'));
-    summary.title=descriptionLabels;
+    label.textContent='背景氛围 · '+(activePreset||(activeLabels.length>3?'自定义天气':descriptionLabels||'关'));
+    summary.setAttribute('aria-label',label.textContent);
+    syncEffects();
     if(activeLabels.length&&(reduced?.matches||root.dataset.effects==='light'))description='已减少动效，当前显示静态氛围。';
     else if((!weatherLayer.hidden||!skyCanvas.hidden)&&document.body.dataset.view==='post')description+='文章页使用静态天气背景。';
     note.textContent=description;
     note.hidden=!description;
-    syncEffects();
   }
   window.addEventListener('storage',event=>{
-    if(event.key===key)mode=valid(event.newValue);
-    else if(event.key===weatherKey)weather=readWeather(event.newValue);
-    else return;
+    if(event.key!==key&&event.key!==weatherKey&&event.key!==null)return;
+    if(event.key===null){
+      mode='auto';
+      seasonalDefault=true;
+    }else{
+      if(seasonalDefault)weather={...defaults};
+      seasonalDefault=false;
+      if(event.key===key)mode=valid(event.newValue);
+      else weather=readWeather(event.newValue);
+    }
     update();
   });
   document.addEventListener('visibilitychange',update);document.addEventListener('flyfish:effectschange',update);
