@@ -33,6 +33,19 @@ offset.elements.base.value='0001-01-01';submit(offset);
 assert.match(offset.querySelector('output').value,/超出可计算范围/);
 click('[data-tool="json"]');click('[data-tool="date"]');assert.equal(offset.elements.base.value,'0001-01-01');
 click('[data-tool-clear]');assert.equal(offset.querySelector('output').value,'');assert.equal(doc.activeElement,difference.elements.start);
+// New panels keep their own inputs and clear independently.
+click('[data-tool=text]');
+const processPanel=doc.querySelector('[data-extra=text]');
+const [raw,processed]=processPanel.querySelectorAll('textarea');
+raw.value='b\n  a\n\nb\na';
+for(const name of ['trim','empty','dedup'])click('[data-extra=text] [name='+name+']');
+const sort=processPanel.querySelector('select');sort.value='asc';sort.dispatchEvent(new w.Event('input',{bubbles:true}));
+assert.equal(processed.value,'a\nb');
+assert.equal(doc.querySelectorAll('[data-tool]').length,10);assert.equal(doc.querySelector('[data-tool=hash],[data-extra=hash]'),null);
+click('[data-tool=image]');assert.equal(doc.querySelector('[data-extra=image] select').value,'webp');
+click('[data-tool=text]');assert.equal(processed.value,'a\nb');click('[data-tool-clear]');assert.equal(processed.value,'');
+click('[data-tool=json]');assert.equal(input.value,'{bad');assert.equal(output.value,'');
+for(const route of Object.values(JSON.parse(root.dataset.libraries)))assert.ok(fs.existsSync('public'+route),route);
 // Simulate the navigation module replacing page content, then dispatching its page lifecycle event.
 const replacement=root.cloneNode(true);delete replacement.dataset.toolboxReady;root.replaceWith(replacement);w.document.dispatchEvent(new w.Event('flyfish:page'));const newTool=replacement.querySelector('[data-tool="json"]');newTool.click();assert.equal(replacement.querySelector('[data-tool-workspace]').hidden,false);state.dom.window.close();
 console.log('PASS: directory links, local tool open/close and focus, JSON, UTF-8 Base64, URL, timestamps, leap years, date offsets and navigation reinitialization.');

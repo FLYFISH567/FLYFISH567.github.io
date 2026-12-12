@@ -170,17 +170,218 @@
   gusts.innerHTML='<i></i>'.repeat(6);
   document.body.append(skyCanvas,layer,weatherLayer,gusts);
 
-  function save(field){
+
+  const preferencesKey='flyfish-sky-settings',cityKey='flyfish-approx-city';
+  const cities={'北京':[39.9,116.4],'上海':[31.2,121.5],'广州':[23.1,113.3],'深圳':[22.5,114.1],'海口':[20,110.3],'南昌':[28.7,115.9],'杭州':[30.3,120.2],'成都':[30.6,104.1],'武汉':[30.6,114.3],'南京':[32.1,118.8],'长沙':[28.2,113],'西安':[34.3,108.9],'重庆':[29.6,106.6],'昆明':[25,102.7],'贵阳':[26.6,106.7],'哈尔滨':[45.8,126.6],'乌鲁木齐':[43.8,87.6],'拉萨':[29.7,91.1]};
+  let autoLight=true,locationChoice='ip',favorites=[],approximate,locating=false,lookup;
+  try{
+    const data=JSON.parse(localStorage.getItem(preferencesKey)||'{}');
+    autoLight=data.autoLight!==false;
+    if(['clock','ip',...Object.keys(cities)].includes(data.city))locationChoice=data.city;
+    if(Array.isArray(data.favorites))favorites=data.favorites.filter(x=>x&&typeof x.name==='string'&&typeof x.weather==='string');
+    approximate=JSON.parse(sessionStorage.getItem(cityKey)||'null');
+  }catch{}
+  const tabBar=document.createElement('div');
+  tabBar.className='sky-tabs';
+  tabBar.innerHTML='<button type="button" aria-pressed="true">天气</button><button type="button" aria-pressed="false">昼夜与声音</button>';
+  const main=document.createElement('div'),extra=document.createElement('div');
+  main.className='sky-settings';extra.className='sky-extra';extra.hidden=true;
+  tabBar.append(panel.querySelector('[data-seasonal-close]'));
+  main.append(...panel.childNodes);
+  main.insertAdjacentHTML('beforeend','<div class="seasonal-panel-title">我的天气</div><form class="sky-save"><input required maxlength="18" aria-label="天气名称" placeholder="输入名称"><button type="submit">收藏当前天气</button></form><div class="sky-saved"></div>');
+  extra.innerHTML='<div class="weather-switches"><button type="button" data-auto-light>自动昼夜<span aria-hidden="true"></span></button></div>'+
+    '<label class="city-choice">位置<select><option value="ip">按 IP 估算城市</option><option value="clock">仅设备时间</option></select></label>'+
+    '<p data-location-note></p><p data-sun-times></p>'+
+    '<div class="seasonal-panel-title">天气与音乐</div><div class="sky-pairs"><button type="button">雨夜自习</button><button type="button">夏日午后</button></div>'+
+    '<p>点击组合会播放歌单和环境音。歌曲可在随身音乐中暂停。</p>'+
+    '<div class="seasonal-panel-title">环境音<button type="button" data-silence>关闭环境音</button></div><div class="sound-mix"></div>';
+  const feedback=document.createElement('p');feedback.setAttribute('role','status');feedback.className='sky-feedback';
+  panel.append(tabBar,main,extra,feedback);
+  const city=extra.querySelector('select'),autoButton=extra.querySelector('[data-auto-light]');
+  for(const name of Object.keys(cities))city.add(new Option(name,name));
+  city.value=locationChoice;
+  [...tabBar.children].slice(0,2).forEach((button,i)=>button.addEventListener('click',()=>{
+    main.hidden=!!i;extra.hidden=!i;feedback.textContent='';panel.scrollTop=0;
+    tabBar.children[0].setAttribute('aria-pressed',String(!i));tabBar.children[1].setAttribute('aria-pressed',String(!!i));
+  }));
+  function persist(){
+    try{localStorage.setItem(preferencesKey,JSON.stringify({city:locationChoice,autoLight,favorites}));}
+    catch{feedback.textContent='存储不可用，更改只在本页有效。';}
+  }
+  function renderFavorites(){
+    const box=main.querySelector('.sky-saved');box.replaceChildren();
+    for(const item of favorites){
+      const apply=document.createElement('button'),remove=document.createElement('button');
+      apply.type=remove.type='button';apply.textContent=item.name;remove.textContent='删除';remove.setAttribute('aria-label','删除天气 '+item.name);
+      apply.onclick=()=>{
+        mode=valid(item.mode);weather=readWeather(item.weather);save('preset');feedback.textContent='已切换到「'+item.name+'」';
+      };
+      remove.onclick=()=>{
+        favorites=favorites.filter(x=>x!==item);renderFavorites();feedback.textContent='已删除「'+item.name+'」';persist();
+        main.querySelector('input').focus();
+      };
+      box.append(apply,remove);
+    }
+  }
+  function weatherTokens(){
+    const tokens=[weather.rain];
+    if(weather.lightning)tokens.push('lightning');
+    if(weather.rainbow)tokens.push('rainbow');
+    for(const field of Object.keys(options))if(weather[field])tokens.push(field+'='+weather[field]);
+    return tokens.join('+');
+  }
+  main.querySelector('form').onsubmit=event=>{
+    event.preventDefault();
+    const input=main.querySelector('input'),name=input.value.trim();
+    if(!name||favorites.some(x=>x.name===name)){feedback.textContent=name?'名称已存在，请换一个。':'请填写名称。';input.focus();return;}
+    favorites.push({mode:mode==='auto'?root.dataset.atmosphereSeason:mode,name,weather:weatherTokens()});
+    input.value='';feedback.textContent='已收藏「'+name+'」';renderFavorites();persist();panel.scrollTop=panel.scrollHeight;
+  };
+  renderFavorites();
+  autoButton.onclick=()=>{afternoon=false;autoLight=!autoLight;persist();update();locate();};
+  city.onchange=()=>{afternoon=false;locationChoice=city.value;persist();update();locate();};
+  async function locate(){
+    lookup?.abort();
+    if(!autoLight||mode==='off'||locationChoice!=='ip'||approximate||!window.fetch)return;
+    const request=lookup=new AbortController(),timeout=setTimeout(()=>request.abort(),4500);
+    locating=true;update();
+    try{
+      const response=await fetch('https://free.freeipapi.com/api/json',{signal:request.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+      if(!response.ok)return;
+      const {cityName,latitude,longitude}=await response.json();
+      if(!cityName||!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)return;
+      approximate={name:String(cityName).slice(0,50),coords:[latitude,longitude].map(x=>Math.round(x*10)/10)};
+      try{sessionStorage.setItem(cityKey,JSON.stringify(approximate));}catch{}
+    }catch{/* Offline or blocked: keep the device clock and show the fallback below. */}
+    finally{clearTimeout(timeout);if(lookup===request){locating=false;update();}}
+  }
+  // NOAA fractional-year approximation. Sunrise/sunset use the device's UTC offset.
+  function sunTimes(date,[lat,lon]){
+    const year=date.getFullYear(),day=(Date.UTC(year,date.getMonth(),date.getDate())-Date.UTC(year,0,1))/86400000;
+    const rad=Math.PI/180,g=2*Math.PI*day/(new Date(year,1,29).getMonth()===1?366:365);
+    const {cos,sin,tan,acos}=Math;
+    const equation=229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g));
+    const decl=.006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g);
+    const span=4*acos(cos(90.833*rad)/(cos(lat*rad)*cos(decl))-tan(lat*rad)*tan(decl))/rad;
+    if(!Number.isFinite(span))return null;
+    const noon=720-4*lon-equation-date.getTimezoneOffset();
+    return [Math.round(noon-span),Math.round(noon+span)];
+  }
+  function daylight(now){
+    const ip=locationChoice==='ip',coords=ip?approximate?.coords:cities[locationChoice];
+    const sun=coords&&sunTimes(now,coords);
+    const clock=value=>[Math.floor(value/60),value%60].map(n=>String(n).padStart(2,'0')).join(':');
+    autoButton.setAttribute('aria-pressed',String(autoLight));
+    city.disabled=!autoLight;
+    extra.querySelector('[data-location-note]').textContent=autoLight&&ip?'FreeIPAPI 会收到你的 IP，仅用来估算城市。':'';
+    const info=extra.querySelector('[data-sun-times]');
+    const minute=now.getHours()*60+now.getMinutes();
+    const [rise,set]=sun||[330,1140];
+    const sinceRise=(minute-rise+1440*2)%1440;
+    const time=sun?(sinceRise>=1395||sinceRise<75?'morning':sinceRise<set-rise-60?'day':sinceRise<set-rise+45?'evening':'night')
+      :minute<300?'night':minute<600?'morning':minute<1020?'day':minute<1200?'evening':'night';
+    info.textContent=!autoLight?'自动昼夜已关闭。':mode==='off'?'季节已关闭，昼夜与节日效果暂停。':
+      sun?(ip?approximate.name:locationChoice)+' · 日出 '+clock((rise+2880)%1440)+' · 日落 '+clock((set+2880)%1440)+'（设备时间）':
+      (ip?(locating?'正在估算城市，':'城市暂不可用，'):'')+'使用设备时间 · '+times[time];
+    if(autoLight&&!seasonalDefault&&(weather.light||afternoon)&&mode!=='off')info.textContent+=' 手动场景优先。';
+    return time;
+  }
+  const festive=document.createElement('div');festive.className='sky-festival';festive.setAttribute('aria-hidden','true');
+  document.body.append(festive);
+  function festivalOn(date){
+    const solar={'1-1':['new-year','元旦'],'10-1':['national-day','国庆'],'12-25':['christmas','圣诞']};
+    const lunar=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'}).formatToParts(date);
+    const month=lunar.find(p=>p.type==='month')?.value,day=lunar.find(p=>p.type==='day')?.value;
+    if(month==='1'&&day==='1')return ['spring-festival','春节'];
+    if(month==='8'&&day==='15')return ['mid-autumn','中秋'];
+    return solar[(date.getMonth()+1)+'-'+date.getDate()];
+  }
+  function festivalArt(id){
+    if(festive.dataset.art===(id||''))return;
+    festive.dataset.art=id||'';festive.replaceChildren();
+    if(id==='spring-festival'){
+      for(const side of ['left','right']){
+        const burst=document.createElement('div');burst.className='sky-burst '+side;
+        for(let i=0;i<18;i++){
+          const spark=document.createElement('i');spark.style.transform='rotate('+i*20+'deg) translateY(-54px)';burst.append(spark);
+        }
+        festive.append(burst);
+      }
+    }else if(id==='christmas'){
+      for(let i=0;i<28;i++){
+        const snow=document.createElement('i');snow.style.left=(i*37%100)+'%';snow.style.top=(i*17%100)+'%';
+        snow.style.animationDelay=-i*.73+'s';festive.append(snow);
+      }
+    }
+  }
+
+  // Generate independent, loopable textures locally. No audio starts before a gesture.
+  let audioContext;
+  const sounds=[];
+  let afternoon=false;
+  async function switchSound(sound,on){
+    sound.button.setAttribute('aria-pressed',String(on));
+    if(!on){
+      if(sound.source){sound.source.stop();sound.source.disconnect();sound.gain.disconnect();sound.source=null;}
+      return;
+    }
+    try{
+      audioContext??=new AudioContext();
+      await audioContext.resume();
+      if(sound.source||sound.button.getAttribute('aria-pressed')!=='true')return;
+      const ctx=audioContext,rate=ctx.sampleRate;
+      const buffer=ctx.createBuffer(2,rate*12,rate);
+      for(let channel=0;channel<2;channel++){
+        const out=buffer.getChannelData(channel);
+        let low=0,mid=0,pop=0,pitch=0;
+        for(let i=0;i<out.length;i++){
+          const t=i/rate,white=Math.random()*2-1;
+          low+=.018*(white-low);mid+=.15*(white-mid);
+          if(Math.random()<sound.hits/rate){pop=Math.random();pitch=900+Math.random()*2400;}
+          pop*=sound.kind==='fire'?.992:.997;
+          const wave=Math.sin(Math.PI*t/3);
+          switch(sound.kind){
+            case 'rain':out[i]=.21*white+.45*mid+pop*.12*Math.sin(t*pitch*6.28);break;
+            case 'sea':out[i]=(low*2+mid*.55+white*.08)*(.6+.37*wave);break;
+            case 'wind':out[i]=low*(1.6+.7*Math.sin(Math.PI*t/6)+.25*wave);break;
+            case 'fire':out[i]=low*.92+pop*white*.8+mid*.12;break;
+          }
+        }
+      }
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=buffer;source.loop=true;gain.gain.value=sound.slider.valueAsNumber*.48;
+      source.connect(gain).connect(ctx.destination);source.start();
+      sound.source=source;sound.gain=gain;
+    }catch{sound.button.setAttribute('aria-pressed','false');feedback.textContent='环境音无法开启，请检查浏览器的声音权限。';}
+  }
+  for(const [kind,name,hits] of [['rain','雨声',120],['sea','海浪',0],['wind','风声',0],['fire','篝火',10]]){
+    const button=document.createElement('button'),slider=document.createElement('input');
+    button.type='button';button.textContent=name;button.setAttribute('aria-pressed','false');
+    slider.type='range';slider.min=0;slider.max=1;slider.step=.01;slider.value=.36;slider.setAttribute('aria-label',name+'音量');
+    const sound={kind,button,slider,hits};
+    button.onclick=()=>switchSound(sound,button.getAttribute('aria-pressed')!=='true');
+    slider.oninput=()=>sound.gain?.gain.setTargetAtTime(slider.valueAsNumber*.48,audioContext.currentTime,.02);
+    sounds.push(sound);extra.querySelector('.sound-mix').append(button,slider);
+  }
+  function silence(){for(const sound of sounds)switchSound(sound,false);}
+  extra.querySelector('[data-silence]').onclick=silence;
+  document.addEventListener('flyfish:quiet',silence);
+  window.addEventListener('pagehide',silence);
+  extra.querySelectorAll('.sky-pairs button').forEach((button,i)=>button.onclick=()=>{
+    mode='summer';weather=i?{...defaults,sky:1,wind:1}:{...defaults,sky:2,rain:'rain',light:1};
+    save('preset',!!i);silence();switchSound(sounds[i],true);
+    feedback.textContent='已切换到「'+button.textContent+'」';
+    document.dispatchEvent(new CustomEvent('flyfish:music-scene',{detail:{id:i?'18530890597':'18530770239',status:text=>feedback.textContent=text}}));
+  });
+
+  function save(field,dayScene=false){
+    afternoon=dayScene;
     const wasDefault=seasonalDefault;
     seasonalDefault=false;
     try{
       if(field==='season'||field==='preset')localStorage.setItem(key,mode);
       if(wasDefault||field!=='season'){
-        const tokens=[weather.rain];
-        if(weather.lightning)tokens.push('lightning');
-        if(weather.rainbow)tokens.push('rainbow');
-        for(const field of Object.keys(options))if(weather[field])tokens.push(field+'='+weather[field]);
-        localStorage.setItem(weatherKey,tokens.join('+'));
+        localStorage.setItem(weatherKey,weatherTokens());
       }
     }catch{} // Private browsing may only allow in-memory preferences.
     update();
@@ -194,7 +395,7 @@
     else if(field==='rain')button.dataset.weatherMode=value;
     else button.dataset.weatherOption=value;
     button.addEventListener('click',()=>{
-      if(field==='season')mode=value;
+      if(field==='season'){mode=value;if(mode==='off')silence();locate();}
       else weather[field]=value;
       save(field);
     });
@@ -216,7 +417,8 @@
     button.textContent=name;
     button.style.backgroundImage=`linear-gradient(transparent 5%,#06152dbd 75%,#06152de0),${tone},url("${tree(season)}")`;
     button.addEventListener('click',()=>{
-      mode=season;
+      const wasOff=mode==='off';mode=season;
+      if(wasOff)locate();
       weather={...defaults,...settings};
       save('preset');
     });
@@ -671,7 +873,7 @@
         if(nextSeason&&season!==nextSeason)backdrop.src=tree(nextSeason);
         season=nextSeason;
       }
-      night=weather.light>=1&&weather.light<=3;
+      night=(weather.light>=1&&weather.light<=3)||root.dataset.skyCycle==='night';
       if(previousLight!==weather.light)twilight=null;
       if(weather.light===2&&(previousLight!==2||paused))meteorStart=t-(paused?1.85:.3);
       previousLight=weather.light;
@@ -687,6 +889,7 @@
   function syncEffects(){
     const quiet=pageHidden||document.hidden||reduced?.matches||root.dataset.effects==='light'||root.dataset.opening||document.querySelector('dialog[open]');
     const post=!pageHidden&&document.body.dataset.view==='post';
+    festive.classList.toggle('is-static',!!quiet||post);
     skyCanvas.hidden=!(weather.sky||weather.fog||weather.rainbow||weather.light);
     if(skyCanvas.hidden)delete root.dataset.atmosphereSky;
     else{
@@ -741,17 +944,22 @@
   }
   function update(){
     clearTimeout(timer);timer=0;
-    const now=new Date(),month=now.getMonth(),hour=now.getHours();
+    const now=new Date(),month=now.getMonth();
     const currentSeason=month<=1||month===11?'winter':month<=4?'spring':month<=7?'summer':'autumn';
     const season=mode==='auto'?currentSeason:mode;
     // With no preferences, follow the first recommendation of the local season.
-    if(seasonalDefault)weather={...presets.find(preset=>preset.season===currentSeason).settings};
+    const time=daylight(now);
+    const first=presets.find(preset=>preset.season===currentSeason);
+    if(seasonalDefault){
+      weather={...first.settings};
+      if(autoLight&&weather.light===4&&time!=='morning')weather.light=0;
+    }
     for(const {button,field,value} of choices){
       button.setAttribute('aria-pressed',String((field==='season'?mode:weather[field])===value));
     }
     let activePreset='';
     for(const {button,season,settings} of presets){
-      const match=season===(seasonalDefault?currentSeason:mode)&&Object.keys(defaults).every(field=>weather[field]===settings[field]);
+      const match=seasonalDefault?button===first.button:season===mode&&Object.keys(defaults).every(field=>weather[field]===settings[field]);
       button.setAttribute('aria-pressed',String(match));
       if(match)activePreset=button.textContent;
     }
@@ -762,6 +970,8 @@
     else root.dataset.atmosphereWeather=weather.rain;
     root.toggleAttribute('data-atmosphere-lightning',weather.lightning);
 
+    if(autoLight&&mode!=='off'&&(!weather.light||seasonalDefault))root.dataset.skyCycle=afternoon?'day':time;
+    else delete root.dataset.skyCycle;
     const activeLabels=[];
     let description='';
     if(mode==='off'){
@@ -769,19 +979,20 @@
       delete root.dataset.atmosphereTime;
       delete root.dataset.atmosphereFestival;
     }else{
-      const time=hour>=5&&hour<10?'morning':hour>=10&&hour<17?'day':hour>=17&&hour<20?'evening':'night';
-      root.dataset.atmosphereSeason=season;root.dataset.atmosphereTime=time;
-      const festival={'1-1':['new-year','元旦'],'10-1':['national-day','国庆'],'12-25':['christmas','圣诞']}[`${month+1}-${now.getDate()}`];
+      root.dataset.atmosphereSeason=season;
+      if(autoLight)root.dataset.atmosphereTime=time;else delete root.dataset.atmosphereTime;
+      const festival=festivalOn(now);
       if(festival)root.dataset.atmosphereFestival=festival[0];else delete root.dataset.atmosphereFestival;
-      activeLabels.push(labels[season],times[time]);
+      activeLabels.push(labels[season]);if(autoLight)activeLabels.push(times[time]);
       if(mode==='auto')description='按本地日期自动换季。';
       if(festival)description+=`今天有${festival[1]}的色彩点缀。`;
-      if(!pageHidden&&!document.hidden){const next=new Date(now);next.setMinutes(60,0,0);timer=setTimeout(update,Math.max(1000,next-now));}
+      if(!pageHidden&&!document.hidden){const next=new Date(now);next.setMinutes(autoLight?now.getMinutes()+1:60,0,0);timer=setTimeout(update,Math.max(1000,next-now));}
     }
     if(weather.rain!=='off')activeLabels.push(rainLabels[weather.rain]);
     if(weather.lightning)activeLabels.push('雷电');
     if(weather.rainbow)activeLabels.push('彩虹');
     for(const field of Object.keys(options))if(weather[field])activeLabels.push(options[field][weather[field]]);
+    festivalArt(root.dataset.atmosphereFestival);
     const descriptionLabels=activeLabels.join(' · ');
     label.textContent='背景氛围 · '+(activePreset||(activeLabels.length>3?'自定义天气':descriptionLabels||'关'));
     summary.setAttribute('aria-label',label.textContent);
@@ -812,5 +1023,5 @@
   const dialogObserver=new MutationObserver(syncEffects);
   function observeDialogs(){dialogObserver.disconnect();document.querySelectorAll('dialog').forEach(dialog=>dialogObserver.observe(dialog,{attributes:true,attributeFilter:['open']}));}
   document.addEventListener('flyfish:page',observeDialogs);observeDialogs();
-  window.FlyfishSeasonalAtmosphere=true;update();
+  window.FlyfishSeasonalAtmosphere=true;update();locate();
 })();

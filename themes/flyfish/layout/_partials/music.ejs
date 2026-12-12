@@ -1,9 +1,9 @@
 <%# 歌单 ID、公开 API 在根目录 _config.flyfish.yml 的 music 段修改。 %>
 <section class="music-page" data-music-page data-id="<%= theme.music.id %>" data-server="<%= theme.music.server %>" data-api="<%= theme.music.api || '' %>">
   <%- partial('section-heading',{banner:{title:'音乐馆',english:'MUSIC',art:'music'}}) %>
-  <label class="music-playlist-picker music-library-picker" data-music-playlist-picker hidden><span>选择歌单</span><select data-music-playlist-select aria-label="音乐馆歌单"></select></label>
   <%# 左侧集中放当前歌曲和控制；右侧歌单可滚动，手机会自动上下排列。 %>
   <div class="music-main music-studio">
+    <label class="music-playlist-picker music-library-picker" data-music-playlist-picker hidden><span>选择歌单</span><select data-music-playlist-select aria-label="音乐馆歌单"></select></label>
     <section class="now-playing pointer-surface" data-pointer-light aria-label="当前歌曲与播放控制">
       <div class="record" aria-hidden="true"><div class="record-label">FLY<br>FISH</div></div>
       <div class="track-heading">
@@ -11,10 +11,26 @@
         <h2 data-track-title>我的歌单</h2><p data-track-artist>选择一首，慢慢听</p>
       </div>
       <div class="music-inline-controls" data-music-page-controls></div>
+      <div class="listening-tools" hidden>
+        <button type="button" data-sleep aria-expanded="false">定时停止</button><button type="button" aria-expanded="false" data-lyrics-toggle>歌词</button>
+      </div>
+      <div class="lyrics-pane" hidden>
+        <div data-lyrics role="region" aria-label="同步歌词" tabindex="0"></div>
+        <a href="https://lrclib.net/" data-lyric-source target="_blank" rel="noopener noreferrer" aria-label="LRCLIB 歌词来源（新标签页打开）">LRCLIB</a>
+        <button type="button" data-lyrics-import>载入本地 LRC</button>
+        <input type="file" hidden accept=".lrc,text/plain" data-lyrics-file>
+      </div>
       <p class="player-status" role="status" data-player-status hidden></p>
     </section>
     <section class="player-shell pointer-surface" data-pointer-light aria-label="播放列表">
       <header class="music-library-heading"><div><h2>播放列表</h2><span data-music-count role="status"></span></div><a class="music-source-link" data-music-playlist-source href="https://music.163.com/#/playlist?id=<%= theme.music.id %>" target="_blank" rel="noopener noreferrer" aria-label="原歌单（新标签页打开）"><span>原歌单</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></a></header>
+      <div class="music-views" role="group" aria-label="曲目范围" hidden>
+        <button type="button" data-collection="current" aria-pressed="true">当前歌单</button>
+        <button type="button" data-collection="all">全部歌单</button>
+        <button type="button" data-collection="queue">队列</button>
+        <button type="button" data-collection="recent">最近播放</button>
+      </div>
+      <div data-current-collection>
       <label class="search-field music-library-search" hidden>
         <input type="search" data-music-search aria-label="搜索当前歌单的歌名或歌手" placeholder="搜索歌名或歌手">
       </label>
@@ -27,6 +43,13 @@
       </div></div>
       <p class="music-empty music-search-empty" data-music-search-empty hidden>没找到匹配的歌曲，试试其他歌名或歌手。</p>
       </div>
+      </div>
+      <div class="music-collection" hidden>
+        <label class="search-field music-library-search"><input type="search" data-all-search aria-label="搜索全部歌单" placeholder="搜索全部歌单的歌名或歌手"></label>
+        <div class="collection-info"><span role="status" data-collection-count></span><button type="button" data-clear-recent hidden>清空记录</button></div>
+        <ol class="music-playlist collection-list"></ol>
+      </div>
+      <p class="queue-feedback" role="status"></p>
     </section>
   </div>
   <section class="music-video" data-music-video hidden aria-label="B 站播放器">

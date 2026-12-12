@@ -55,6 +55,13 @@ s.w.dispatchEvent(new s.w.StorageEvent('storage',{key:'flyfish-seasonal-atmosphe
 for(const [saved,season] of [['off',undefined],['autumn','autumn'],['on','spring'],['invalid','spring']]){
  const reopened=setup({saved});assert.equal(reopened.doc.documentElement.dataset.atmosphereSeason,season);reopened.close();
 }
+const calendar=setup();
+for(const [date,id] of [[new Date(2026,1,17,18),'spring-festival'],[new Date(2026,8,25,19),'mid-autumn'],[new Date(2026,11,25,0),'christmas']]){
+ calendar.setTime(date);calendar.doc.dispatchEvent(new calendar.w.Event('flyfish:page'));
+ assert.equal(calendar.doc.querySelector('.sky-festival').dataset.art,id);
+}
+calendar.doc.querySelector('[data-auto-light]').click();assert.equal(calendar.doc.documentElement.dataset.skyCycle,undefined);
+calendar.choose('off');assert.equal(calendar.doc.querySelector('.sky-festival').dataset.art,'');calendar.close();
 const blocked=setup({blocked:true});assert.equal(blocked.doc.documentElement.dataset.atmosphereSeason,'spring');blocked.choose('winter');assert.equal(blocked.doc.documentElement.dataset.atmosphereSeason,'winter');blocked.close();
 const panel=setup({saved:'off',savedWeather:'heavy+lightning'});
 const intro=panel.doc.createElement('section');

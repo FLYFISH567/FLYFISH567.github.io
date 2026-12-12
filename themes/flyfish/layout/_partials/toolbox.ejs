@@ -1,5 +1,7 @@
-<% const groups=ff_toolbox_links(); const tools=[['json','{ }','JSON 格式化'],['url','%','URL 编解码'],['base64','64','Base64 编解码'],['time','◷','时间戳转换'],['date','日','日期计算器']]; %>
-<section class="toolbox-page" data-toolbox>
+<% const groups=ff_toolbox_links(); const tools=[['json','{ }','JSON 格式化'],['url','%','URL 编解码'],['base64','64','Base64 编解码'],['time','◷','时间戳转换'],['date','日','日期计算器'],
+  ['markdown','M↓','Markdown 编辑器'],['latex','∑','LaTeX 公式'],['diff','±','文本差异对比'],
+  ['text','Aa','文本处理'],['image','▧','图片压缩与转换']]; %>
+<section class="toolbox-page" data-toolbox data-libraries="<%= JSON.stringify(ff_toolbox_assets()) %>">
   <header class="page-heading illustrated-heading pointer-surface" data-pointer-light>
     <span class="eyebrow" aria-hidden="true">TOOLBOX</span>
     <h1>工具箱</h1>
@@ -49,6 +51,64 @@
           </div>
         </div>
         <p class="toolbox-status" role="status" data-tool-status></p>
+      </div>
+      <% for (const [key,caption] of [['markdown','Markdown 原文'],['latex','LaTeX 公式']]) { %>
+      <div data-extra="<%= key %>" hidden>
+        <div class="toolbox-text-fields">
+          <div>
+            <div class="toolbox-field-heading"><label for="source-<%= key %>"><%= caption %></label></div>
+            <textarea spellcheck="false" id="source-<%= key %>" placeholder="<%= key==='markdown'?'# 文章标题':'\\int_0^1 x^2\\,dx' %>"></textarea>
+            <div class="toolbox-actions">
+              <button type="button" data-copy-field>复制原文</button>
+              <% if(key==='markdown'){ %><button type="button" data-export-md>导出 .md</button><% } %>
+            </div>
+          </div>
+          <div>
+            <div class="toolbox-field-heading"><strong>实时预览</strong></div>
+            <div class="tool-preview" data-preview tabindex="0"></div>
+          </div>
+        </div>
+        <p class="toolbox-status" role="status"></p>
+      </div>
+      <% } %>
+      <div data-extra="diff" hidden>
+        <div class="toolbox-text-fields">
+          <label>原文<textarea spellcheck="false"></textarea></label>
+          <label>修改后<textarea spellcheck="false"></textarea></label>
+        </div>
+        <div class="toolbox-actions"><button type="button" class="button primary" data-compare>对比差异</button><button type="button" data-swap>交换内容</button></div>
+        <p class="toolbox-status" role="status"></p>
+        <pre class="tool-diff" hidden tabindex="0" aria-label="逐行对比结果"></pre>
+      </div>
+      <div data-extra="text" hidden>
+        <div class="toolbox-text-fields">
+          <div>
+            <div class="toolbox-field-heading"><label for="process-input">原文</label><span data-stats></span></div>
+            <textarea id="process-input" spellcheck="false"></textarea>
+            <div class="toolbox-actions">
+              <label><input type="checkbox" name="dedup"> 逐行去重</label>
+              <label><input type="checkbox" name="empty"> 删除空行</label>
+              <label><input type="checkbox" name="trim"> 去首尾空格</label>
+              <select aria-label="行排序"><option value="">原顺序</option><option value="asc">升序</option><option value="desc">降序</option></select>
+            </div>
+          </div>
+          <div>
+            <div class="toolbox-field-heading"><label for="process-result">结果</label><button type="button" data-copy-field>复制结果</button></div>
+            <textarea id="process-result" readonly></textarea>
+          </div>
+        </div>
+        <p class="toolbox-status" role="status"></p>
+      </div>
+      <div data-extra="image" hidden>
+        <div class="tool-file-controls">
+          <label>本地图片<input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp"></label>
+          <label>输出格式<select><option value="webp">WebP</option><option value="jpeg">JPEG</option><option value="png">PNG</option></select></label>
+          <label>最大宽度（像素）<input type="number" min="1" step="1" placeholder="保留原宽"></label>
+          <label>质量 <output>82%</output><input type="range" value="82" min="1" max="100"></label>
+        </div>
+        <div class="toolbox-actions"><button type="button" class="button primary" data-convert>压缩并转换</button><a class="button" data-download hidden>下载图片</a></div>
+        <p class="toolbox-status" role="status"></p>
+        <img alt="转换后的预览" hidden>
       </div>
       <div class="toolbox-date" data-tool-date hidden>
         <form aria-labelledby="tool-date-difference-title" data-date-difference>

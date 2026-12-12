@@ -29,6 +29,13 @@ hexo.extend.helper.register('ff_post_url', function (value) {
 });
 hexo.extend.helper.register('ff_topic', topic);
 hexo.extend.helper.register('ff_plain', plain);
+// Count CJK characters and Latin words, including code but excluding line numbers.
+hexo.extend.helper.register('ff_word_count', post => {
+  const text = unescapeHTML(stripHTML(String(post.content || '')
+    .replace(/<td class="gutter">[\s\S]*?<\/td>|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\/(p|li|td|tr|pre|h[1-6])>/gi, ' ')));
+  return (text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[a-zA-Z0-9_]+|[\p{L}\p{N}]/gu) || []).length;
+});
 hexo.extend.helper.register('ff_summary', function (post) {
   const explicit = hexo.theme.config.summaries?.[post.title] || post.description;
   const text = post.password !== undefined

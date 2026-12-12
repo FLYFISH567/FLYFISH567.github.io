@@ -24,6 +24,7 @@ const progressStart=source.indexOf('  function updateReadingProgress()');
 const progressEnd=source.indexOf('  const updateScroll=',progressStart);
 let rect={top:80,bottom:2080,height:2000},value,scale;
 const progress=vm.createContext({
+  sections:[],highlightedSection:undefined,
   readingBody:{getBoundingClientRect:()=>rect},siteHeader:{offsetHeight:80},innerHeight:800,
   readingProgress:{style:{setProperty:(_,number)=>scale=number},setAttribute:(_,number)=>value=Number(number)}
 });

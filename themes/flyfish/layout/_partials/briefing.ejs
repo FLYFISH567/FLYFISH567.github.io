@@ -14,18 +14,18 @@
     <%- partial('heading-art',{kind:'briefing'}) %>
   </header>
   <%- partial('markets') %>
-  <div class="briefing-topline">
-    <p data-briefing-status role="status"><%= seed.checkedAt ? '站内快照 · ' + date(seed.checkedAt,'MM/DD HH:mm') + ' 北京时间' : '暂无站内快照' %></p>
-    <button type="button" class="text-button" data-briefing-refresh hidden>检查更新</button>
-  </div>
   <div class="briefing-layout">
     <div class="briefing-main">
+      <div class="briefing-topline">
+        <p data-briefing-status role="status"><%= seed.checkedAt ? '站内快照 · ' + date(seed.checkedAt,'MM/DD HH:mm') + ' 北京时间' : '暂无站内快照' %></p>
+        <button type="button" class="text-button" data-briefing-refresh hidden>检查更新</button>
+      </div>
       <nav class="briefing-categories" aria-label="资讯分类" hidden><% for(const [key,label] of ff_briefing_categories()) { %><button type="button" class="pointer-surface" data-pointer-light data-briefing-category="<%= key %>" aria-pressed="<%= key==='all' %>"><%= label %></button><% } %></nav>
       <div class="briefing-filterbar" hidden>
         <div class="search-field briefing-search" role="search" aria-label="看板资讯搜索"><svg class="briefing-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-briefing-search placeholder="搜索新闻、媒体或关键词" aria-label="搜索资讯" maxlength="120"><button type="button" class="briefing-search-clear" data-briefing-clear aria-label="清除搜索" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
         <div class="briefing-list-tabs" role="group" aria-label="资讯列表"><button type="button" data-briefing-mode="all" aria-pressed="true">订阅资讯</button><button type="button" data-briefing-mode="saved" aria-pressed="false">我的收藏</button></div>
       </div>
-      <p class="briefing-results" data-briefing-results aria-live="polite">全部资讯</p>
+      <p class="sr-only" data-briefing-results aria-live="polite">全部资讯</p>
       <span class="sr-only" id="briefing-news-new-tab">在新标签页打开</span>
       <div class="briefing-feed" data-briefing-feed><% for(const [index,item] of firstEntries.entries()) { %><article class="briefing-item pointer-surface" data-pointer-light><div class="briefing-item-index"><%= String(index+1).padStart(2,'0') %></div><div class="briefing-item-body"><div class="briefing-item-meta"><span><%= item.source.label %></span><span><%= item.source.name %></span><time datetime="<%= item.publishedAt %>"><%= date(item.publishedAt,'MM.DD') %></time></div><h2><a href="<%= item.url %>" target="_blank" rel="noopener noreferrer" aria-describedby="briefing-news-new-tab" <%- (item.title.match(/[A-Za-z]/g)||[]).length >= 8 && (item.title.match(/[A-Za-z]/g)||[]).length > (item.title.match(/[\u3400-\u9fff]/g)||[]).length * 2 ? 'lang="en"' : '' %>><%= item.title %></a></h2><% if(item.summary) { %><p><%= item.summary %></p><% } %></div></article><% } %></div>
       <p class="empty-state" data-briefing-empty hidden>这里暂时没有匹配的消息。换个分类，或清除关键词试试。</p>

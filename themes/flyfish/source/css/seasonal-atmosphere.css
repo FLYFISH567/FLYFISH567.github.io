@@ -130,10 +130,10 @@ body[data-weather-scene]:not([data-view=post])>.site-header:not(.is-scrolled):no
   background:linear-gradient(#061934b8,#06193487 36%,transparent)
 }
 /* Support exposed text locally so the panorama stays visible between cards. */
-body[data-weather-scene] :is(.article-browse,.life-nav,.archive-months,.album-filters,.watch-tabs,.shelf-jump){
+body[data-weather-scene] :where(.article-browse,.life-nav){
   border-radius:13px;background:color-mix(in srgb,var(--surface) 92%,transparent)
 }
-body[data-weather-scene] :is(.filter-status,.album-count,.watch-count,.briefing-topline,.music-library-picker,.photo-section-meta,.back-link,.shelf-section-heading,.about-now>.section-heading,.about-footprints>.section-heading,.about-favourites>.section-heading){
+body[data-weather-scene] .back-link{
   padding:7px 12px;border-radius:10px;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink)
 }
 body[data-weather-scene] :is(.toolbox-section-title,.toolbox-directory h3){
@@ -157,7 +157,7 @@ body[data-weather-scene] .intro-actions .primary{color:#fff;background:#2563d7;b
 body[data-weather-scene] .intro-actions .intro-about{color:white;background:#0a234887;border-color:#ffffff85;backdrop-filter:blur(10px)}
 body[data-weather-scene] .intro-actions .button:hover{background:#194ead}
 body[data-weather-scene] .home-intro a:focus-visible{outline:2px solid white;outline-offset:4px;box-shadow:0 0 0 5px #173863}
-body[data-weather-scene] :is(.home-updates,.post-card,.site-footer,.side-panel,.toolbox-site,.toolbox-tools button,.library-controls){
+body[data-weather-scene] :is(.home-updates,.post-card,.site-footer,.side-panel,.toolbox-site,.toolbox-tools button){
   background-color:color-mix(in srgb,var(--surface) 86%,transparent);
   border-color:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(16px)
 }
@@ -344,10 +344,43 @@ body[data-view=post] .atmosphere-weather{opacity:.48}
   .seasonal-controls{right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 54px)}
   body:has(.back-top[hidden]) .seasonal-controls{bottom:max(18px,env(safe-area-inset-bottom))}
   .seasonal-settings>summary{width:42px;height:42px;border-radius:13px}
-  .seasonal-panel{right:12px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 106px);width:min(364px,100vw - 24px);max-height:calc(100dvh - 138px - env(safe-area-inset-bottom))}
+  .seasonal-panel{right:12px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 106px);width:min(364px,100% - 24px);max-height:calc(100dvh - 138px - env(safe-area-inset-bottom))}
   .atmosphere-weather{--weather-edge:clamp(32px,12vw,57px)}
   .weather-drop:nth-of-type(n+11){display:none}
   :root[data-atmosphere-weather=heavy] .weather-drop:nth-of-type(-n+16){display:block}
   .weather-landing:nth-child(n+2){display:none}
   :root[data-atmosphere-weather=heavy] .weather-landing:nth-child(2){display:block}
 }
+
+/* The daylight tint sits over the panorama and below the weather canvas. */
+:root[data-sky-cycle] body>.seasonal-scenery::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--daylight)}
+:root[data-sky-cycle=morning]{--daylight:linear-gradient(#ac91c452,#ffa6827a 48%,#ffd9b729)}
+:root[data-sky-cycle=day]{--daylight:linear-gradient(#70c6ff16,transparent)}
+:root[data-sky-cycle=evening]{--daylight:linear-gradient(#4525548a,#f977407a 50%,#80392e3b)}
+:root[data-sky-cycle=night]{--daylight:linear-gradient(#041138e0,#082048ba 60%,#102347b8)}
+body.reading-mode>.seasonal-scenery,body.reading-mode>.sky-festival{display:none!important}
+.sky-tabs,.sky-pairs,.sky-save,.sky-saved,.sound-mix,.city-choice{display:grid;align-items:center;gap:8px;grid-template-columns:1fr 1fr}
+.sky-tabs{grid-template-columns:1fr 1.4fr auto;margin-bottom:12px}
+.sky-tabs [data-seasonal-close]{margin-left:8px}
+.sky-save,.sky-saved{grid-template-columns:minmax(0,1fr) auto}
+.sky-saved:not(:empty){margin-top:10px}
+.sky-saved button{overflow-wrap:anywhere}
+.sky-save button,.sky-saved button,.sky-extra [data-silence]{padding-inline:10px}
+.sky-save button,.sky-extra [data-silence]{background:var(--soft);color:var(--blue)}
+.city-choice,.sound-mix{grid-template-columns:80px minmax(0,1fr);margin:10px 0}
+.sky-extra .weather-switches{grid-template-columns:1fr}
+.sky-extra p,.sky-feedback{font-size:12px;color:var(--sub);line-height:1.65;margin:7px 0}
+.sky-extra p:empty,.sky-feedback:empty{display:none}
+.sky-extra :is(select,input),.sky-save input{min-width:0;width:100%;accent-color:var(--blue)}
+.sky-extra select,.sky-save input{font:inherit;color:var(--ink);height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.seasonal-panel :is(select,input):focus{outline:none;border-color:var(--blue)}
+.keyboard-navigation .seasonal-panel :is(select,input):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sky-festival{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.sky-festival[data-art=mid-autumn]::before{content:'';position:absolute;right:9%;top:15%;width:clamp(58px,7vw,100px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 38%,#fffef2,#ffe6ac);box-shadow:0 0 36px 12px #ffedbc70}
+.sky-burst{position:absolute;top:22%;color:#ffd88c;animation:sky-bloom 5s ease-out infinite}
+.sky-burst.left{left:9%}.sky-burst.right{right:9%;top:36%;color:#ff9b97;animation-delay:-2.5s}
+.sky-burst i{position:absolute;width:3px;height:18px;background:linear-gradient(currentColor,transparent);border-radius:100%}
+@keyframes sky-bloom{0%{transform:scale(.05);opacity:0}8%{opacity:1}47%,100%{transform:scale(1.4) translateY(26px);opacity:0}}
+.sky-festival[data-art=christmas]>i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px #bcd7ff;animation:holiday-snow 14s linear infinite}
+@keyframes holiday-snow{from{transform:translate(-20px,-100vh)}to{transform:translate(24px,100vh)}}
+.sky-festival.is-static *{animation:none!important}

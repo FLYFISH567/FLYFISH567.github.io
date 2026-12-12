@@ -1,14 +1,16 @@
 <% const groups=ff_shows(); %>
 <section data-bangumi><%- partial('section-heading',{banner:{title:'追番列表',english:'WATCHLIST',art:'bangumi'}}) %>
+<div class="collection-controls">
 <%- partial('life-nav') %>
 <% const statuses=[['watching','在看'],['wantWatch','想看'],['watched','看过']]; const total=statuses.reduce((count,[key])=>count+(groups[key]||[]).length,0); %>
-<div data-watch-controls hidden>
+<div class="collection-filters" data-watch-controls hidden>
   <div class="watch-tabs" role="group" aria-label="追番状态">
     <% for(const [key,label] of [['all','全部'],...statuses]) { %><button type="button" data-watch-status="<%= key %>" aria-pressed="<%= key==='watching' %>"><%= label %> <small><%= key==='all'?total:(groups[key]||[]).length %></small></button><% } %>
   </div>
   <label class="search-field watch-search"><input type="search" data-watch-search aria-label="搜索作品名称" placeholder="搜索作品名称" autocomplete="off"></label>
+  <p class="watch-count" aria-live="polite">共 <%= total %> 部</p>
 </div>
-<p class="watch-count" aria-live="polite">共 <%= total %> 部</p>
+</div>
 <p class="empty-state" data-watch-empty hidden>没有找到匹配的作品，可以换个关键词或切换追番状态。</p>
 <div class="show-grid">
   <% for(const [key,label] of statuses) { for(const show of groups[key]||[]) { %>

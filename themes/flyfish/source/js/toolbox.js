@@ -1,5 +1,183 @@
 (() => {
   'use strict';
+  const loaded = new Map();
+  function loadAsset(url) {
+    if (loaded.has(url)) return loaded.get(url);
+    const promise = new Promise((resolve,reject)=>{
+      const css=url.endsWith('.css');
+      const node=document.createElement(css?'link':'script');
+      if(css){node.rel='stylesheet';node.href=url;}else node.src=url;
+      node.onload=resolve;
+      node.onerror=()=>{loaded.delete(url);node.remove();reject(new Error(url));};
+      document.head.append(node);
+    });
+    loaded.set(url,promise);
+    return promise;
+  }
+  function initExtras(root) {
+    const libraries = JSON.parse(root.dataset.libraries);
+    const panes = [...root.querySelectorAll('[data-extra]')];
+    const pane = key => root.querySelector('[data-extra="'+key+'"]');
+    const report = (panel, message) => { panel.querySelector('[role=status]').textContent = message; };
+    const preview = panel => panel.querySelector('[data-preview]');
+    const image = pane('image'), diff = pane('diff'), text = pane('text');
+    const md = pane('markdown'), math = pane('latex');
+    const dependencies = {markdown:['marked','dompurify'], latex:['temml','mathStyle'], diff:['diff']};
+
+    function show(key) {
+      for(const panel of panes) panel.hidden = panel.dataset.extra !== key;
+      if(dependencies[key]){
+        const panel = pane(key);
+        if (!panel.dataset.ready) {
+          report(panel,'正在加载工具…');
+          Promise.all(dependencies[key].map(id => loadAsset(libraries[id]))).then(() => {
+            panel.dataset.ready='true';
+            report(panel,'');
+            if(panel!==diff) render(panel);
+          }).catch(() => report(panel,'工具未能加载，请重新选择此工具重试。'));
+        }
+      }
+    }
+    function render(panel) {
+      if(!panel.dataset.ready)return;
+      const output=preview(panel), raw=panel.querySelector('textarea').value;
+      output.replaceChildren();
+      report(panel,'');
+      if(!raw.trim())return;
+      try {
+        if(panel===math){
+          const source=raw.trim().replace(/^\$\$([\s\S]*)\$\$$|^\$([^$]*)\$$|^\\\[([\s\S]*)\\\]$|^\\\(([\s\S]*)\\\)$/, '$1$2$3$4');
+          window.temml.render(source,output,{displayMode:true,trust:false,throwOnError:true,maxExpand:1000});
+        } else {
+          // Preview only formatting. Pasted HTML and remote resources stay inert.
+          const renderer=new window.marked.Renderer();
+          renderer.html=()=> '';
+          renderer.image=({text})=>'［图片 '+String(text||'').replaceAll('<','&lt;')+'］';
+          const html=window.marked.parse(raw,{renderer,gfm:true});
+          const fragment=window.DOMPurify.sanitize(html,{
+            ALLOWED_TAGS:['h1','h2','h3','h4','h5','h6','p','ul','ol','li','hr','br','pre','code','strong','em','del','a','table','thead','tbody','tr','th','td','blockquote'],
+            ALLOWED_ATTR:['start','align'],ALLOW_DATA_ATTR:false,RETURN_DOM_FRAGMENT:true
+          });
+          output.append(fragment);
+        }
+      }catch(error){output.replaceChildren();report(panel,(panel===math?'公式格式有误，':'无法预览，')+error.message.slice(0,150));}
+    }
+    for(const panel of [md,math]){
+      let timer;
+      panel.querySelector('textarea').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>render(panel),140);};
+    }
+    md.querySelector('[data-export-md]').onclick=()=>{
+      const value=md.querySelector('textarea').value;
+      if(!value.trim()){report(md,'请先输入 Markdown。');return;}
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([value],{type:'text/markdown;charset=utf-8'}));
+      link.download='文章.md';link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    };
+    for(const button of root.querySelectorAll('[data-copy-field]')){
+      const panel=button.closest('[data-extra]');
+      button.onclick=async()=>{
+        const field=panel.querySelector('textarea[readonly]')||panel.querySelector('textarea');
+        if(!field.value){report(panel,'还没有可复制的内容。');return;}
+        try{await navigator.clipboard.writeText(field.value);report(panel,'已复制。');}
+        catch{field.focus();field.select();report(panel,'请手动复制选中的内容。');}
+      };
+    }
+
+    const [before,after]=diff.querySelectorAll('textarea'), result=diff.querySelector('pre');
+    function resetDiff(){result.replaceChildren();result.hidden=true;report(diff,'');}
+    diff.oninput=resetDiff;
+    diff.querySelector('[data-swap]').onclick=()=>{[before.value,after.value]=[after.value,before.value];resetDiff();};
+    diff.querySelector('[data-compare]').onclick=()=>{
+      resetDiff();
+      if(!diff.dataset.ready){show('diff');return;}
+      if(before.value===after.value){report(diff,before.value?'两段文本相同。':'请先输入要比较的内容。');return;}
+      const parts=window.Diff.diffLines(before.value,after.value,{timeout:800,maxEditLength:3000});
+      if(!parts){report(diff,'差异过多，请分段对比。');return;}
+      const differentEnd=before.value.endsWith('\n')!==after.value.endsWith('\n');
+      let added=0,removed=0;
+      for(const part of parts){
+        if(part.added)added+=part.count;
+        if(part.removed)removed+=part.count;
+        const block=document.createElement('span');
+        block.className=part.added?'inserted':part.removed?'removed':'';
+        const prefix=part.added?'+ ':part.removed?'− ':'  ';
+        block.textContent=part.value.replace(/\n$/,'').split('\n').map(line=>prefix+line).join('\n')+(differentEnd&&!part.value.endsWith('\n')?' 〔末尾无换行〕':'');
+        result.append(block);
+      }
+      result.hidden=false;report(diff,'新增 '+added+' 行，删除 '+removed+' 行。');
+    };
+    const [original,processed]=text.querySelectorAll('textarea');
+    function processText(){
+      const value=original.value;
+      let lines=value?value.split('\n'):[];
+      text.querySelector('[data-stats]').textContent=lines.length+' 行 · '+Array.from(value.replace(/\s/g,'')).length+' 字符（不含空白）';
+      if(text.querySelector('[name=trim]').checked)lines=lines.map(line=>line.trim());
+      if(text.querySelector('[name=empty]').checked)lines=lines.filter(line=>line.trim());
+      if(text.querySelector('[name=dedup]').checked)lines=[...new Set(lines)];
+      const sort=text.querySelector('select').value;
+      if(sort)lines.sort(new Intl.Collator('zh-CN',{numeric:true}).compare);
+      if(sort==='desc')lines.reverse();
+      processed.value=lines.join('\n');report(text,'');
+    }
+    text.oninput=processText;processText();
+
+    let imageVersion=0;
+    const format=image.querySelector('select'),width=image.querySelector('[type=number]'),quality=image.querySelector('[type=range]');
+    const download=image.querySelector('[data-download]'),photo=image.querySelector('img');
+    function resetImage(){
+      imageVersion++;
+      if(download.hasAttribute('href'))URL.revokeObjectURL(download.href);
+      download.removeAttribute('href');photo.removeAttribute('src');photo.hidden=download.hidden=true;
+      quality.closest('label').hidden=format.value==='png';
+      image.querySelector('output').value=quality.value+'%';
+      report(image,format.value==='jpeg'?'透明区域将填充为白色。':'');
+    }
+    image.oninput=resetImage;
+    image.querySelector('[data-convert]').onclick=async()=>{
+      resetImage();
+      const file=image.querySelector('[type=file]').files[0],version=imageVersion;
+      if(!file){report(image,'请先选择图片。');return;}
+      if(!width.reportValidity())return;
+      const type='image/'+format.value;
+      let bitmap;
+      try{
+        bitmap=await createImageBitmap(file);
+        if(version!==imageVersion)return;
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.min(bitmap.width,width.valueAsNumber||bitmap.width);
+        canvas.height=Math.max(1,Math.round(bitmap.height*canvas.width/bitmap.width));
+        const ctx=canvas.getContext('2d');
+        if(type==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);}
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,quality.valueAsNumber/100));
+        if(version!==imageVersion)return;
+        if(!blob||blob.type!==type){report(image,'浏览器不支持该输出格式，请尝试其他格式。');return;}
+        photo.src=download.href=URL.createObjectURL(blob);
+        download.download=file.name.replace(/\.[^.]+$/,'')+'-转换.'+format.value;
+        photo.hidden=download.hidden=false;
+        const size=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
+        report(image,canvas.width+' × '+canvas.height+' 像素 · 原图 '+size(file.size)+' · 输出 '+size(blob.size)+(blob.size>file.size?'，文件变大了，可降低质量或宽度。':''));
+      }catch{if(version===imageVersion)report(image,'无法转换图片，请检查格式或尝试更小的图片。');}
+      finally{bitmap?.close();}
+    };
+    document.addEventListener('flyfish:before-page',resetImage,{once:true});
+    function clear(key){
+      const panel=pane(key);
+      for(const field of panel.querySelectorAll('textarea,input,select')){
+        if(field.type==='checkbox')field.checked=false;
+        else if(field.tagName==='SELECT')field.selectedIndex=0;
+        else field.value=field.type==='range'?field.defaultValue:'';
+      }
+      report(panel,'');
+      if(key==='image')resetImage();
+      if(key==='diff')resetDiff();
+      if(key==='text')processText();
+      preview(panel)?.replaceChildren();
+      panel.querySelector('textarea:not([readonly]),input')?.focus();
+    }
+    return {show,clear};
+  }
   function init() {
   const root = document.querySelector('[data-toolbox]');
   if (!root || root.dataset.toolboxReady) return;
@@ -17,18 +195,20 @@
   const workspace = root.querySelector('[data-tool-workspace]');
   const toolButtons = [...root.querySelectorAll('[data-tool]')];
   const drafts = new Map();
+  const extras = initExtras(root);
   let active, dateInitialized = false;
   function selectTool(button) {
     const key = button.dataset.tool;
-    if (active && active !== 'date') drafts.set(active, {input: input.value, output: output.value});
+    if (configs[active]) drafts.set(active, {input: input.value, output: output.value});
     active = key;
     workspace.hidden = false;
     toolButtons.forEach(item => item.setAttribute('aria-expanded', String(item === button)));
     title.textContent = button.querySelector('strong').textContent;
-    textTool.hidden = key === 'date'; dateTool.hidden = key !== 'date';
+    extras.show(key);
+    textTool.hidden = !configs[key]; dateTool.hidden = key !== 'date';
     if (key === 'date') {
       if (!dateInitialized) { resetDateTool(); dateInitialized = true; }
-    } else {
+    } else if(configs[key]) {
       const draft = drafts.get(key);
       [primary.textContent, secondary.textContent] = configs[key];
       now.hidden = key !== 'time';
@@ -123,6 +303,7 @@
   now.addEventListener('click', () => { input.value = String(Math.floor(Date.now() / 1000)); convert('primary'); });
   root.querySelector('[data-tool-clear]').addEventListener('click', () => {
     if (active === 'date') { resetDateTool(); difference.elements.start.focus(); return; }
+    if(!configs[active]) { extras.clear(active); return; }
     input.value = ''; output.value = ''; status.textContent = ''; input.focus();
   });
   root.querySelector('[data-tool-copy]').addEventListener('click', async () => {

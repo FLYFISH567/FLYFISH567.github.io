@@ -155,7 +155,7 @@
 
 @media (max-width: 950px) {
   .toolbox-site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .toolbox-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .toolbox-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .toolbox-text-fields, .toolbox-date { grid-template-columns: minmax(0, 1fr); }
@@ -167,7 +167,6 @@
   .toolbox-star { font-size: 11px; }
   .toolbox-compass { width: 38px; height: 38px; border-radius: 11px; font-size: 21px; }
   .toolbox-local { margin-top: 29px; }
-  .toolbox-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .toolbox-site, .toolbox-tools button { gap: 8px; min-height: 51px; padding: 8px 9px; }
   .toolbox-site-mark, .toolbox-tool-icon { flex-basis: 31px; width: 31px; height: 31px; border-radius: 8px; }
   .toolbox-site strong, .toolbox-tools strong { font-size: 13px; }
@@ -177,4 +176,49 @@
 }
 @media (max-width: 360px) {
   .toolbox-date-fields:not(.toolbox-date-fields-offset) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Extended local tools */
+.toolbox-workspace{scroll-margin-top:90px;scroll-margin-bottom:116px}
+.toolbox-tools strong{text-wrap:balance}
+.toolbox-workspace [data-extra]{font-size:13px;min-width:0}
+.toolbox-workspace [data-extra] label textarea{margin-top:9px}
+.toolbox-workspace [data-extra] :is(select,input:not([type=checkbox],[type=range])){
+  display:block;min-width:0;max-width:100%;width:100%;min-height:40px;background:var(--toolbox-field);border:1px solid var(--line);
+  border-radius:9px;padding:8px 10px;font:400 13px/1.5 var(--font-ui);color:var(--ink)
+}
+.toolbox-workspace [data-extra] :is(input,select){accent-color:var(--blue)}
+.toolbox-workspace [data-extra] :is(input[type=range],label>select,label>input:not([type=checkbox])){margin-top:8px}
+.toolbox-workspace [data-extra] input[type=range]{display:block;width:100%;height:40px}
+.toolbox-workspace [data-extra] input[type=file]::file-selector-button{border:0;border-radius:6px;background:var(--soft);color:var(--blue);padding:3px 9px;margin-right:8px;cursor:pointer}
+.toolbox-workspace [data-extra] .toolbox-actions{align-items:center;gap:9px}
+.toolbox-workspace [data-extra] .toolbox-actions select{width:auto}
+.toolbox-workspace .toolbox-actions label{display:flex;align-items:center;gap:5px;font-weight:400;min-height:38px}
+.tool-file-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.tool-file-controls label{flex:1 1 125px;min-width:0}
+.tool-file-controls label:first-child{flex:2 1 260px}
+[data-extra=image] img{display:block;max-width:100%;max-height:350px;border-radius:10px;margin:16px auto 0;object-fit:contain}
+[data-extra=image] [data-download]{padding:8px 15px;color:var(--blue);background:var(--soft)}
+.toolbox-workspace [data-stats]{font-size:11px;color:var(--sub)}
+.tool-preview,.tool-diff{border:1px solid var(--line);border-radius:10px;line-height:1.8;padding:14px;overflow:auto;max-height:52vh;overflow-wrap:anywhere;color:var(--ink)}
+.tool-preview{min-height:156px;font-size:15px}
+.tool-preview>*+*{margin-top:10px}
+.tool-preview :is(ul,ol){padding-left:1.6em}
+.tool-preview :is(pre,blockquote){background:var(--toolbox-field);padding:8px 12px;border-radius:6px;overflow:auto}
+.tool-preview blockquote{border-left:3px solid var(--blue)}
+.tool-preview a{color:var(--blue)}
+.tool-preview table{border-collapse:collapse}
+.tool-preview :is(td,th){border:1px solid var(--line);padding:4px 10px}
+[data-extra=markdown] :is(textarea,.tool-preview){min-height:260px}
+[data-extra=latex] .tool-preview{font-size:22px;align-content:center}
+.tool-diff{white-space:pre-wrap;margin-top:12px;padding:0;font:13px/1.7 var(--font-code);tab-size:4}
+.tool-diff span{display:block;padding:3px 12px}
+.tool-diff .inserted{background:light-dark(#e1f6ea,#16382f);color:light-dark(#115534,#a4f2cd)}
+.tool-diff .removed{background:light-dark(#fff0ef,#43242c);color:light-dark(#943333,#ffbbb6)}
+:root:not(.keyboard-navigation) .toolbox-workspace :is(button,input,select,textarea):focus{outline:none;box-shadow:none}
+.toolbox-workspace :is(textarea,input,select):focus{border-color:var(--toolbox-accent-line)}
+@media(max-width:600px){
+  .toolbox-workspace [data-extra] :is(textarea,input:not([type=checkbox]),select){font-size:16px}
+  .tool-file-controls label:first-child{flex-basis:100%}
+  [data-extra=markdown] :is(textarea,.tool-preview){min-height:160px}
 }

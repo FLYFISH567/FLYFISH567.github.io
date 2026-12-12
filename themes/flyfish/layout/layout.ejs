@@ -1,6 +1,9 @@
 <% const view = is_post() ? 'post' : is_home() ? 'home' : ff_page_kind(page); const inLife=['life','essay','album','album_detail','bangumi','shelf'].includes(view); const hasAside=['home','post'].includes(view);
    const lockedPost = view === 'post' && page.password !== undefined;
-   const title = view==='home' ? config.title + ' · ' + config.subtitle : (view==='warning'?'前方高能 · 小彩蛋':page.title || page.category || page.tag || '文章库') + ' · ' + config.title;
+   const period = page.year ? page.year+' 年'+(page.month?' '+page.month+' 月':'')+(page.day?' '+page.day+' 日':'') : '';
+   const pageName = view==='warning' ? '前方高能 · 小彩蛋' : page.archive ? period+'归档' : page.category ? '分类 · '+page.category : page.tag ? '标签 · '+page.tag : page.title || '文章库';
+   const suffix = page.current>1 ? ' · 第 '+page.current+' 页' : '';
+   const title = view==='home' ? config.title + ' · ' + config.subtitle + suffix : pageName + suffix + ' · ' + config.title;
    const descriptions = {articles:'浏览飞飞鱼的学习笔记和生活文章，可按主题、年份或关键词查找。',about:'认识飞飞鱼，看看最近在做什么、旅行足迹和生活收藏。',briefing:'汇集国内外新闻、AI 动态和市场行情，支持按来源订阅和收藏。',album:'翻看飞飞鱼的旅行和日常相册。',toolbox:'常用在线工具与网站收藏，包括 JSON 格式化、编码转换和时间戳转换。',music:'飞飞鱼的音乐馆，收听按风格整理的歌单。',contact:'在飞飞鱼的留言板打个招呼，聊聊你感兴趣的话题。'};
    const description = is_post() ? ff_summary(page) : descriptions[view] || config.description + ' · 学习笔记与生活记录';
    const canonical = full_url_for(page.path || '').replaceAll('#','%23').replaceAll('?','%3F'); %>

@@ -1,9 +1,13 @@
 <%# 相册与照片：source/_data/album.yml；固定封面可在 _config.flyfish.yml 的 album_covers 配置。 %>
 <section data-album-library>
   <%- partial('section-heading',{banner:{title:'相册集',english:'ALBUMS',art:'album'}}) %>
-  <%- partial('life-nav') %>
-  <div class="album-filters" role="group" aria-label="相册分类"><button type="button" data-album-category="" aria-pressed="true">全部</button><% for(const name of [...new Set(ff_albums().map(ff_album_category))]) { %><button type="button" data-album-category="<%= name %>" aria-pressed="false"><%= name %></button><% } %></div>
-  <p class="album-count" data-album-count aria-live="polite">共 <%= ff_albums().length %> 本相册</p>
+  <div class="collection-controls">
+    <%- partial('life-nav') %>
+    <div class="collection-filters">
+      <div class="album-filters" role="group" aria-label="相册分类"><button type="button" data-album-category="" aria-pressed="true">全部</button><% for(const name of [...new Set(ff_albums().map(ff_album_category))]) { %><button type="button" data-album-category="<%= name %>" aria-pressed="false"><%= name %></button><% } %></div>
+      <p class="album-count" data-album-count aria-live="polite">共 <%= ff_albums().length %> 本相册</p>
+    </div>
+  </div>
   <div class="album-grid">
     <% for(const album of ff_album_display()) {
       const photos=(album.album_list||[]).flatMap(group=>group.image||[]);

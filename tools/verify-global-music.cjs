@@ -107,6 +107,11 @@ function setup(options={}){
  s.click('[data-music-track="1"]');await flush();s.position(35);assert.equal(s.paused,false);s.choose('456');await flush();assert.equal(s.paused,false,'Switching while playing continues with the new collection');assert.match(s.audio.src,/id=4561$/);assert.equal(s.doc.querySelector('[data-music-count]').textContent,'2 首');for(const p of s.doc.querySelectorAll('[data-music-playlist-select]')){assert.equal(p.value,'netease:456');assert.equal(p.disabled,false);}
  assert.match(s.doc.querySelector('[data-music-playlist-source]').href,/playlist\?id=456$/,'Library source opens the selected collection, not the playing song');assert.match(s.doc.querySelector('[data-music-source]').href,/song\?id=4561$/);
  s.click('[data-music-action=play]');assert.equal(s.paused,true);s.choose('789');await flush();assert.equal(s.paused,true,'Selecting from paused state does not autoplay');s.click('[data-music-action=loop]');assert.equal(s.doc.querySelector('[data-music-single-mark]').hasAttribute('hidden'),false);s.click('[data-music-action=loop]');assert.equal(s.doc.querySelector('[data-music-single-mark]').hasAttribute('hidden'),true);
+ assert.equal(s.doc.querySelector('[data-music-loop]').textContent,'随机播放');
+ s.click('[data-music-action=next]');await flush();assert.match(s.audio.src,/id=7892$/);
+ s.click('[data-music-action=prev]');await flush();assert.match(s.audio.src,/id=7891$/);
+ s.click('[data-music-action=play]');s.click('[data-music-action=loop]');
+ assert.equal(s.doc.querySelector('[data-music-loop]').textContent,'列表循环');
  s.input('[data-music-volume]','.25');s.click('[data-music-action=mute]');assert.equal(s.audio.muted,true);assert.equal(s.doc.querySelector('[data-music-muted-mark]').hasAttribute('hidden'),false);s.click('[data-music-action=mute]');assert.equal(s.audio.muted,false);assert.equal(s.audio.volume,.25);s.input('[data-music-volume]','0');s.click('[data-music-action=mute]');assert.ok(s.audio.volume>0);
  s.click('[data-music-action=play]');await flush();s.input('[data-music-seek]','50');assert.equal(s.audio.currentTime,60);const sameAudio=s.audio;s.doc.dispatchEvent(new s.w.Event('flyfish:before-page'));s.doc.querySelector('[data-page-content]').innerHTML='<h1>Elsewhere</h1>';s.doc.dispatchEvent(new s.w.Event('flyfish:page'));assert.equal(s.doc.querySelector('audio'),sameAudio);assert.equal(s.audio.currentTime,60);assert.equal(s.paused,false);s.click('[data-music-action=next]');await flush();assert.match(s.audio.src,/id=7892$/);s.click('[data-music-action=loop]');s.event('ended');await flush();assert.match(s.audio.src,/id=7892$/);
  s.event('error');assert.match(s.doc.querySelector('[data-music-status]').textContent,/无法播放/);await s.actions.play();s.w.dispatchEvent(new s.w.StorageEvent('storage',{key:'flyfish-music-owner',newValue:'elsewhere'}));assert.equal(s.paused,true);s.dom.window.close();
@@ -125,6 +130,24 @@ function setup(options={}){
  const restore=setup({saved:{playlist:'456',server:'netease',url:'https://music.test/?id=4562',time:35,volume:.3,loop:'single'}});await flush();assert.equal(restore.doc.querySelector('[data-music-playlist-select]').value,'netease:123','A fresh music page starts with the initial collection');assert.equal(restore.plays,0);restore.dom.window.close();
  const resume=setup({home:true,saved:{playlist:'456',server:'netease',url:'https://music.test/?id=4562',time:35,volume:.3,loop:'single',muted:true}});resume.click('[data-music-action=panel]');await flush();resume.event('loadedmetadata');assert.equal(resume.audio.currentTime,35);assert.equal(resume.audio.volume,.3);assert.equal(resume.audio.muted,true);resume.dom.window.close();
  const rejected=setup({reject:'NotAllowedError'});await flush();rejected.click('[data-music-track="0"]');await flush();assert.match(rejected.doc.querySelector('[data-music-status]').textContent,/再点击一次/);rejected.dom.window.close();
+ const additions=setup({fakeTimers:true});await flush();
+ additions.click('[data-music-track="1"]');await flush();
+ additions.click('[data-current-collection] li:not(.music-scene-heading) .track-more');
+ additions.click('.track-actions-inline button');additions.click('[data-collection=queue]');
+ assert.equal(additions.doc.querySelectorAll('.collection-list li').length,1);
+ additions.click('[data-music-action=loop]');additions.event('ended');await flush();
+ assert.match(additions.audio.src,/id=1231$/,'Queue runs before single repeat');
+ assert.equal(additions.doc.querySelectorAll('.collection-list li').length,0);
+ additions.click('[data-collection=recent]');assert.equal(additions.doc.querySelectorAll('.collection-list li').length,2);
+ additions.click('[data-clear-recent]');assert.equal(additions.doc.querySelectorAll('.collection-list li').length,0);
+ const sleep=additions.doc.querySelector('[data-sleep]');sleep.click();
+ const timerForm=sleep.nextElementSibling;
+ timerForm.querySelector('input').value='17';timerForm.requestSubmit();
+ assert.equal(sleep.textContent,'剩余 17 分钟');
+ sleep.click();timerForm.querySelector('[data-sleep-cancel]').click();assert.equal(sleep.textContent,'定时停止');
+ sleep.click();timerForm.querySelector('[data-minutes="15"]').click();
+ const start=additions.w.Date.now();additions.w.Date.now=()=>start+901000;additions.timers.get(30000)();
+ assert.equal(additions.paused,true);assert.equal(sleep.textContent,'定时停止');additions.dom.window.close();
  const blocked=setup({blocked:true});await flush();blocked.click('[data-music-track="0"]');await flush();assert.equal(blocked.paused,false);blocked.dom.window.close();
  const timed=setup({fakeTimers:true});await flush();timed.click('[data-music-action=play]');await flush();timed.event('waiting');timed.timers.get(20000)();assert.equal(timed.paused,true);assert.match(timed.doc.querySelector('[data-music-status]').textContent,/连接超时/);timed.dom.window.close();
  const preview=setup({duration:30,tracks:[{name:'Preview',url:'https://music.test/?server=netease&id=1',duration:200}]});await flush();preview.event('loadedmetadata');preview.click('[data-music-action=loop]');const count=preview.plays;preview.event('ended');await flush();assert.equal(preview.plays,count);assert.match(preview.doc.querySelector('[data-music-status]').textContent,/试听/);preview.dom.window.close();
