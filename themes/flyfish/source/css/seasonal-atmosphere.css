@@ -67,26 +67,126 @@
 .seasonal-settings>summary:focus-visible,.seasonal-panel button:focus-visible{outline:2px solid var(--sub);outline-offset:2px}
 .seasonal-settings>summary:focus-visible{border-radius:5px}
 .seasonal-panel{
-  position:absolute;right:0;bottom:calc(100% + 8px);z-index:20;width:min(320px,calc(100vw - 40px));
-  padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 8px 28px #17345b12
+  position:absolute;right:0;bottom:calc(100% + 8px);z-index:20;width:min(364px,calc(100vw - 32px));
+  padding:16px;max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px #17345b1a;text-align:left
 }
-.seasonal-panel-title{font-size:12px;font-weight:600;color:var(--ink);margin:0 0 7px}
-.seasonal-panel .atmosphere-options+.seasonal-panel-title{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-.atmosphere-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.seasonal-panel button{min-height:36px;padding:7px 3px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--sub);font-size:12px;cursor:pointer}
+.seasonal-panel-title{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.seasonal-panel-title:not(:first-child){margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.atmosphere-options,.weather-switches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.weather-row{display:grid;grid-template-columns:36px 1fr;align-items:center;margin-bottom:7px;color:var(--sub);font-size:12px}
+.seasonal-panel button{min-height:36px;padding:6px 2px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--sub);font:inherit;font-size:12px;cursor:pointer}
+.seasonal-panel button[aria-pressed=true]{background-color:var(--soft);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.seasonal-panel [data-seasonal-close]{border:0;padding:0;min-height:26px;background:transparent;font-weight:400}
+.seasonal-panel button:focus:not(:focus-visible){outline:none}
 .seasonal-panel button:hover{color:var(--blue);border-color:var(--blue)}
-.seasonal-panel button[aria-pressed=true]{background:var(--soft);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
-.weather-rain-label{margin:0 0 5px;font-size:11px;line-height:1.4;color:var(--muted)}
-.seasonal-panel .weather-lightning-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:6px;padding-inline:11px}
-.weather-lightning-toggle span{position:relative;width:29px;height:16px;border-radius:12px;background:var(--line)}
-.weather-lightning-toggle span::after{
-  content:'';position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:100%;background:var(--muted)
+.weather-switches{grid-template-columns:1fr 1fr}
+.weather-switches button{display:flex;align-items:center;justify-content:space-between;padding-inline:11px}
+.weather-switches span{position:relative;width:29px;height:16px;border-radius:12px;background:var(--line)}
+.weather-switches span::after{content:'';position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:100%;background:var(--muted)}
+.weather-switches [aria-pressed=true] span{background:var(--blue)}
+.weather-switches [aria-pressed=true] span::after{left:16px;background:var(--surface)}
+.seasonal-panel button[data-weather-preset]{
+  min-height:48px;padding:18px 2px 4px;background-size:cover;background-position:center;color:#fff;
+  text-shadow:0 1px 4px #06152d;font-weight:500
 }
-.weather-lightning-toggle[aria-pressed=true] span{background:var(--blue)}
-.weather-lightning-toggle[aria-pressed=true] span::after{left:16px;background:var(--surface)}
+.seasonal-panel [data-weather-preset][aria-pressed=true]{border-color:var(--surface);box-shadow:0 0 0 2px var(--blue)}
+.seasonal-panel [data-weather-preset]:focus-visible{outline-offset:3px}
 .seasonal-panel [data-seasonal-note]{font-size:11px;line-height:1.7;color:var(--muted);margin:10px 0 0}
 @media(pointer:coarse){.seasonal-panel button,.seasonal-settings>summary{min-height:44px}.seasonal-settings>summary{display:flex;align-items:center}}
-:root:is([data-atmosphere-season],[data-atmosphere-weather],[data-atmosphere-lightning]) .site-shell{z-index:1}
+:root:is([data-atmosphere-season],[data-atmosphere-weather],[data-atmosphere-lightning],[data-atmosphere-sky]) .site-shell{z-index:1}
+:root[data-atmosphere-sky] .seasonal-scenery{position:fixed;inset:0;height:auto}
+:root[data-atmosphere-sky][data-atmosphere-season] body:not([data-view=post]) .seasonal-scenery::before{
+  background-size:cover;background-position:center;mask-image:none
+}
+@media(max-width:850px){
+  :root[data-atmosphere-sky][data-atmosphere-season] body:not([data-view=post]) .seasonal-scenery::before{background-position:26% center}
+}
+.seasonal-sky{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.62}
+:root:not([data-theme=dark])[data-atmosphere-sky=night] body:not([data-weather-scene]) .seasonal-sky{opacity:.45}
+:root[data-atmosphere-sky=night] .seasonal-sky{background:linear-gradient(#030d26df,#0b204d9c 48%,#16366222 85%)}
+:root[data-atmosphere-sky=dusk] .seasonal-sky{background:linear-gradient(#241f5575,#642e602c 60%,#2923544b)}
+:root[data-atmosphere-sky=dawn] .seasonal-sky{background:linear-gradient(#5369a239,#d9b6d628 58%,#5c64893b)}
+:root[data-atmosphere-sky=sun] .seasonal-sky{background:linear-gradient(#14508f25,#4985b610 53%,#1a45711a)}
+:root[data-atmosphere-sky=clouds] .seasonal-sky{background:linear-gradient(#465c7670,#657e8f16)}
+
+/* Home weather panorama. Keep the scene independent of the reading theme. */
+body[data-weather-scene]>.home-atmosphere,body[data-weather-scene] .home-intro>.sky-cover{display:none}
+body[data-weather-scene]>.seasonal-scenery{position:fixed;inset:0;height:auto;background:linear-gradient(#71b3e0,#baddf0 60%,#7196b3)}
+:root[data-atmosphere-season] body[data-view=home][data-weather-scene] .seasonal-scenery::before{
+  background-position:center;background-size:cover;opacity:1;mask-image:none
+}
+:root body[data-weather-scene]>.seasonal-sky{opacity:1}
+:root[data-atmosphere-sky=night] body[data-weather-scene]>.seasonal-sky{
+  background:linear-gradient(#020c24eb,#061b42ce 44%,#10285499 74%,#0b1838ac)
+}
+:root[data-atmosphere-weather=heavy] body[data-weather-scene] .atmosphere-weather{background-color:#0c22444d}
+body[data-weather-scene]>.site-header:not(.is-scrolled):not(:has(#main-nav.is-open)){
+  --blue:#b1d7ff;--sub:#f3f8ff;--ink:#fff;--soft:#1736589c;--blue-ink:#102744;
+  color:#fff;text-shadow:0 1px 5px #071e3e80
+}
+body[data-weather-scene]>.site-header:not(.is-scrolled):not(:has(#main-nav.is-open))::before{
+  content:'';position:absolute;inset:0 0 -48px;z-index:-1;pointer-events:none;
+  background:linear-gradient(#061934b8,#06193487 36%,transparent)
+}
+body[data-weather-scene] .home-intro{display:flex;align-items:center;min-height:max(390px,calc(80svh - 138px))}
+body[data-weather-scene] .intro-copy{position:relative;color:white;text-shadow:0 2px 12px #10264166}
+body[data-weather-scene] .intro-copy::before{
+  content:'';position:absolute;inset:-60% -60% -60% -85%;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse closest-side,#071b38b8 0%,#0c203d85 46%,transparent 100%)
+}
+body[data-weather-scene] .intro-copy h1{font-size:clamp(36px,3.25vw,54px);line-height:1.47;letter-spacing:.01em}
+body[data-weather-scene] .intro-copy .eyebrow{color:#e1efff}
+body[data-weather-scene] .intro-actions{text-shadow:none}
+body[data-weather-scene] .intro-actions .primary{color:#fff;background:#2563d7;border-color:#ffffff38}
+body[data-weather-scene] .intro-actions .intro-about{color:white;background:#0a234887;border-color:#ffffff85;backdrop-filter:blur(10px)}
+body[data-weather-scene] .intro-actions .button:hover{background:#194ead}
+body[data-weather-scene] .home-intro a:focus-visible{outline:2px solid white;outline-offset:4px;box-shadow:0 0 0 5px #173863}
+body[data-weather-scene] :is(.home-updates,.post-card,.site-footer,.side-panel){
+  background-color:color-mix(in srgb,var(--surface) 86%,transparent);
+  border-color:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(16px)
+}
+body[data-weather-scene] :is(.home-updates,.post-card,.site-footer){--muted:color-mix(in srgb,var(--ink) 78%,var(--sub))}
+body[data-weather-scene] .page-content>.section-heading h2{
+  color:#fff;text-shadow:0 1px 5px #0619309e;position:relative
+}
+body[data-weather-scene] .page-content>.section-heading h2::before{
+  content:'';position:absolute;inset:-65% -75%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse closest-side,#081e3ca8,#081e3c69 48%,transparent)
+}
+body[data-weather-scene] .site-footer{border-radius:14px;padding:13px 20px 9px;margin-bottom:22px;row-gap:5px}
+body[data-weather-scene] .footer-pond{margin-top:0}
+body[data-weather-scene] .seasonal-controls{padding-top:0}
+@media(min-width:611px){
+  body[data-weather-scene] .site-footer{display:grid;grid-template-columns:auto 1fr auto}
+  body[data-weather-scene] .footer-actions{grid-column:2/-1;justify-content:flex-end}
+  body[data-weather-scene] .footer-pond{grid-column:1/3}
+  body[data-weather-scene] .seasonal-controls{grid-column:3}
+}
+@media(min-width:611px) and (max-width:1099px){
+  /* Clear the fixed player and back-to-top controls at the viewport edges. */
+  body[data-weather-scene] .footer-pond{margin-left:36px}
+  body[data-weather-scene] .seasonal-controls{margin-right:36px}
+}
+@media(min-width:611px) and (max-width:740px){
+  body[data-weather-scene] .footer-actions{gap:10px}
+  body[data-weather-scene] .site-footer{font-size:11px;column-gap:10px}
+}
+@media(min-width:1100px){
+  body[data-weather-scene] :is(.site-shell,.header-inner){width:92%}
+}
+@media(max-width:850px){
+  :root[data-atmosphere-season] body[data-view=home][data-weather-scene] .seasonal-scenery::before{background-position:26% center}
+}
+@media(max-width:610px){
+  body[data-weather-scene] .home-intro{min-height:max(345px,calc(80svh - 118px));padding-bottom:10svh}
+  body[data-weather-scene] .intro-copy{padding-inline:4px}
+  body[data-weather-scene] .intro-copy::before{inset:-48% -16px -48% -35%}
+  body[data-weather-scene] .intro-copy h1{font-size:clamp(29px,8vw,36px)}
+  body[data-weather-scene] .home-updates{padding-left:44px}
+  body[data-weather-scene] .site-footer{padding:12px 14px 5px;margin-bottom:68px;row-gap:4px}
+}
+
 .seasonal-particles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;contain:strict}.seasonal-particles[hidden]{display:none}.seasonal-wind-group{position:absolute;left:0;top:0;will-change:transform}.seasonal-wind-group>span{position:absolute;left:var(--x);top:0}.seasonal-track{position:absolute;top:-24px;animation:seasonal-fall var(--duration) linear var(--delay) infinite;will-change:transform}.seasonal-particles i{display:block;width:var(--s);height:var(--s);opacity:.55;animation:seasonal-sway 5s ease-in-out var(--delay) infinite alternate}.seasonal-particles[data-season=spring] i{height:calc(var(--s)*1.15);background:linear-gradient(145deg,#f9d8df 5%,#eaa7bc 65%,#d988a6);border-radius:65% 65% 55% 12%;box-shadow:inset 1px 1px 2px #fff9}.seasonal-particles[data-season=autumn] i{height:calc(var(--s)*1.33);color:#c9873d;opacity:.76}.seasonal-particles[data-season=autumn] svg{display:block;width:100%;height:100%;overflow:visible}.seasonal-particles[data-season=autumn] .leaf-blade{fill:currentColor}.seasonal-particles[data-season=autumn] .leaf-veins{fill:none;stroke:#76502f;stroke-width:1;stroke-linecap:round;opacity:.6}.seasonal-particles[data-season=autumn] [data-leaf-tone=gold] i{color:#d4aa54}.seasonal-particles[data-season=autumn] [data-leaf-tone=russet] i{color:#b86f50}:root[data-theme=dark] .seasonal-particles[data-season=autumn] i{opacity:.88}.seasonal-particles[data-season=winter] i{color:#7f9bb9;opacity:.72;filter:drop-shadow(0 0 2px #ffffff99)}.seasonal-particles[data-season=winter] svg{display:block;width:100%;height:100%}:root[data-theme=dark] .seasonal-particles[data-season=winter] i{color:#d8e8f7;opacity:.78}.seasonal-particles[data-season=summer] i{position:relative;border-radius:50%;background:radial-gradient(circle,#fffbd0 0%,#e3d77c 38%,#b6a854 75%);box-shadow:0 0 5px 1px #cdbd6a80;animation:seasonal-firefly var(--glow-duration) ease-in-out var(--glow-delay) infinite}.seasonal-particles[data-season=summer] i:after{content:'';position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,#e5d98c55,transparent 70%)}:root[data-theme=dark] .seasonal-particles[data-season=summer] i{box-shadow:0 0 8px 2px #e6d78199}
 @keyframes seasonal-fall{from{transform:translate3d(0,-20px,0) rotate(0)}to{transform:translate3d(var(--drift),calc(100vh + 50px),0) rotate(var(--turn))}}@keyframes seasonal-sway{from{transform:translateX(-8px) rotate(-20deg)}to{transform:translateX(8px) rotate(35deg)}}@keyframes seasonal-firefly{0%,100%{opacity:.16;transform:scale(.75)}35%{opacity:.85;transform:scale(1)}60%{opacity:.55;transform:scale(.9)}}@media(prefers-reduced-motion:reduce){.seasonal-particles{display:none!important}}:root[data-effects=light] .seasonal-particles{display:none!important}
 
@@ -218,6 +318,7 @@ body[data-view=post] .atmosphere-weather{opacity:.48}
 .weather-strike canvas{display:block;width:100%;height:auto}
 @media(max-width:610px){
   .seasonal-controls{justify-content:center}
+  .seasonal-settings{max-width:calc(100vw - 148px);text-align:center}
   .seasonal-panel{right:auto;left:50%;transform:translateX(-50%)}
   .atmosphere-weather{--weather-edge:clamp(32px,12vw,57px)}
   .weather-drop:nth-of-type(n+11){display:none}

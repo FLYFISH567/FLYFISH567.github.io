@@ -1,6 +1,6 @@
 <%# 相册与照片：source/_data/album.yml；固定封面可在 _config.flyfish.yml 的 album_covers 配置。 %>
 <section data-album-library>
-  <header class="page-heading illustrated-heading pointer-surface" data-pointer-light><span class="eyebrow">ALBUMS</span><h1>相册集</h1><p>照片、截图与画作。</p><%- partial('_partials/heading-art',{kind:'album'}) %></header>
+  <%- partial('section-heading',{banner:{title:'相册集',english:'ALBUMS',art:'album'}}) %>
   <%- partial('life-nav') %>
   <div class="album-filters" role="group" aria-label="相册分类"><button type="button" data-album-category="" aria-pressed="true">全部</button><% for(const name of [...new Set(ff_albums().map(ff_album_category))]) { %><button type="button" data-album-category="<%= name %>" aria-pressed="false"><%= name %></button><% } %></div>
   <p class="album-count" data-album-count aria-live="polite">共 <%= ff_albums().length %> 本相册</p>

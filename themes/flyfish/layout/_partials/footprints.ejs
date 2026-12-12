@@ -2,7 +2,6 @@
 <% const map=ff_travel_map(); const visited=map.places.filter(place=>place.status!=='planned'), planned=map.places.filter(place=>place.status==='planned'); if(map.places.length) { %>
 <section class="about-footprints" aria-labelledby="footprints-title">
   <div class="section-heading"><div><span class="eyebrow">FOOTPRINTS & WISHES</span><h2 id="footprints-title">足迹与远方</h2></div><span class="footprints-count">已到访 <%= visited.length %> · 心愿 <%= planned.length %></span></div>
-  <p class="footprints-intro">一边收藏走过的风景，一边期待下一次出发。</p>
   <div class="travel-map-shell pointer-surface" data-travel-map data-pointer-light>
     <div class="travel-map-filters" data-map-filters role="group" aria-label="筛选旅行地点" hidden>
       <% for(const filter of [{value:'all',label:'全部',count:map.places.length},{value:'visited',label:'已到访',count:visited.length},{value:'planned',label:'心愿目的地',count:planned.length}]) { %><button type="button" data-map-filter="<%= filter.value %>" aria-pressed="<%= filter.value==='all' %>"><%= filter.label %><span><%= filter.count %></span></button><% } %>

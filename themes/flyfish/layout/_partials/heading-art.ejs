@@ -1,12 +1,38 @@
 <svg class="heading-art" viewBox="0 0 240 140" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-<% if(['life','essay'].includes(kind)) { %>
+<% if(kind==='articles') { %>
+  <path d="M63 39H50a8 8 0 0 0-8 8v68a8 8 0 0 0 8 8h121a8 8 0 0 0 8-8"/>
+  <rect x="63" y="17" width="137" height="90" rx="8"/>
+  <path d="M154 17v39l13-9 13 9V17M84 40h45M84 58h32M84 76h94M84 90h64"/>
+<% } else if(kind==='archives') { %>
+  <rect x="48" y="24" width="144" height="98" rx="11"/>
+  <path d="M48 49h144M80 13v22M160 13v22M70 68h9m21 0h9m21 0h9m21 0h9M70 86h9m21 0h9m51 0h9M70 104h9m21 0h9"/>
+  <circle cx="134.5" cy="86" r="11"/>
+<% } else if(kind==='categories') { %>
+  <path d="M40 111V30a9 9 0 0 1 9-9h44l17 16h65a9 9 0 0 1 9 9v8M68 54V43h30"/>
+  <path d="M40 109 57 61q2-7 10-7h130q10 0 7 10l-16 46q-3 9-12 9H48q-10 0-8-10Z"/>
+  <path d="M79 74h39m-44 14h24"/>
+<% } else if(kind==='tags') { %>
+  <path d="M126 29h38a7 7 0 0 1 7 7v38L95 125a7 7 0 0 1-10-2L57 82a7 7 0 0 1 2-10Z"/>
+  <path d="M171 52l15 26a7 7 0 0 1-3 10l-65 33q-6 3-10-5M84 80l35-23M93 93l20-13"/>
+  <circle cx="149" cy="50" r="7"/>
+  <path d="M149 50c13-20 45-47 56-32s-16 31-34 33"/>
+<% } else if(kind==='life') { %>
+  <rect x="58" y="16" width="104" height="108" rx="9"/>
+  <path d="M77 16v108M49 36h17M49 59h17M49 82h17M49 105h17M94 42h49M94 58h32M94 97q7-17 10-4t10-1q6-8 10 3h17"/>
+  <g transform="rotate(17 190 70)"><path d="M182 30a8 8 0 0 1 16 0v71l-8 18-8-18ZM182 40h16M182 101h16"/></g>
+<% } else if(kind==='essay') { %>
   <circle cx="168" cy="39" r="24"/><path d="M37 103h109a18 18 0 0 0 0-36 29 29 0 0 0-55-10 24 24 0 0 0-54 46Z"/>
   <path d="M158 103h38M176 114h29M167 4v8M201 19l-6 6M211 43h-9"/>
-<% } else if(['album','album_detail'].includes(kind)) { %>
+<% } else if(kind==='album') { %>
   <rect x="39" y="33" width="115" height="83" rx="9" transform="rotate(-9 39 33)"/><rect x="83" y="29" width="121" height="87" rx="9"/>
   <circle cx="167" cy="53" r="10"/><path d="m93 103 32-35 26 25 15-15 27 25M49 49l16-2"/>
+<% } else if(kind==='album_detail') { %>
+  <path d="M58 38h28l12-17h44l12 17h28a13 13 0 0 1 13 13v54a13 13 0 0 1-13 13H58a13 13 0 0 1-13-13V51a13 13 0 0 1 13-13ZM57 38V28h17v10M59 55h12"/>
+  <circle cx="120" cy="75" r="31"/><circle cx="120" cy="75" r="21"/><circle cx="174" cy="56" r="5"/>
 <% } else if(kind==='bangumi') { %>
-  <path d="M119 35c-23-15-49-18-76-12v87c28-6 54-3 76 12 23-15 49-18 77-12V23c-28-6-54-3-77 12ZM119 35v87M58 47c15-1 30 2 45 9M58 64c15-1 30 2 45 9M136 56c14-7 29-10 44-9M136 73c14-7 29-10 44-9"/>
+  <rect x="48" y="32" width="144" height="86" rx="15"/><rect x="60" y="44" width="96" height="62" rx="9"/>
+  <path d="M99 59l24 16-24 16ZM99 12l21 20 21-20M74 118l-6 9M166 118l6 9M168 85h12m-12 9h12"/>
+  <circle cx="174" cy="59" r="7"/>
   <path d="m208 15 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM28 75l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
 <% } else if(kind==='shelf') { %>
   <path d="M44 34h57c13 0 19 7 19 15v72c-4-7-10-10-19-10H44ZM120 49c0-8 6-15 19-15h57v77h-57c-9 0-15 3-19 10ZM60 54h39M60 69h39M60 84h25"/><rect x="145" y="52" width="40" height="38" rx="5"/><path d="m159 61 16 10-16 10Z"/>
@@ -16,7 +42,15 @@
 <% } else if(kind==='about') { %>
   <circle cx="119" cy="49" r="24"/><path d="M72 117v-8a47 47 0 0 1 94 0v8M57 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM184 68l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
   <circle cx="119" cy="71" r="64" stroke-dasharray="3 8"/>
-<% } else { %>
-  <rect x="37" y="24" width="165" height="96" rx="10"/><path d="M37 44h165M51 34h1M60 34h1M69 34h1M87 63 70 80l17 17M151 63l17 17-17 17M126 57l-14 47"/>
+<% } else if(kind==='contact') { %>
+  <rect x="49" y="30" width="142" height="89" rx="9"/>
+  <path d="m52 34 61 47q7 5 14 0l61-47M52 115l49-43M188 115l-49-43M33 54h-9M34 70H13m21 16h-9"/>
+<% } else if(kind==='changelog') { %>
+  <rect x="43" y="18" width="154" height="104" rx="10"/>
+  <path d="M43 40h154M56 29h1m9 0h1m9 0h1M73 64v11m0 10v11M94 59h81M94 80h54M94 101h67"/>
+  <circle cx="73" cy="59" r="5"/><circle cx="73" cy="80" r="5"/><circle cx="73" cy="101" r="5"/>
+<% } else if(kind==='briefing') { %>
+  <path d="M47 111V20h133v88a12 12 0 0 0 24 0V42h-24M192 120H56a9 9 0 0 1-9-9"/>
+  <path d="M64 39h98M64 54h43v30H64ZM122 54h40m-40 15h40m-40 15h40M64 101h98"/>
 <% } %>
 </svg>

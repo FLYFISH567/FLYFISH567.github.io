@@ -1,0 +1,6 @@
+<header class="page-heading illustrated-heading pointer-surface<%= banner.article ? ' article-browse-heading' : '' %>" data-pointer-light>
+  <span class="eyebrow" lang="en" aria-hidden="true"><%= banner.english %></span>
+  <h1><%= banner.title %></h1>
+  <% if(banner.description) { %><p><%= banner.description %></p><% } %>
+  <%- partial('_partials/heading-art',{kind:banner.art}) %>
+</header>

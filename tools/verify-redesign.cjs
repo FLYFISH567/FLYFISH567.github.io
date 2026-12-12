@@ -35,6 +35,13 @@ const march=cardURLs('archives/2026/03/index.html'),marchNext=cardURLs('archives
 const april=cardURLs('archives/2026/04/index.html');
 assert.equal(april.length,1,'April shows its one published article');
 assert.ok(march.length&&marchNext.length&&march.every(url=>!marchNext.includes(url)&&!april.includes(url)),'Archive months and pages do not repeat articles');
+const archiveLinks=load('archives/index.html')('.archive-months a').toArray().map(a=>a.attribs.href);
+assert.ok(archiveLinks.includes('/archives/')&&archiveLinks.includes('/archives/2026/04/'));
+for(const route of ['archives/page/2/','archives/2026/03/','archives/2026/03/page/2/']){
+  const $=load(route+'index.html');
+  assert.deepEqual($('.archive-months a').toArray().map(a=>a.attribs.href),archiveLinks,route);
+  assert.equal($('.archive-months [aria-current]').attr('href'),'/'+route.replace(/page\/\d+\/$/,''),route);
+}
 const sql=cardURLs('tags/SQL注入/index.html'),sqlNext=cardURLs('tags/SQL注入/page/2/index.html');
 assert.ok(sql.length&&sqlNext.length&&sql.every(url=>!sqlNext.includes(url)),'Tag pages contain distinct articles');
 for(const directory of ['categories','tags']){
@@ -44,6 +51,7 @@ for(const directory of ['categories','tags']){
 }
 for(const section of ['articles','archives','categories','tags']){
   const $=load(section+'/index.html');
+  assert.equal($('.article-browse-heading + .article-browse').length,1);
   assert.equal($('.article-browse [aria-current="page"]').attr('href'),'/'+section+'/');
 }
 const tagIndex=load('tags/index.html');

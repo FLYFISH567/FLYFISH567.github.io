@@ -8,7 +8,13 @@ function setup({saved,savedWeather,blocked,random}={}){
  Object.defineProperty(doc,'hidden',{get:()=>hidden});w.setTimeout=(fn,delay)=>{const n=++id;if(delay===250)frames.set(n,fn);else timers.set(n,{fn,at:now+delay});return n;};w.clearTimeout=n=>{timers.delete(n);frames.delete(n);};
  const strikes=[];
  let branches=[],path=[];
+ w.requestAnimationFrame=()=>1;
+ w.cancelAnimationFrame=()=>{};
  w.HTMLCanvasElement.prototype.getContext=()=>({
+   save(){},restore(){},translate(){},scale(){},rotate(){},arc(){},fill(){},fillRect(){},drawImage(){},putImageData(){},
+   createImageData(width,height){return {data:new Uint8ClampedArray(width*height*4)};},
+   getImageData(x,y,width,height){return this.createImageData(width,height);},
+   createRadialGradient(){return {addColorStop(){}};},
    setTransform(){},
    clearRect(){branches=[];},
    beginPath(){path=[];branches.push(path);},
@@ -46,6 +52,43 @@ for(const [saved,season] of [['off',undefined],['autumn','autumn'],['on','spring
  const reopened=setup({saved});assert.equal(reopened.doc.documentElement.dataset.atmosphereSeason,season);reopened.close();
 }
 const blocked=setup({blocked:true});assert.equal(blocked.doc.documentElement.dataset.atmosphereSeason,'spring');blocked.choose('winter');assert.equal(blocked.doc.documentElement.dataset.atmosphereSeason,'winter');blocked.close();
+const panel=setup({saved:'off',savedWeather:'heavy+lightning'});
+const intro=panel.doc.createElement('section');
+intro.className='home-intro';
+panel.doc.body.prepend(intro);
+panel.chooseRain('off');
+panel.toggleLightning();
+panel.choose('auto');
+assert.equal(panel.doc.body.hasAttribute('data-weather-scene'),false,'Season alone keeps the home cover');
+const cards=[...panel.doc.querySelectorAll('[data-weather-preset]')];
+assert.deepEqual(cards.map(card=>card.textContent),[
+ '春山初晓','花间晴虹','烟雨春山','夏日清风','夏夜雷雨','盛夏星夜',
+ '秋林薄雾','秋日斜阳','秋夜流星','雪后初晴','极地雪夜','冬夜星河'
+]);
+for(const [i,card] of cards.entries()){
+ card.click();
+ assert.equal(panel.doc.body.hasAttribute('data-weather-scene'),true);
+ assert.equal(panel.doc.querySelector('[data-weather-preset][aria-pressed=true]'),card);
+ assert.equal(panel.doc.documentElement.dataset.atmosphereSeason,['spring','summer','autumn','winter'][Math.floor(i/3)]);
+ assert.equal(panel.doc.querySelector('[data-weather-lightning]').getAttribute('aria-pressed'),String(i===4));
+ assert.equal(panel.doc.querySelector('[data-weather-rainbow]').getAttribute('aria-pressed'),String(i===1));
+ assert.equal(panel.doc.querySelector('.seasonal-sky').hidden,false);
+}
+intro.remove();
+panel.doc.dispatchEvent(new panel.w.Event('flyfish:page'));
+assert.equal(panel.doc.body.hasAttribute('data-weather-scene'),false,'Leaving home clears the panorama');
+panel.doc.body.prepend(intro);
+panel.doc.dispatchEvent(new panel.w.Event('flyfish:page'));
+assert.equal(panel.doc.body.hasAttribute('data-weather-scene'),true);
+panel.doc.querySelector('[data-field=light] button').click();
+assert.equal(panel.doc.body.hasAttribute('data-weather-scene'),false,'Turning weather off restores the cover');
+cards[1].click();
+const restored=setup({saved:panel.w.localStorage.getItem('flyfish-seasonal-atmosphere'),savedWeather:panel.w.localStorage.getItem('flyfish-atmosphere-weather')});
+assert.equal(restored.doc.querySelector('[data-weather-preset][aria-pressed=true]').textContent,'花间晴虹');
+restored.chooseRain('heavy');
+assert.equal(restored.doc.querySelector('[data-weather-preset][aria-pressed=true]'),null);
+restored.close();
+panel.close();
 const snow=setup({saved:'winter'});
 const snowflakes=[...snow.doc.querySelectorAll('.seasonal-wind-group>span')];
 const [snowFrame]=snow.frames.keys();

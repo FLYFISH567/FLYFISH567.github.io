@@ -43,10 +43,9 @@
   margin-inline-end: auto;
   color: var(--sub);
   font-size: .875rem;
-  text-underline-offset: .2em;
   white-space: nowrap;
 }
-.post-lock-home:is(:hover, :focus-visible) { color: var(--blue); text-decoration: underline; }
+.post-lock-home:is(:hover, :focus-visible) { color: var(--blue); }
 .post-lock-home:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
 .post-lock-actions .button, .post-lock-notice .button { min-height: 44px; }
 .post-lock-actions [type="submit"] { color: var(--blue); background: var(--soft); }

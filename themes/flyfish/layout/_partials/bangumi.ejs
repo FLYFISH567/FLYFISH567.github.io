@@ -1,5 +1,5 @@
 <% const groups=ff_shows(); %>
-<section data-bangumi><header class="page-heading illustrated-heading pointer-surface" data-pointer-light><span class="eyebrow">WATCHLIST</span><h1>追番列表</h1><%- partial('_partials/heading-art',{kind:'bangumi'}) %></header>
+<section data-bangumi><%- partial('section-heading',{banner:{title:'追番列表',english:'WATCHLIST',art:'bangumi'}}) %>
 <%- partial('life-nav') %>
 <% const statuses=[['watching','在看'],['wantWatch','想看'],['watched','看过']]; const total=statuses.reduce((count,[key])=>count+(groups[key]||[]).length,0); %>
 <div data-watch-controls hidden>

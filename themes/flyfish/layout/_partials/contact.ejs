@@ -1,4 +1,8 @@
 <section class="guestbook-page" aria-labelledby="guestbook-title">
-  <header class="page-heading guestbook-heading"><span class="eyebrow">GUESTBOOK</span><h1 id="guestbook-title">留言板</h1><p>聊聊近况，分享发现，或给小站留个建议。</p><p class="guestbook-contact">想私下联系？<a href="mailto:flyfish567@qq.com">写封邮件</a></p></header>
+  <header class="page-heading illustrated-heading guestbook-heading pointer-surface" data-pointer-light>
+    <span class="eyebrow" aria-hidden="true" lang="en">GUESTBOOK</span><h1 id="guestbook-title">留言板</h1>
+    <p class="guestbook-contact">想私下联系？<a href="mailto:flyfish567@qq.com">写封邮件</a></p>
+    <%- partial('heading-art',{kind:'contact'}) %>
+  </header>
   <div class="reading-panel guestbook-conversation"><%- partial('_partials/comments',{guestbook:true}) %></div>
 </section>

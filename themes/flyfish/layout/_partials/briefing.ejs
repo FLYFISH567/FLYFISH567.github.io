@@ -8,9 +8,10 @@
    const previewSources=Object.fromEntries(Object.entries(seed.sources).map(([id,group])=>[id,{...group,items:firstEntries.filter(item=>item.source.id===id).map(({source,...item})=>item)}])); %>
 <section class="briefing-page" data-briefing data-feed-url="<%= url_for('/briefing/feed.json') %>">
   <script type="application/json" data-briefing-seed><%- JSON.stringify({...seed,sources:previewSources,preview:true}).replaceAll('<','\\u003c') %></script>
-  <header class="briefing-heading">
-    <div><span class="eyebrow">YOUR DAILY WINDOW</span><h1>每日看板</h1><p>世界消息，和你关心的市场。听着歌，慢慢看。</p></div>
-    <div class="briefing-today"><time data-briefing-date><%= date(new Date(),'MM月DD日') %></time><span>国内外要闻 · AI · 市场</span><a href="<%= url_for('/music/') %>">去音乐馆，选一首背景音乐</a></div>
+  <header class="briefing-heading page-heading illustrated-heading pointer-surface" data-pointer-light>
+    <span class="eyebrow" lang="en" aria-hidden="true">BRIEFING</span><h1>每日看板</h1>
+    <div class="briefing-today"><time data-briefing-date><%= date(new Date(),'MM月DD日') %></time><a href="<%= url_for('/music/') %>">去音乐馆</a></div>
+    <%- partial('heading-art',{kind:'briefing'}) %>
   </header>
   <%- partial('markets') %>
   <div class="briefing-topline">

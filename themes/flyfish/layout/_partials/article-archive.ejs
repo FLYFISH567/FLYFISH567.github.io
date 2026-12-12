@@ -1,12 +1,12 @@
 <% const period = page.year ? page.year + ' 年' + (page.month ? ' ' + page.month + ' 月' : '') + (page.day ? ' ' + page.day + ' 日' : '') : '';
    const heading = page.tag ? '标签 · ' + page.tag : page.category ? '分类 · ' + page.category : period ? period + '归档' : '文章归档'; %>
-<header class="page-heading"><h1><%= heading %><%= page.current > 1 ? ' · 第 ' + page.current + ' 页' : '' %></h1></header>
-<%- partial('article-browse') %>
-<% if(page.archive && !page.year && page.current===1 && site.posts.length) {
+<%- partial('article-browse',{heading}) %>
+<% if(page.archive && site.posts.length) {
      const months=[...new Set(site.posts.map(post=>date(post.date,'YYYY/MM')))].sort().reverse(); %>
   <nav class="archive-months" aria-label="按年月查看归档">
-    <% for(const period of months) { const [year,month]=period.split('/'); %>
-      <a href="<%= url_for('/archives/'+period+'/') %>"><time datetime="<%= year %>-<%= month %>"><%= year %>年<%= Number(month) %>月</time></a>
+    <a href="<%= url_for('/archives/') %>"<% if(!page.year) { %> aria-current="true"<% } %>>全部</a>
+    <% for(const monthPath of months) { const [year,month]=monthPath.split('/'); %>
+      <a href="<%= url_for('/archives/'+monthPath+'/') %>"<% if(Number(page.year)===Number(year) && Number(page.month)===Number(month)) { %> aria-current="true"<% } %>><time datetime="<%= year %>-<%= month %>"><%= year %>年<%= Number(month) %>月</time></a>
     <% } %>
   </nav>
 <% } %>

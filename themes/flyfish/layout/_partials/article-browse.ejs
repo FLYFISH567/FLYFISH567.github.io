@@ -1,6 +1,13 @@
+<% const path=page.path.replace(/index\.html$/, '').replace(/^\//, '');
+   const sectionName=path.split('/')[0];
+   const sections={
+     articles:['文章库','ARTICLES'], archives:['归档','ARCHIVE'],
+     categories:['分类','CATEGORIES'], tags:['标签','TAGS']
+   };
+   const title=heading + (page.current > 1 ? ' · 第 ' + page.current + ' 页' : ''); %>
+<%- partial('section-heading',{banner:{title,english:sections[sectionName][1],art:sectionName,article:true}}) %>
 <nav class="article-browse" aria-label="浏览文章">
-  <% const path=page.path.replace(/index\.html$/, '').replace(/^\//, '');
-     for(const [section,label] of [['articles/','文章库'],['archives/','归档'],['categories/','分类'],['tags/','标签']]) { %>
-  <a href="<%= url_for('/'+section) %>"<% if(path.startsWith(section)) { %> aria-current="<%= path===section?'page':'location' %>"<% } %>><%= label %></a>
+  <% for(const [key,[label]] of Object.entries(sections)) { %>
+  <a href="<%= url_for('/'+key+'/') %>"<% if(sectionName===key) { %> aria-current="<%= path===key+'/'?'page':'location' %>"<% } %>><%= label %></a>
   <% } %>
 </nav>

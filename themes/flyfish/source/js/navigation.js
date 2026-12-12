@@ -98,6 +98,10 @@
   let pendingTimer,pendingNotice;
   function pending(id){clearTimeout(pendingTimer);if(pendingNotice)pendingNotice.hidden=true;slot()?.setAttribute('aria-busy','true');pendingTimer=setTimeout(()=>{if(id!==ticket)return;if(!pendingNotice){pendingNotice=document.createElement('div');pendingNotice.className='navigation-pending';pendingNotice.setAttribute('role','status');pendingNotice.textContent='正在打开页面，请稍等…';document.body.append(pendingNotice);}pendingNotice.hidden=false;},250);}
   function scrollToPage(url,position){
+    // 切到短列表时保留原有滚动空间，避免浏览器把栏目栏推回页首。
+    if(document.body.dataset.view==='articles'){
+      document.body.style.setProperty('--article-scroll',(position?.y||0)+'px');
+    }
     if(position){window.scrollTo({left:position.x,top:position.y,behavior:'instant'});return;}
     let target=null;try{if(url.hash)target=document.getElementById(decodeURIComponent(url.hash.slice(1)));}catch{}
     if(target)target.scrollIntoView({behavior:'instant',block:'start'});else window.scrollTo({top:0,left:0,behavior:'instant'});
@@ -107,7 +111,7 @@
     const link=document.querySelector('[data-article-return]'),entry=history.state?.flyfishArticleReturn;
     if(link&&entry&&isArticleLibrary(new URL(entry.url,location.href)))link.href=entry.url;
   }
-  async function navigate(destination,{historyMode='push',position=null}={}){
+  async function navigate(destination,{historyMode='push',position=null,sectionNav=null}={}){
     const url=new URL(destination,location.href),id=++ticket;
     const fields={navId:id,path:url};mark('navigation.start',fields);
     if(historyMode==='push')current=location.href;
@@ -160,7 +164,10 @@
         if(id===ticket&&location.href===url.href)scrollToPage(url,position);
       },{once:true});
       requestAnimationFrame(()=>{if(id!==ticket)return;scrollToPage(url,position);window.dispatchEvent(new Event('scroll'));mark('paint.opportunity',{...fields,phase:1});if(diagnostics.enabled)requestAnimationFrame(()=>mark('paint.opportunity',{...fields,phase:2}));});
-      const main=document.querySelector('#main');main?.setAttribute('tabindex','-1');main?.focus({preventScroll:true});
+      const main=document.querySelector('#main');
+      main?.setAttribute('tabindex','-1');
+      const selected=sectionNav && document.querySelector(sectionNav+' a[aria-current]');
+      (selected||main)?.focus({preventScroll:true});
       outcome='committed';return true;
     }catch(error){
       outcome=id!==ticket?'superseded':requestController.signal.aborted?'aborted':'failed';mark('navigation.error',{...fields,state:outcome});
@@ -184,8 +191,12 @@
     if(url.origin!==location.origin||!['http:','https:'].includes(url.protocol)||!/\/$|\.html$/.test(url.pathname))return;
     if(url.pathname===location.pathname&&url.search===location.search&&url.hash)return;
     const entry=link.hasAttribute('data-article-return')?history.state?.flyfishArticleReturn:null;
-    const position=entry?.url===url.href?entry.position:null;
-    event.preventDefault();navigate(url.href,{position});
+    const sectionNav=link.matches('.article-browse a') ? '.article-browse'
+      : link.matches('.archive-months a') ? '.archive-months' : null;
+    const position=sectionNav ? {x:scrollX,y:scrollY} : entry?.url===url.href ? entry.position : null;
+    event.preventDefault();
+    if(sectionNav && url.href===location.href)return;
+    navigate(url.href,{position,sectionNav});
   });
   window.addEventListener('popstate',()=>{
     if(!enabled)return;

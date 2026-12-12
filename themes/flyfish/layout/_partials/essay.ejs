@@ -1,5 +1,5 @@
 <%# 说说内容：source/_data/essay.yml 的 essay_list；日期、地点、图片、相关链接都在每条记录中维护。 %>
-<header class="page-heading illustrated-heading pointer-surface" data-pointer-light><span class="eyebrow">MOMENTS</span><h1>说说</h1><p>随手记下的几句话。</p><%- partial('_partials/heading-art',{kind:'essay'}) %></header>
+<%- partial('section-heading',{banner:{title:'说说',english:'MOMENTS',art:'essay'}}) %>
 <%- partial('life-nav') %>
 <div class="essay-list">
   <% for(const entry of ff_essays()) { %>

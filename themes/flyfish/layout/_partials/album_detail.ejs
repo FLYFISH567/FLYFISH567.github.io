@@ -1,6 +1,6 @@
 <% const album=ff_album(page); const mapLinks=ff_album_map_links(album); %>
 <a class="back-link" data-album-back="<%= album ? ff_album_category(album) : '' %>" href="<%= url_for('/album/') %>">← 所有相册</a>
-<header class="page-heading illustrated-heading pointer-surface" data-pointer-light><span class="eyebrow">ALBUM</span><h1><%= album?.class_name || '这个相册暂未开放' %></h1><% if(album?.description) { %><p><%= album.description %></p><% } %><%- partial('_partials/heading-art',{kind:'album_detail'}) %></header>
+<%- partial('section-heading',{banner:{title:album?.class_name || '这个相册暂未开放',description:album?.description,english:'ALBUM',art:'album_detail'}}) %>
 <%- partial('life-nav') %>
 <% if(album) { for(const {index:groupIndex,group} of ff_album_groups(album)) { %>
   <section class="photo-section" id="photo-group-<%= groupIndex %>">
