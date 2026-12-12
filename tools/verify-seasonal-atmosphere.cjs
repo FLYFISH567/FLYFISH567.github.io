@@ -129,7 +129,7 @@ assert.equal(motion.querySelectorAll('.weather-landing').length,8);
 assert.equal(motion.querySelectorAll('.weather-splash').length,8,'Every heavy rain impact can throw a small spray');
 const heavyDrops=[...motion.querySelectorAll('.weather-drop')];
 assert.ok(Math.max(...heavyDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--length'))))>Math.max(...lightDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--length')))),'Heavy rain has longer foreground drops');
-assert.ok(heavyDrops.every(drop=>parseFloat(drop.style.getPropertyValue('--slide'))<0),'Heavy rain drifts in one prevailing direction');
+assert.ok(heavyDrops.every(drop=>parseFloat(drop.style.getPropertyValue('--lean'))>0),'Heavy rain drifts in one prevailing direction');
 assert.ok(Math.max(...heavyDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--fall'))))<Math.min(...lightDrops.map(drop=>parseFloat(drop.style.getPropertyValue('--fall')))),'Heavy drops fall faster in both layers');
 const pendingStrike=[...weather.timers].find(([,timer])=>timer.at-weather.w.Date.now()===1250)?.[0];
 assert.ok(pendingStrike);
@@ -208,8 +208,17 @@ for(const [mode,min,max] of [['off',7400,11500],['rain',5900,9400],['heavy',4200
 }
 const strong=setup({saved:'autumn',savedWeather:'rain',random:0});
 strong.doc.querySelector('[data-field=wind] [data-weather-option="2"]').click();
+for(const rain of ['rain','heavy']){
+ strong.chooseRain(rain);
+ assert.equal(strong.doc.querySelector('.weather-gusts').hidden,true,'Rain replaces horizontal wind lines');
+ const drops=[...strong.doc.querySelectorAll('.weather-drop')];
+ const angles=drops.map(drop=>parseFloat(drop.style.getPropertyValue('--lean')));
+ assert.ok(angles.every(angle=>angle>=3&&angle<=8),'Strong wind tilts rain gently');
+ const lanes=drops.map(drop=>Number(drop.style.getPropertyValue('--lane')));
+ assert.equal(new Set(lanes.map(x=>Math.floor(x*5))).size,5,'Rain covers the whole sky');
+}
+strong.chooseRain('off');
 assert.equal(strong.doc.querySelector('.weather-gusts').hidden,false);
-assert.ok(parseFloat(strong.doc.querySelector('.weather-drop').style.getPropertyValue('--slide'))<-30);
 const offsets=[];
 for(let i=1;i<=40;i++){
  strong.paint(i*250);

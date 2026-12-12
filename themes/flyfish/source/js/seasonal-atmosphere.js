@@ -5,8 +5,8 @@
   const labels={auto:'跟随季节',spring:'春日花瓣',summer:'夏夜流萤',autumn:'秋日落叶',winter:'冬日飘雪',off:'关闭'},times={morning:'清晨',day:'白昼',evening:'黄昏',night:'夜晚'};
   const rainLabels={off:'无雨',rain:'细雨',heavy:'暴雨'};
   const rainStyles={
-    rain:{count:16,dropLength:[4,9],nearLength:[8,15],fallDuration:[4.4,6.8],nearDuration:[3.2,5],drift:[-3.5,3.5],hits:2,hitDuration:5.8,rippleSize:[14,22],splash:false},
-    heavy:{count:28,dropLength:[12,25],nearLength:[23,49],fallDuration:[1.65,2.8],nearDuration:[.92,1.72],drift:[-32,-10],hits:4,hitDuration:2.45,rippleSize:[23,37],splash:true}
+    rain:{count:16,dropLength:[4,9],nearLength:[8,15],fallDuration:[4.4,6.8],nearDuration:[3.2,5],lean:[-.7,.7],hits:2,hitDuration:5.8,rippleSize:[14,22],splash:false},
+    heavy:{count:28,dropLength:[10,21],nearLength:[20,38],fallDuration:[1.65,2.8],nearDuration:[.92,1.72],lean:[1.5,3.5],hits:4,hitDuration:2.45,rippleSize:[23,37],splash:true}
   };
   const valid=value=>Object.hasOwn(labels,value)?value:'auto';
   const recommendations=[
@@ -79,7 +79,7 @@
       wind.local=anchor?{x:anchor.rect.left,y:anchor.rect.top,direction:Math.random()<.5?-1:1}:null;
     }
     if(wind.gust){wind.gustTime+=dt;wind.gustStrength=Math.sin(Math.PI*Math.min(1,wind.gustTime/wind.gustDuration));if(wind.gustTime>=wind.gustDuration){wind.gust=false;wind.gustStrength=0;wind.gustIn=25+Math.random()*35;}}
-    const force=[1,1.7,2.5][weather.wind];
+    const force=[1,1.7,2.1][weather.wind];
     wind.speed=(climate.speed*wind.strength+climate.gust*wind.gustStrength)*force;
     // Read positions together before updating transforms to avoid repeated layout work.
     const localPositions=wind.local?particles.map(particle=>particle.track.getBoundingClientRect()):[];
@@ -89,7 +89,7 @@
       const response=group.response*(1+group.gustResponse*wind.gustStrength);
       group.offset=Math.max(-150,Math.min(150,group.offset+wind.direction*wind.speed*response*dt*(Math.sign(wind.direction)===Math.sign(group.offset)?edge:1)));
       // Keep gusts moving even when the slow ambient drift reaches a margin.
-      const sweep=weather.wind===2?Math.min(innerWidth*.12,160)*Math.sin(time*.00125+group.response*2)*group.response:0;
+      const sweep=weather.wind===2?Math.min(innerWidth*.09,110)*Math.sin(time*.0009+group.response*2)*group.response:0;
       group.el.style.transform=`translate3d(${(group.offset+sweep).toFixed(2)}px,0,0)`;
     }
     if(wind.local){
@@ -227,7 +227,7 @@
   let renderedRain='',strikeTimer=0,strikeAnimation,lastStrike=-Infinity,scheduledRain;
   const between=(min,max)=>min+Math.random()*(max-min);
   function buildRain(style){
-    for(const edge of rainField.children){
+    for(const [side,edge] of [...rainField.children].entries()){
       const water=document.createElement('div');
       water.className='weather-water';
       for(let index=0;index<style.hits;index++){
@@ -249,10 +249,12 @@
         const drop=document.createElement('span');
         const duration=between(...(near?style.nearDuration:style.fallDuration));
         const length=between(...(near?style.nearLength:style.dropLength));
-        const drift=(between(...style.drift)-[0,9,66][weather.wind])*(near?1:.56);
+        // Interleave the two sets across the sky, even with fewer drops on mobile.
+        const lane=((index*5)%style.count+(side+between(.1,.9))/2)/style.count;
+        const lean=(between(...style.lean)+[0,1.5,4.5][weather.wind])*(near?1:.8);
         drop.className='weather-drop';
         drop.dataset.depth=near?'near':'far';
-        drop.style.cssText=`--lane:${between(5,95)}%;--fall:${duration}s;--phase:${between(-duration,0)}s;--length:${length}px;--slide:${drift}px;--lean:${-drift*.23}deg;--strength:${near?between(.48,.85):between(.23,.49)}`;
+        drop.style.cssText=`--lane:${lane};--fall:${duration}s;--phase:${between(-duration,0)}s;--length:${length}px;--lean:${lean}deg;--strength:${near?between(.43,.72):between(.23,.45)}`;
         edge.append(drop);
       }
     }
@@ -647,7 +649,7 @@
       if(now-last<40)return;
       const dt=Math.min(.1,(now-last)/1000);
       last=now;t+=dt;
-      drift+=dt*[8+18*Math.sin(t*.31),24,-210-80*Math.sin(t*1.25)][weather.wind];
+      drift+=dt*[8+18*Math.sin(t*.31),24,-85-25*Math.sin(t*.9)][weather.wind];
       draw();
     }
     return function sync(paused){
@@ -710,7 +712,7 @@
     }
     layer.hidden=!!quiet||post||mode==='off';
     layer.dataset.wind=weather.wind;
-    gusts.hidden=!!quiet||post||weather.wind!==2;
+    gusts.hidden=!!quiet||post||weather.wind!==2||weather.rain!=='off';
     if(layer.hidden){stopWind();return;}
     const season=root.dataset.atmosphereSeason;
     const count=innerWidth<611?8:root.dataset.effects==='lively'?18:12,next=season+count;

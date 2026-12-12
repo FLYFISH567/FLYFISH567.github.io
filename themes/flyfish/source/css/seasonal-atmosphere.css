@@ -237,6 +237,7 @@ body[data-weather-scene] .footer-pond{margin-top:0}
 :root[data-theme=dark][data-atmosphere-weather=heavy] .atmosphere-weather{
   --weather-cloud:#586e9d77;--weather-haze:#6b8eb949;--weather-water:#83b2d948;--weather-ink:182 216 244
 }
+:root[data-atmosphere-sky=night] .weather-rain{--weather-ink:182 216 244;--weather-ring:167 211 233}
 body[data-view=post] .atmosphere-weather{opacity:.48}
 .atmosphere-weather[hidden],.weather-motion[hidden],.weather-rain[hidden]{display:none}
 .weather-motion,.weather-rain,.weather-edge{position:absolute;inset:0}
@@ -259,10 +260,12 @@ body[data-view=post] .atmosphere-weather{opacity:.48}
   from{opacity:.46;transform:translateX(-.6%)}
   to{opacity:.83;transform:translateX(.5%)}
 }
-.weather-edge{width:var(--weather-edge);overflow:hidden;mask-image:linear-gradient(to right,#000 57%,transparent 100%)}
-.weather-edge-right{left:auto;mask-image:linear-gradient(to left,#000 57%,transparent 100%)}
 .weather-drop{
-  position:absolute;top:0;left:var(--lane);width:.8px;height:var(--length);border-radius:1px;opacity:var(--strength);
+  /* Match the path to the streak and allow for drops entering from upwind. */
+  --distance:calc(100vh + 92px);
+  --slide:calc(-1 * var(--distance) * tan(var(--lean)));
+  position:absolute;top:-54px;left:calc(var(--lane) * (100% - var(--slide)));
+  width:.8px;height:var(--length);border-radius:1px;opacity:var(--strength);
   background:linear-gradient(transparent,rgb(var(--weather-ink)/.67) 72%,rgb(var(--weather-ink)/.4) 91%,transparent);
   animation:weather-fall var(--fall) linear var(--phase) infinite
 }
@@ -272,17 +275,17 @@ body[data-view=post] .atmosphere-weather{opacity:.48}
 :root[data-atmosphere-weather=heavy] .weather-drop{width:1px}
 :root[data-atmosphere-weather=heavy] .weather-drop[data-depth=near]{width:1.58px}
 @keyframes weather-fall{
-  from{transform:translate3d(0,-54px,0) rotate(var(--lean))}
-  to{transform:translate3d(var(--slide),calc(100vh + 38px),0) rotate(var(--lean))}
+  from{transform:translate3d(0,0,0) rotate(var(--lean))}
+  to{transform:translate3d(var(--slide),var(--distance),0) rotate(var(--lean))}
 }
 
 .weather-water{
-  position:absolute;left:6%;bottom:7.5vh;width:min(75%,130px);height:35px;
+  position:absolute;left:calc(var(--weather-edge) * .06);bottom:7.5vh;width:min(var(--weather-edge) * .75,130px);height:35px;
   background:radial-gradient(ellipse 55% 25% at 48% 62%,var(--weather-water),transparent),
     radial-gradient(ellipse 45% 15% at 72% 71%,var(--weather-water),transparent)
 }
-.weather-edge-right .weather-water{left:auto;right:6%;bottom:9vh}
-:root[data-atmosphere-weather=heavy] .weather-water{width:min(86%,155px);height:41px}
+.weather-edge-right .weather-water{left:auto;right:calc(var(--weather-edge) * .06);bottom:9vh}
+:root[data-atmosphere-weather=heavy] .weather-water{width:min(var(--weather-edge) * .86,155px);height:41px}
 .weather-landing{position:absolute;left:var(--landing-x);top:var(--landing-y)}
 .weather-landing::before,.weather-landing::after{content:'';position:absolute;opacity:0}
 .weather-landing::before{
@@ -322,21 +325,21 @@ body[data-view=post] .atmosphere-weather{opacity:.48}
 .weather-strike{opacity:0}
 .weather-gusts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .weather-gusts i{
-  position:absolute;right:0;top:18%;width:clamp(86px,18vw,310px);height:16px;
-  border-top:1.5px solid #f3fbffb0;border-radius:50%;filter:drop-shadow(0 1px 1px #406a9566);
+  position:absolute;right:0;top:18%;width:clamp(58px,9vw,150px);height:10px;
+  border-top:1px solid #f3fbffb0;border-radius:50%;
   mask-image:linear-gradient(90deg,transparent,#000 40%,transparent);
-  animation:weather-gust 3.6s ease-in infinite
+  animation:weather-gust 6s ease-in-out infinite
 }
-.weather-gusts i:nth-child(even){margin-top:7px;width:12vw}
-.weather-gusts i:nth-child(3),.weather-gusts i:nth-child(4){top:45%;animation-delay:-1.3s;animation-duration:3s}
-.weather-gusts i:nth-child(5),.weather-gusts i:nth-child(6){top:76%;animation-delay:-2.5s;animation-duration:3.9s}
+.weather-gusts i:nth-child(even){margin-top:5px;width:clamp(38px,6vw,100px)}
+.weather-gusts i:nth-child(3),.weather-gusts i:nth-child(4){top:45%;animation-delay:-2s;animation-duration:5.5s}
+.weather-gusts i:nth-child(5),.weather-gusts i:nth-child(6){top:76%;animation-delay:-4s;animation-duration:6.5s}
 @keyframes weather-gust{
   from{transform:translateX(100%) rotate(-4deg);opacity:0}
-  18%,62%{opacity:.9}
+  18%,62%{opacity:.38}
   83%,to{transform:translate(-110vw,7vh) rotate(3deg);opacity:0}
 }
-.seasonal-particles[data-wind="2"] .seasonal-track{animation-duration:calc(var(--duration) * .58)}
-.seasonal-particles[data-wind="2"] i{animation-duration:2s}
+.seasonal-particles[data-wind="2"] .seasonal-track{animation-duration:calc(var(--duration) * .75)}
+.seasonal-particles[data-wind="2"] i{animation-duration:3s}
 @media(max-width:610px){
   .seasonal-controls{right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 54px)}
   body:has(.back-top[hidden]) .seasonal-controls{bottom:max(18px,env(safe-area-inset-bottom))}
