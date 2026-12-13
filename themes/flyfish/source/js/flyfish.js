@@ -74,6 +74,26 @@
     menuToggle.hidden=false;
   }
   function toast(text){const node=$('.toast');node.textContent=text;node.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('visible'),2400);}
+  // 页脚在站内导航时保留，沿用原音乐馆的偏好。
+  const blurSwitch=$('.background-blur');
+  if(blurSwitch){
+    const blurKey='flyfish-music-frost';
+    function setBlur(enabled){
+      if(enabled)root.dataset.blur='on';else delete root.dataset.blur;
+      blurSwitch.setAttribute('aria-checked',String(enabled));
+    }
+    setBlur(root.dataset.blur==='on');
+    blurSwitch.hidden=false;
+    blurSwitch.addEventListener('click',()=>{
+      const enabled=root.dataset.blur!=='on';
+      setBlur(enabled);
+      try{localStorage.setItem(blurKey,String(enabled));}
+      catch{toast('无法保存背景模糊设置，本次更改只在本页有效。');}
+    });
+    window.addEventListener('storage',event=>{
+      if(event.key===blurKey)setBlur(event.newValue==='true');
+    });
+  }
   const backTop=$('.back-top'),siteHeader=$('.site-header'),readingProgress=$('.reading-progress');
   let readingBody=$('.article-body:not([hidden])');
   let scrollFrame=0;

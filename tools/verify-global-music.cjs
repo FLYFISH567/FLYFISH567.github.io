@@ -11,6 +11,7 @@ function setup(options={}){
  const dom=new JSDOM('<main data-page-content>'+(options.home?'':ejs.render(pagePartial,{theme:{music},partial:()=>''}))+'</main>'+ejs.render(partial,{url_for:value=>value,theme:{music}}),{url:'http://localhost/music/',runScripts:'outside-only'});
  const w=dom.window,doc=w.document,audio=doc.querySelector('audio'),requests=[],timers=new Map();let paused=true,position=0,src='',plays=0,enabled=0;
  if(options.saved)w.sessionStorage.setItem('flyfish-music-session',JSON.stringify(options.saved));
+ if(options.savedQueue)w.localStorage.setItem('flyfish-music-queue',options.savedQueue);
  if(options.blocked)Object.defineProperty(w,'sessionStorage',{get(){throw Error('blocked');}});
  if(options.fakeTimers){w.setTimeout=(fn,delay)=>{timers.set(delay,fn);return delay;};w.clearTimeout=id=>timers.delete(id);}
  Object.defineProperties(audio,{paused:{get:()=>paused},duration:{get:()=>options.duration??120},currentTime:{get:()=>position,set:value=>position=value},src:{get:()=>src,set:value=>{src=new URL(value,w.location.href).href;position=0;paused=true;}}});
@@ -130,6 +131,24 @@ function setup(options={}){
  const restore=setup({saved:{playlist:'456',server:'netease',url:'https://music.test/?id=4562',time:35,volume:.3,loop:'single'}});await flush();assert.equal(restore.doc.querySelector('[data-music-playlist-select]').value,'netease:123','A fresh music page starts with the initial collection');assert.equal(restore.plays,0);restore.dom.window.close();
  const resume=setup({home:true,saved:{playlist:'456',server:'netease',url:'https://music.test/?id=4562',time:35,volume:.3,loop:'single',muted:true}});resume.click('[data-music-action=panel]');await flush();resume.event('loadedmetadata');assert.equal(resume.audio.currentTime,35);assert.equal(resume.audio.volume,.3);assert.equal(resume.audio.muted,true);resume.dom.window.close();
  const rejected=setup({reject:'NotAllowedError'});await flush();rejected.click('[data-music-track="0"]');await flush();assert.match(rejected.doc.querySelector('[data-music-status]').textContent,/再点击一次/);rejected.dom.window.close();
+ const beforeReload=setup();await flush();
+ const storedQueue=player=>player.w.localStorage.getItem('flyfish-music-queue');
+ for(const index of [0,1]){
+   beforeReload.click('[data-music-track="'+index+'"] + .track-more');
+   beforeReload.click('.track-actions-inline button:last-child');
+ }
+ beforeReload.click('[data-collection=queue]');
+ beforeReload.click('.collection-list li:last-child .queue-ops button:first-child');
+ const afterReload=setup({savedQueue:storedQueue(beforeReload)});await flush();beforeReload.dom.window.close();
+ afterReload.click('[data-collection=queue]');
+ assert.deepEqual([...afterReload.doc.querySelectorAll('.collection-list strong')].map(el=>el.textContent),['Second 123','<b>First 123</b>'],'Reload keeps the reordered queue');
+ assert.equal(afterReload.plays,0);
+ afterReload.click('.queue-ops button:last-child');
+ assert.equal(JSON.parse(storedQueue(afterReload)).length,1);
+ afterReload.click('.collection-list li>button');await flush();
+ assert.match(afterReload.audio.src,/id=1231$/);
+ assert.deepEqual(JSON.parse(storedQueue(afterReload)),[],'Playing a queued song removes it from storage');
+ afterReload.dom.window.close();
  const additions=setup({fakeTimers:true});await flush();
  additions.click('[data-music-track="1"]');await flush();
  additions.click('[data-current-collection] li:not(.music-scene-heading) .track-more');
@@ -138,6 +157,7 @@ function setup(options={}){
  additions.click('[data-music-action=loop]');additions.event('ended');await flush();
  assert.match(additions.audio.src,/id=1231$/,'Queue runs before single repeat');
  assert.equal(additions.doc.querySelectorAll('.collection-list li').length,0);
+ assert.deepEqual(JSON.parse(storedQueue(additions)),[],'Automatic advance also saves the remaining queue');
  additions.click('[data-collection=recent]');assert.equal(additions.doc.querySelectorAll('.collection-list li').length,2);
  additions.click('[data-clear-recent]');assert.equal(additions.doc.querySelectorAll('.collection-list li').length,0);
  const sleep=additions.doc.querySelector('[data-sleep]');sleep.click();

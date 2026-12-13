@@ -131,7 +131,7 @@ body[data-weather-scene]:not([data-view=post])>.site-header:not(.is-scrolled):no
 }
 /* Support exposed text locally so the panorama stays visible between cards. */
 body[data-weather-scene] :where(.article-browse,.life-nav){
-  border-radius:13px;background:color-mix(in srgb,var(--surface) 92%,transparent)
+  border-radius:13px;background:var(--panel-bg)
 }
 body[data-weather-scene] .back-link{
   padding:7px 12px;border-radius:10px;background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink)
@@ -157,11 +157,15 @@ body[data-weather-scene] .intro-actions .primary{color:#fff;background:#2563d7;b
 body[data-weather-scene] .intro-actions .intro-about{color:white;background:#0a234887;border-color:#ffffff85;backdrop-filter:blur(10px)}
 body[data-weather-scene] .intro-actions .button:hover{background:#194ead}
 body[data-weather-scene] .home-intro a:focus-visible{outline:2px solid white;outline-offset:4px;box-shadow:0 0 0 5px #173863}
-body[data-weather-scene] :is(.home-updates,.post-card,.site-footer,.side-panel,.toolbox-site,.toolbox-tools button){
-  background-color:color-mix(in srgb,var(--surface) 86%,transparent);
-  border-color:color-mix(in srgb,var(--surface) 55%,transparent);backdrop-filter:blur(16px)
+body:not([data-view=post]) :is(.home-updates,.post-card,.side-panel,.toolbox-site,.toolbox-tools button),
+body[data-weather-scene] .site-footer{
+  background-color:var(--card-bg);backdrop-filter:var(--panel-blur)
 }
-body[data-weather-scene] :is(.home-updates,.post-card,.site-footer){--muted:color-mix(in srgb,var(--ink) 78%,var(--sub))}
+body[data-weather-scene] :is(.home-updates,.post-card,.site-footer,.side-panel,.toolbox-site,.toolbox-tools button){
+  border-color:color-mix(in srgb,var(--surface) 55%,transparent)
+}
+body[data-view=home] .profile-panel{background-image:linear-gradient(145deg,color-mix(in srgb,var(--soft) 65%,transparent),transparent 70%)}
+body[data-weather-scene] :is(.home-updates,.post-card,.site-footer,.side-panel,.essay-card,.album-card,.collection-controls,.briefing-page,.about-intro,.about-now,.about-favourites,.about-footprints,.guestbook-page){--muted:color-mix(in srgb,var(--ink) 78%,var(--sub))}
 body[data-weather-scene] .page-content>.section-heading h2{
   color:#fff;text-shadow:0 1px 5px #0619309e;position:relative
 }
@@ -178,7 +182,7 @@ body[data-weather-scene] .footer-pond{margin-top:0}
 }
 @media(min-width:611px) and (max-width:1099px){
   /* Clear the fixed player and back-to-top controls at the viewport edges. */
-  body[data-weather-scene] .footer-pond{margin-left:36px}
+  .footer-pond{margin-left:42px}
 }
 @media(min-width:611px) and (max-width:740px){
   body[data-weather-scene] .footer-actions{gap:10px}
@@ -196,6 +200,7 @@ body[data-weather-scene] .footer-pond{margin-top:0}
   body[data-weather-scene] .intro-copy::before{inset:-48% -16px -48% -35%}
   body[data-weather-scene] .intro-copy h1{font-size:clamp(29px,8vw,36px)}
   body[data-weather-scene] .home-updates{padding-left:44px}
+  body:not([data-weather-scene]) .site-footer{margin-bottom:94px}
   body[data-weather-scene] .site-footer{padding:12px 14px 5px;margin-bottom:124px;row-gap:4px}
 }
 

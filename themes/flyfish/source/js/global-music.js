@@ -34,16 +34,25 @@
   audio.muted=!!saved?.muted;
   if(['single','shuffle'].includes(saved?.loop))loop=saved.loop;
 
-  // References keep history small and resolve against the latest playlist on replay.
-  const recentKey='flyfish-recent-tracks',queue=[];
-  let recent=[],view='current',allQuery='',catalog=null,shuffle=[],historyBack=[],sleepUntil=0,sleepTimer;
-  try{recent=parseList(localStorage.getItem(recentKey)).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&playlists.some(p=>p.key===x.key)).slice(0,40);}catch{}
+  // Restore references only. Playback resolves each song against the current playlist.
+  const recentKey='flyfish-recent-tracks',queueKey='flyfish-music-queue';
+  function loadReferences(storageKey){
+    let value;
+    try{value=localStorage.getItem(storageKey);}catch{return [];}
+    return parseList(value).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&playlists.some(p=>p.key===x.key&&p.server!=='bilibili'));
+  }
+  let recent=loadReferences(recentKey).slice(0,40),queue=loadReferences(queueKey);
+  let view='current',allQuery='',catalog=null,shuffle=[],historyBack=[],sleepUntil=0,sleepTimer;
   function reference(track,target=active){
     return {key:target.key,id:trackIdentity(track.url),name:track.name,artist:track.artist};
   }
   function feedback(text){
     const node=$('.queue-feedback');
     if(node)node.textContent=text;
+  }
+  function saveQueue(){
+    try{localStorage.setItem(queueKey,JSON.stringify(queue));}catch{feedback('无法保存队列，本次更改只在本页有效。');}
+    if(view==='queue')showCollection();
   }
   function saveRecent(){
     try{localStorage.setItem(recentKey,JSON.stringify(recent));}catch{feedback('本机存储不可用，记录只在本页保留。');}
@@ -106,14 +115,23 @@
         const old=queue.findIndex(item=>item.id===ref.id);
         if(old>=0)queue.splice(old,1);
         if(first)queue.unshift(ref);else queue.push(ref);
-        feedback('已加入队列 · '+ref.name);
+        feedback('已加入队列 · '+ref.name);saveQueue();
         more.click();more.focus({preventScroll:true});render();
       }));
       row.append(menu);more.setAttribute('aria-expanded','true');
+      // 只补足操作区被列表下沿裁掉的部分，避免带动整页滚动。
+      const list=row.parentElement;
+      const overflow=menu.getBoundingClientRect().bottom-list.getBoundingClientRect().bottom;
+      if(overflow>0)list.scrollTop+=Math.ceil(overflow);
     });
     more.className='track-more';more.setAttribute('aria-label',ref.name+' 的队列操作');
     more.setAttribute('aria-expanded','false');row.append(more);
   }
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const more=event.target.closest('.music-playlist li')?.querySelector('.track-more[aria-expanded=true]');
+    if(more){event.stopPropagation();more.click();more.focus({preventScroll:true});}
+  });
   async function showCollection(){
     const box=$('.music-collection');if(!box)return;
     const normal=view==='current',all=view==='all';
@@ -151,7 +169,7 @@
     records.forEach((ref,i)=>{
       const target=playlists.find(item=>item.key===ref.key);
       const row=document.createElement('li'),button=action('',()=>{
-        if(view==='queue'){queue.splice(i,1);showCollection();}
+        if(view==='queue'){queue.splice(i,1);saveQueue();}
         playRef(ref);
       });
       const copy=document.createElement('span'),name=document.createElement('strong'),by=document.createElement('small');
@@ -162,7 +180,7 @@
         for(const [label,delta] of [['上移',-1],['下移',1],['移除',0]]){
           const b=action(label,()=>{
             queue.splice(i,1);if(delta)queue.splice(i+delta,0,ref);
-            showCollection();render();
+            saveQueue();render();
             (list.children[i+delta]?.firstElementChild||$('[data-collection=queue]')).focus({preventScroll:true});
           });
           b.disabled=i+delta<0||i+delta>=records.length;operations.append(b);
@@ -399,7 +417,7 @@
     const page=host.closest('[data-music-page]');
     const inline=page?.querySelector('[data-music-page-controls]');
     if(inline)inline.replaceChildren(controls);else host.append(controls);
-    if(!host.closest('.player-shell')?.querySelector('[data-music-count]'))host.append(heading);
+    if(!page?.querySelector('[data-music-count]'))host.append(heading);
     host.append(list);
     if(page)filterPageTracks(page,list);
   }
@@ -654,7 +672,7 @@
   const nextMode={list:'single',single:'shuffle',shuffle:'list'};
   function step(direction){
     if(direction>0&&queue.length){
-      const ref=queue.shift();if(view==='queue')showCollection();
+      const ref=queue.shift();saveQueue();
       playRef(ref);return true;
     }
     if(!tracks.length||filteredRanks?.size===0)return false;
@@ -726,7 +744,14 @@
     }
     render();if(musicPage&&!tracks.length&&!pending)load();
   });window.addEventListener('pagehide',save);
-  window.addEventListener('storage',event=>{if(event.key===ownerKey&&event.newValue!==owner&&!audio.paused){audio.pause();message='已在另一个标签页播放。';render();}});
+  window.addEventListener('storage',event=>{
+    if(event.key===queueKey){
+      queue=loadReferences(queueKey);
+      if(view==='queue')showCollection();
+      render();
+    }
+    if(event.key===ownerKey&&event.newValue!==owner&&!audio.paused){audio.pause();message='已在另一个标签页播放。';render();}
+  });
   if(navigator.mediaSession){for(const [action,handler] of Object.entries({play,pause:()=>audio.pause(),stop,previoustrack:()=>{if(canStep())step(-1);},nexttrack:()=>{if(canStep())step(1);},seekbackward:()=>{audio.currentTime=Math.max(0,audio.currentTime-10);},seekforward:()=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,audio.currentTime+10);}}))try{navigator.mediaSession.setActionHandler(action,handler);}catch{}}
   initTools();if(saved)phase='resume';render();if(document.querySelector('[data-music-page]'))load();
 })();
