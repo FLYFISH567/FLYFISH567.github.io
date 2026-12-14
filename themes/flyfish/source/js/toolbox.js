@@ -322,15 +322,6 @@
   toolButtons.forEach(button => button.addEventListener('click', () => selectTool(button)));
   root.querySelector('[data-tool-close]').addEventListener('click', () => { workspace.hidden = true; toolButtons.forEach(button => button.setAttribute('aria-expanded', 'false')); toolButtons.find(button => button.dataset.tool === active)?.focus(); });
   const difference = dateTool.querySelector('[data-date-difference]'), offset = dateTool.querySelector('[data-date-offset]');
-  const endDate = difference.elements.end, endHint = difference.querySelector('.toolbox-date-end span');
-  function updateEndHint() {
-    // Partially typed dates have an empty value but still show the entered segments.
-    endHint.hidden = Boolean(endDate.value) || endDate.validity.badInput;
-  }
-  endDate.addEventListener('input', updateEndHint);
-  // Native date fields may not emit input until all three segments are filled.
-  endDate.addEventListener('keyup', updateEndHint);
-  endDate.addEventListener('blur', updateEndHint);
   const amounts = offset.querySelectorAll('.toolbox-date-amounts input');
   const dateHint = offset.querySelector('[data-date-hint]');
   function updateOffsetHint() {
@@ -353,7 +344,6 @@
       form.querySelector('output').value = '';
       form.querySelector('[data-date-today]').value = today;
     }
-    updateEndHint();
     updateOffsetHint();
   }
   function shiftMonths(date, months) {

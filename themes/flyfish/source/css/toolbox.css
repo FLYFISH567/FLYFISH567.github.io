@@ -155,10 +155,8 @@
   font: inherit;
   font-weight: 400;
 }
-.toolbox-date-end, .toolbox-date-amounts label { position: relative; display: block; }
-.toolbox-date-end { margin-top: 5px; }
-.toolbox-date-end input, .toolbox-date-amounts input { margin-top: 0; }
-.toolbox-date-end span, .toolbox-date-amounts span {
+.toolbox-date-amounts label { position: relative; display: block; }
+.toolbox-date-amounts span {
   position: absolute;
   inset: 1px 10px 1px auto;
   display: flex;
@@ -167,16 +165,7 @@
   font-weight: 500;
   pointer-events: none;
 }
-.toolbox-date-end span {
-  inset-inline: 2px 32px;
-  padding-left: 8px;
-  background: var(--surface);
-  border-radius: 8px;
-}
-.toolbox-date-end span[hidden] { display: none; }
-/* Clicks on the empty hint should not select a month or day hidden underneath. */
-.toolbox-date-end:has(span:not([hidden])) input::-webkit-datetime-edit { pointer-events: none; }
-.toolbox-date-amounts input { appearance: textfield; padding-right: calc(1em + 16px); }
+.toolbox-date-amounts input { margin-top: 0; appearance: textfield; padding-right: calc(1em + 16px); }
 .toolbox-date-amounts input::-webkit-inner-spin-button,
 .toolbox-date-amounts input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .toolbox-date-amounts input[name=hours] { padding-right: calc(2em + 16px); }
