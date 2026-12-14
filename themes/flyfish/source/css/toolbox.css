@@ -173,7 +173,9 @@
   background: var(--surface);
   border-radius: 8px;
 }
-.toolbox-date-end input:focus + span, .toolbox-date-end span[hidden] { display: none; }
+.toolbox-date-end span[hidden] { display: none; }
+/* Clicks on the empty hint should not select a month or day hidden underneath. */
+.toolbox-date-end:has(span:not([hidden])) input::-webkit-datetime-edit { pointer-events: none; }
 .toolbox-date-amounts input { appearance: textfield; padding-right: calc(1em + 16px); }
 .toolbox-date-amounts input::-webkit-inner-spin-button,
 .toolbox-date-amounts input::-webkit-outer-spin-button { appearance: none; margin: 0; }

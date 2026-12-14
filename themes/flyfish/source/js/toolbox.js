@@ -328,6 +328,8 @@
     endHint.hidden = Boolean(endDate.value) || endDate.validity.badInput;
   }
   endDate.addEventListener('input', updateEndHint);
+  // Native date fields may not emit input until all three segments are filled.
+  endDate.addEventListener('keyup', updateEndHint);
   endDate.addEventListener('blur', updateEndHint);
   const amounts = offset.querySelectorAll('.toolbox-date-amounts input');
   const dateHint = offset.querySelector('[data-date-hint]');
