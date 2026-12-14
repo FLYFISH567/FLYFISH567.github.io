@@ -25,14 +25,44 @@ difference.elements.start.value='2024-01-31';difference.elements.end.value='2024
 assert.equal(difference.querySelector('output').value,'相差 29 天\n4 周 1 天 · 1 个月 0 天');
 difference.elements.start.value='2024-03-11';difference.elements.end.value='2024-03-09';submit(difference);
 assert.match(difference.querySelector('output').value,/相差 -2 天.*结束日期在前/s);
-offset.elements.base.value='2024-01-31';offset.elements.amount.value='1';offset.elements.unit.value='month';submit(offset);
-assert.equal(offset.querySelector('output').value,'2024-02-29 · 星期四\n目标月份没有对应日期，已取月末。');
-offset.elements.direction.value='-1';offset.elements.unit.value='week';submit(offset);
-assert.equal(offset.querySelector('output').value,'2024-01-24 · 星期三');
-offset.elements.base.value='0001-01-01';submit(offset);
-assert.match(offset.querySelector('output').value,/超出可计算范围/);
+const shift=({base,time='',direction='1',months='',weeks='',days='',hours=''})=>{
+  for(const [name,value] of Object.entries({base,time,direction,months,weeks,days,hours})) offset.elements[name].value=value;
+  offset.elements.hours.dispatchEvent(new w.Event('input',{bubbles:true}));
+  submit(offset);
+  return offset.querySelector('output').value;
+};
+assert.equal(shift({base:'2026-12-14',days:4}),'2026-12-18 · 星期五');
+assert.equal(shift({base:'2024-01-31',months:1}),'2024-02-29 · 星期四\n目标月份没有对应日期，已取月末。');
+assert.equal(shift({base:'2024-01-31',direction:'-1',weeks:1}),'2024-01-24 · 星期三');
+assert.equal(shift({base:'2026-12-31',time:'23:00',hours:2}),'2027-01-01 01:00 · 星期五');
+assert.equal(shift({base:'2026-12-14',time:'10:30',hours:1}),'2026-12-14 11:30 · 星期一');
+assert.equal(shift({base:'2026-01-31',time:'23:30',months:1,weeks:2,days:3,hours:2}),
+  '2026-03-18 01:30 · 星期三\n按月推算时已取月末 2026-02-28。');
+assert.equal(shift({base:'2026-03-31',direction:'-1',months:1,weeks:1,days:2,hours:1}),
+  '2026-02-18 23:00 · 星期三\n按月推算时已取月末 2026-02-28。');
+const dateHint=offset.querySelector('[data-date-hint]');
+assert.match(dateHint.textContent,/00:00/);
+assert.equal(shift({base:'2026-12-14',time:'10:30',direction:'-1',hours:1}),'2026-12-14 09:30 · 星期一');
+assert.equal(dateHint.textContent,'');
+const clearDate=doc.querySelector('[data-tool-clear]');
+clearDate.focus();clearDate.click();
+assert.equal(doc.activeElement,clearDate);
+assert.deepEqual([...new w.FormData(offset).values()],[difference.elements.start.value,'','1','','','','']);
+assert.equal(difference.elements.end.value,'');
+assert.equal(offset.querySelector('output').value,'');
+assert.equal(difference.querySelector('output').value,'');
+for(const months of ['1e2','-7','1.5']){
+  assert.equal(shift({base:'2026-12-14',months,days:1}),'');
+  assert.equal(offset.elements.months.validity.valid,false);
+}
+clearDate.click();
+assert.equal(dateHint.textContent,'');
+assert.equal(offset.checkValidity(),true);
+assert.match(shift({base:'2026-12-14'}),/大于 0/);
+assert.match(shift({base:'2026-12-14',days:0}),/大于 0/);
+assert.match(shift({base:'0001-01-01',direction:'-1',hours:1}),/超出可计算范围/);
 click('[data-tool="json"]');click('[data-tool="date"]');assert.equal(offset.elements.base.value,'0001-01-01');
-click('[data-tool-clear]');assert.equal(offset.querySelector('output').value,'');assert.equal(doc.activeElement,difference.elements.start);
+clearDate.click();assert.equal(offset.querySelector('output').value,'');
 // New panels keep their own inputs and clear independently.
 const diffPanel=doc.querySelector('[data-extra=diff]'),result=diffPanel.querySelector('pre');
 const [before,after]=diffPanel.querySelectorAll('textarea');

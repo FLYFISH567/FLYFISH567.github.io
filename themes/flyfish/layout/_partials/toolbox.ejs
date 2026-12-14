@@ -115,19 +115,32 @@
           <h4 id="tool-date-difference-title">计算日期间隔</h4>
           <div class="toolbox-date-fields">
             <label>起始日期<input name="start" type="date" min="0001-01-01" max="9999-12-31" required data-date-today></label>
-            <label>结束日期<input name="end" type="date" min="0001-01-01" max="9999-12-31" required></label>
+            <label>结束日期
+              <span class="toolbox-date-end">
+                <input name="end" type="date" min="0001-01-01" max="9999-12-31" required>
+                <span aria-hidden="true">选择日期</span>
+              </span>
+            </label>
           </div>
           <button type="submit" class="button primary">计算间隔</button>
           <output aria-live="polite"></output>
         </form>
         <form aria-labelledby="tool-date-offset-title" data-date-offset>
           <h4 id="tool-date-offset-title">往前或往后推算</h4>
-          <label>基准日期<input name="base" type="date" min="0001-01-01" max="9999-12-31" required data-date-today></label>
-          <div class="toolbox-date-fields toolbox-date-fields-offset">
+          <div class="toolbox-date-fields toolbox-date-base">
+            <label>基准日期<input name="base" type="date" min="0001-01-01" max="9999-12-31" required data-date-today></label>
+            <label>时间（可选）<input name="time" type="time"></label>
             <label>方向<select name="direction"><option value="1">往后</option><option value="-1">往前</option></select></label>
-            <label>数量<input name="amount" type="number" min="0" step="1" required></label>
-            <label>单位<select name="unit"><option value="day">天</option><option value="week">周</option><option value="month">月</option></select></label>
           </div>
+          <div class="toolbox-date-fields toolbox-date-amounts">
+            <% for (const [name, label] of [['months','月'], ['weeks','周'], ['days','天'], ['hours','小时']]) { %>
+              <label>
+                <input name="<%= name %>" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span><%= label %></span>
+              </label>
+            <% } %>
+          </div>
+          <p class="toolbox-status" role="status" data-date-hint></p>
           <button type="submit" class="button primary">计算日期</button>
           <output aria-live="polite"></output>
         </form>

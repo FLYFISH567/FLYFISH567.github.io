@@ -322,6 +322,26 @@
   toolButtons.forEach(button => button.addEventListener('click', () => selectTool(button)));
   root.querySelector('[data-tool-close]').addEventListener('click', () => { workspace.hidden = true; toolButtons.forEach(button => button.setAttribute('aria-expanded', 'false')); toolButtons.find(button => button.dataset.tool === active)?.focus(); });
   const difference = dateTool.querySelector('[data-date-difference]'), offset = dateTool.querySelector('[data-date-offset]');
+  const endDate = difference.elements.end, endHint = difference.querySelector('.toolbox-date-end span');
+  function updateEndHint() {
+    // Partially typed dates have an empty value but still show the entered segments.
+    endHint.hidden = Boolean(endDate.value) || endDate.validity.badInput;
+  }
+  endDate.addEventListener('input', updateEndHint);
+  endDate.addEventListener('blur', updateEndHint);
+  const amounts = offset.querySelectorAll('.toolbox-date-amounts input');
+  const dateHint = offset.querySelector('[data-date-hint]');
+  function updateOffsetHint() {
+    const { time, hours } = offset.elements;
+    const error = '数量只能填写非负整数，请使用数字 0–9。';
+    for (const field of amounts) {
+      field.setCustomValidity(field.validity.badInput || /\D/.test(field.value) ? error : '');
+    }
+    const useMidnight = hours.valueAsNumber > 0 && !time.value && !time.validity.badInput;
+    dateHint.textContent = offset.querySelector('.toolbox-date-amounts input:invalid')
+      ? error : useMidnight ? '未填写时间，按 00:00 计算。' : '';
+  }
+  offset.addEventListener('input', updateOffsetHint);
   const dayMs = 86400000;
   function resetDateTool() {
     const local = new Date();
@@ -331,6 +351,8 @@
       form.querySelector('output').value = '';
       form.querySelector('[data-date-today]').value = today;
     }
+    updateEndHint();
+    updateOffsetHint();
   }
   function shiftMonths(date, months) {
     const result = new Date(date);
@@ -338,7 +360,7 @@
     result.setUTCDate(Math.min(date.getUTCDate(), result.getUTCDate()));
     return result;
   }
-  // The inputs are calendar dates. UTC arithmetic keeps every day the same length.
+  // Treat the entered date and clock time as wall time, independent of DST.
   function bindDateForm(form, calculate) {
     const result = form.querySelector('output');
     form.addEventListener('input', () => { result.value = ''; });
@@ -357,14 +379,23 @@
     return `相差 ${days} 天\n${Math.floor(absolute / 7)} 周 ${absolute % 7} 天 · ${months} 个月 ${remainingDays} 天${days < 0 ? '（结束日期在前）' : ''}`;
   });
   bindDateForm(offset, fields => {
-    const date = new Date(fields.base.valueAsNumber);
-    const amount = fields.amount.valueAsNumber * Number(fields.direction.value);
-    const unit = fields.unit.value;
-    const result = unit === 'month' ? shiftMonths(date, amount) : new Date(+date + amount * (unit === 'week' ? 7 : 1) * dayMs);
+    const months = Number(fields.months.value), weeks = Number(fields.weeks.value);
+    const days = Number(fields.days.value), hours = Number(fields.hours.value);
+    if (!months && !weeks && !days && !hours) return '请至少填写一项大于 0 的数量。';
+    const sign = Number(fields.direction.value);
+    const date = new Date(fields.base.valueAsNumber + (fields.time.value ? fields.time.valueAsNumber : 0));
+    const afterMonths = shiftMonths(date, sign * months);
+    const result = new Date(+afterMonths + sign * ((weeks * 7 + days) * dayMs + hours * 3600000));
     if (!(result.getUTCFullYear() >= 1 && result.getUTCFullYear() <= 9999)) return '结果超出可计算范围（0001–9999 年）。';
     const weekday = result.toLocaleDateString('zh-CN', {weekday:'long', timeZone:'UTC'});
-    const clamped = unit === 'month' && result.getUTCDate() !== date.getUTCDate();
-    return `${result.toISOString().slice(0, 10)} · ${weekday}${clamped ? '\n目标月份没有对应日期，已取月末。' : ''}`;
+    const iso = result.toISOString();
+    const time = fields.time.value || hours ? ' ' + iso.slice(11, 16) : '';
+    const formatted = `${iso.slice(0, 10)}${time} · ${weekday}`;
+    if (afterMonths.getUTCDate() === date.getUTCDate()) return formatted;
+    const note = weeks || days || hours
+      ? `按月推算时已取月末 ${afterMonths.toISOString().slice(0, 10)}。`
+      : '目标月份没有对应日期，已取月末。';
+    return `${formatted}\n${note}`;
   });
   function parseDate(raw) {
     const parts = /^(\d{4})([-/])(\d{2})\2(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d{1,3})?)?\s*(Z|[+-]\d{2}:?\d{2})?)?$/i.exec(raw);
@@ -403,7 +434,7 @@
   primary.addEventListener('click', () => convert('primary')); secondary.addEventListener('click', () => convert('secondary'));
   now.addEventListener('click', () => { input.value = String(Math.floor(Date.now() / 1000)); convert('primary'); });
   root.querySelector('[data-tool-clear]').addEventListener('click', () => {
-    if (active === 'date') { resetDateTool(); difference.elements.start.focus(); return; }
+    if (active === 'date') { resetDateTool(); return; }
     if(!configs[active]) { extras.clear(active); return; }
     input.value = ''; output.value = ''; status.textContent = ''; input.focus();
   });

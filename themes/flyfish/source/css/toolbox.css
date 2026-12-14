@@ -122,11 +122,24 @@
 .toolbox-status:empty { margin: 0; }
 .toolbox-noscript { color: var(--sub); font-size: 13px; }
 
-.toolbox-date form { min-width: 0; padding: clamp(13px, 2vw, 18px); border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.toolbox-date form { container-type: inline-size; min-width: 0; padding: clamp(13px, 2vw, 18px); border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
 .toolbox-date h4 { margin: 0 0 12px; font-size: 16px; }
 .toolbox-date label { margin-bottom: 9px; }
 .toolbox-date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.toolbox-date-fields-offset { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .9fr); }
+.toolbox-date-base { grid-template-columns: 1.45fr 1.15fr 1fr; }
+.toolbox-date-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr); margin-top: 3px; }
+.toolbox-date-fields label { min-width: 0; }
+@container (max-width: 390px) {
+  .toolbox-date-base { grid-template-columns: 1.2fr 1fr; }
+  .toolbox-date-base label:first-child { grid-column: 1 / -1; }
+  .toolbox-date-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 310px) {
+  [data-date-difference] .toolbox-date-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 240px) {
+  .toolbox-date-base { grid-template-columns: minmax(0, 1fr); }
+}
 .toolbox-date :is(input, select) {
   display: block;
   box-sizing: border-box;
@@ -142,6 +155,32 @@
   font: inherit;
   font-weight: 400;
 }
+.toolbox-date-end, .toolbox-date-amounts label { position: relative; display: block; }
+.toolbox-date-end { margin-top: 5px; }
+.toolbox-date-end input, .toolbox-date-amounts input { margin-top: 0; }
+.toolbox-date-end span, .toolbox-date-amounts span {
+  position: absolute;
+  inset: 1px 10px 1px auto;
+  display: flex;
+  align-items: center;
+  color: var(--sub);
+  font-weight: 500;
+  pointer-events: none;
+}
+.toolbox-date-end span {
+  inset-inline: 2px 32px;
+  padding-left: 8px;
+  background: var(--surface);
+  border-radius: 8px;
+}
+.toolbox-date-end input:focus + span, .toolbox-date-end span[hidden] { display: none; }
+.toolbox-date-amounts input { appearance: textfield; padding-right: calc(1em + 16px); }
+.toolbox-date-amounts input::-webkit-inner-spin-button,
+.toolbox-date-amounts input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.toolbox-date-amounts input[name=hours] { padding-right: calc(2em + 16px); }
+.toolbox-date-amounts input::placeholder { color: var(--sub); opacity: 1; }
+.toolbox-date-amounts label:focus-within span { color: var(--blue); }
+.toolbox-date .toolbox-status { margin: 0 0 6px; }
 .toolbox-date button { margin-top: 3px; }
 .toolbox-date output {
   display: block;
@@ -173,9 +212,6 @@
   .toolbox-workspace textarea { min-height: 112px; }
   .toolbox-workspace :is(textarea, input, select) { font-size: 16px; }
   .toolbox-workspace button { min-height: 44px; }
-}
-@media (max-width: 360px) {
-  .toolbox-date-fields:not(.toolbox-date-fields-offset) { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Extended local tools */
