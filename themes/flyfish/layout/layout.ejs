@@ -70,6 +70,11 @@
   <script defer src="<%= ff_asset('js/life-nav.js') %>"></script>
 
   <script defer src="<%= ff_asset('js/global-music.js') %>"></script>
+  <% if(view==='study') { %>
+  <link data-page-asset rel="stylesheet" href="<%= ff_asset('css/study.css') %>">
+  <script data-page-asset defer src="<%= ff_asset('js/study-scenery.js') %>"></script>
+  <script data-page-asset defer src="<%= ff_asset('js/study.js') %>"></script>
+  <% } %>
   <% if(view==='briefing') { %>
   <script data-page-asset defer src="<%= ff_asset('js/briefing-sources.js') %>"></script>
   <% } %>

@@ -107,6 +107,13 @@ assert.ok(searchIndex.posts.find(post=>post.title==='NSSround#28Team_Web_WP').ur
 assert.ok(searchIndex.posts.some(post=>post.text.includes('unserialize')),'Search must include article body text');
 const music=load('music/index.html');assert.equal(music('[data-music-page]').attr('data-id'),'12908278323','Original playlist must be retained');
 assert.equal(music('.music-aside,.music-links,.sidebar').length,0,'Music must focus on the player');
-assert.equal(music('[data-music-page] a[href^="/"]').length,0,'Music content must not promote other sections');
+assert.deepEqual(music('[data-music-page] a[href^="/"]').map((_,a)=>music(a).attr('href')).get(),['/study/'],'Only the study room may link out from the player');
+const toolbox=load('toolbox/index.html'),study=load('study/index.html');
+assert.equal(toolbox('[data-toolbox] > #toolbox-workshop h2').text(),'飞鱼工坊');
+assert.equal(toolbox('#toolbox-workshop a[href="/study/"] h3').text(),'番茄书房');
+assert.equal(toolbox('#toolbox-sites a[href="/study/"],#toolbox-local a[href="/study/"]').length,0);
+assert.equal(music('.study-entry').text().trim(),'番茄书房');
+assert.equal(study('#study h1').text().trim(),'番茄书房');
+assert.equal(study('#study').attr('data-workshop'),'/toolbox/#toolbox-workshop');
 assert.equal(music('script[src*="APlayer"],script[src*="Meting"]').length,0,'Music dependencies should be loaded on demand');
 console.log(`PASS: ${expectedPosts.length} preserved articles, ${Object.keys(baseline.hashes).length-1} unchanged source files, removed test article absent, stable URLs/dates, navigation and internal links, 5 albums, 56 bangumi records, original music playlist.`);

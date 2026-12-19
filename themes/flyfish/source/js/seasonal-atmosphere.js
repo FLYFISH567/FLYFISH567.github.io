@@ -364,6 +364,13 @@
     sounds.push(sound);extra.querySelector('.sound-mix').append(button,slider);
   }
   function silence(){for(const sound of sounds)switchSound(sound,false);}
+  window.FlyfishAmbience=sounds.map(sound=>({
+    name:sound.button.textContent,
+    get enabled(){return sound.button.getAttribute('aria-pressed')==='true';},
+    setEnabled:on=>switchSound(sound,on),
+    get volume(){return sound.slider.value;},
+    set volume(value){sound.slider.value=value;sound.slider.oninput();}
+  }));
   extra.querySelector('[data-silence]').onclick=silence;
   document.addEventListener('flyfish:quiet',silence);
   window.addEventListener('pagehide',silence);
@@ -887,7 +894,7 @@
 
   let syncSky;
   function syncEffects(){
-    const quiet=pageHidden||document.hidden||reduced?.matches||root.dataset.effects==='light'||root.dataset.opening||document.querySelector('dialog[open]');
+    const quiet=pageHidden||document.hidden||document.body.dataset.view==='study'||reduced?.matches||root.dataset.effects==='light'||root.dataset.opening||document.querySelector('dialog[open]');
     const post=!pageHidden&&document.body.dataset.view==='post';
     festive.classList.toggle('is-static',!!quiet||post);
     skyCanvas.hidden=!(weather.sky||weather.fog||weather.rainbow||weather.light);

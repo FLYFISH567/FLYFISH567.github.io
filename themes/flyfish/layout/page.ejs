@@ -1,7 +1,7 @@
 <% const kind=ff_page_kind(page); %>
 <% if(['categories','tags'].includes(page.type)) { %>
   <%- partial('_partials/article-taxonomy') %>
-<% } else if(['articles','life','essay','album','album_detail','about','music','bangumi','shelf','toolbox','briefing','warning'].includes(kind)) { %>
+<% } else if(['articles','life','essay','album','album_detail','about','music','study','bangumi','shelf','toolbox','briefing','warning'].includes(kind)) { %>
   <%- partial('_partials/'+kind) %>
 <% } else { %>
   <% const changelog=page.path.startsWith('changelog/'); %>

@@ -13,6 +13,17 @@
       </div>
     </div>
   </header>
+  <section class="toolbox-workshop" id="toolbox-workshop" aria-labelledby="toolbox-workshop-title">
+    <h2 class="toolbox-section-title" id="toolbox-workshop-title">飞鱼工坊</h2>
+    <a class="workshop-app" href="<%= url_for('/study/') %>" aria-labelledby="workshop-study-name" aria-describedby="workshop-study-features">
+      <span class="study-cover" aria-hidden="true"></span>
+      <div>
+        <h3 id="workshop-study-name">番茄书房</h3>
+        <p id="workshop-study-features">专注计时、待办与环境音</p>
+      </div>
+      <span class="workshop-open" aria-hidden="true">进入书房</span>
+    </a>
+  </section>
   <section class="toolbox-sites" id="toolbox-sites" aria-labelledby="toolbox-sites-title">
     <h2 class="toolbox-section-title" id="toolbox-sites-title">网站导航</h2>
     <% for(const [index,group] of groups.entries()) { const valid=(group.items||[]).filter(item=>item && item.name && /^https:\/\//i.test(item.url||'')); %>

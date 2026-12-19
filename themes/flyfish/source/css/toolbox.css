@@ -1,4 +1,4 @@
-/* 导航与本地工具。 */
+/* 飞鱼工坊、网站导航与小工具。 */
 .toolbox-page {
   --toolbox-accent: color-mix(in srgb, var(--blue) 14%, var(--surface));
   --toolbox-accent-line: color-mix(in srgb, var(--blue) 38%, var(--line));
@@ -26,9 +26,37 @@
   transform: rotate(-10deg);
 }
 
-.toolbox-sites, .toolbox-local { scroll-margin-top: 95px; }
-.toolbox-local { margin-top: 38px; }
+.toolbox-workshop, .toolbox-sites, .toolbox-local { scroll-margin-top: 95px; }
+.toolbox-sites, .toolbox-local { margin-top: 38px; }
 .toolbox-section-title { margin: 0 0 16px; font-size: 23px; }
+.workshop-app {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 26px);
+  padding: 10px clamp(16px, 2.5vw, 30px) 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel-bg);
+  backdrop-filter: var(--panel-blur);
+  color: color-mix(in srgb, var(--blue) 75%, var(--ink));
+}
+.workshop-app .study-cover { flex: none; width: clamp(140px, 19vw, 200px); aspect-ratio: 300/169; border-radius: 11px; }
+.workshop-app h3 { font-size: 20px; }
+.workshop-app p { margin-top: 6px; color: color-mix(in srgb, var(--sub) 75%, var(--ink)); font-size: 14px; }
+.workshop-open {
+  flex: none;
+  margin-left: auto;
+  padding: 9px 19px;
+  border: 1px solid var(--toolbox-accent-line);
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .workshop-app:hover { border-color: var(--blue); color: var(--blue); background: var(--surface); }
+  .workshop-app:hover .workshop-open { background: var(--toolbox-accent); }
+}
 .toolbox-directory + .toolbox-directory { margin-top: 21px; }
 .toolbox-directory h3 { margin: 0 0 8px; font-size: 15px; }
 .toolbox-site-grid, .toolbox-tools { display: grid; gap: 10px; }
@@ -196,7 +224,12 @@
   .toolbox-orbit.orbit-one { inset: 9px; }
   .toolbox-star { font-size: 11px; }
   .toolbox-compass { width: 38px; height: 38px; border-radius: 11px; font-size: 21px; }
-  .toolbox-local { margin-top: 29px; }
+  .toolbox-sites, .toolbox-local { margin-top: 29px; }
+  .workshop-app { gap: 13px; padding: 9px; border-radius: 14px; }
+  .workshop-app .study-cover { width: 36%; aspect-ratio: 4/3; border-radius: 9px; }
+  .workshop-app h3 { font-size: 17px; }
+  .workshop-app p { margin-top: 4px; font-size: 13px; word-break: keep-all; overflow-wrap: anywhere; }
+  .workshop-open { display: none; }
   .toolbox-site, .toolbox-tools button { gap: 8px; min-height: 51px; padding: 8px 9px; }
   .toolbox-site-mark, .toolbox-tool-icon { flex-basis: 31px; width: 31px; height: 31px; border-radius: 8px; }
   .toolbox-site strong, .toolbox-tools strong { font-size: 13px; }

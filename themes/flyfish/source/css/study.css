@@ -1,0 +1,445 @@
+/* Keep room layout local: page assets stay loaded after soft navigation. */
+html:has(body[data-view="study"]){scrollbar-gutter:auto;overflow:hidden}
+body[data-view="study"]{overflow:hidden;background:#182b3d}
+body[data-view="study"]>:not(.site-shell,.navigation-notice,script,dialog),body[data-view="study"] .site-footer{display:none!important}
+body[data-view="study"] :is(.site-shell,.page-content,.site-layout,#main){display:block;position:static;padding:0;margin:0;max-width:none;transform:none;filter:none;animation:none;opacity:1}
+#study{position:fixed;inset:0;overflow:hidden;background:#192f44;color:white;isolation:isolate;font:16px/1.5 "Microsoft YaHei",sans-serif}
+#study [hidden],#study .is-off{display:none!important}
+#study button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;margin:0;padding:0;box-shadow:none;transform:none;line-height:1.35}
+#study button:disabled{opacity:.56;cursor:default}
+#study button:focus:not(:focus-visible){outline:none}
+#study :is(button,a):focus-visible{outline:2px solid #52b9ff;outline-offset:2px}
+#study input::placeholder{color:currentColor;opacity:.74}
+#study .room-art{position:absolute;top:0;left:50%;transform:translateX(-50%);width:177.78vh;width:177.78dvh;height:100%;container-type:inline-size}
+#study .room-images,#study .room-images img{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;object-fit:fill;pointer-events:none}
+#study .room-images img{opacity:0;transition:opacity .4s}
+#study .room-images img.visible{opacity:1}
+#study .room-images img.alternate{z-index:1;mask-image:linear-gradient(to bottom,transparent 52%,black 72%),radial-gradient(ellipse 16% 22% at 85% 37%,black 70%,transparent 100%)}
+#study .room-images{isolation:isolate;filter:saturate(var(--room-saturation,.76)) contrast(.97) var(--room-lighting,brightness(1))}
+#study[data-scene=autumn]{--room-saturation:.68}
+#study.room-dark{--room-saturation:.86}
+#study .room-images:after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 51% 59%,transparent 42%,#1a222b22 100%)}
+/* Keep alternate lamp artwork inside the lamp, wall and desk, clear of other skies. */
+#study:not([data-scene=night],[data-scene=day]) .room-images img.alternate{
+  clip-path:polygon(0 61.5%,83.7% 61.5%,83.7% 47.3%,80.8% 46.3%,78% 44.5%,76.5% 42.9%,75.8% 41.5%,76.6% 38.5%,78% 35.9%,79.5% 34%,81.1% 32.5%,82.8% 26.2%,83.7% 25.6%,83.7% 0,100% 0,100% 100%,0 100%);
+  mask-image:linear-gradient(transparent 58%,black 71%),linear-gradient(to right,transparent 83%,black 87%),radial-gradient(ellipse 10% 23% at 83% 39%,black 74%,transparent)
+}
+#study .room-top{position:absolute;top:0;left:0;width:100%;display:flex;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 2.2vw 28px;align-items:center;background:linear-gradient(#0918296b,transparent);pointer-events:none;transition:opacity .3s}
+#study .room-top h1{display:flex;align-items:center;color:#fff;font:600 clamp(20px,2.25vw,40px)/1.15 KaiTi,serif;letter-spacing:.08em;margin:0;text-shadow:0 1px 5px #162336}
+#study .room-top .brand-mark{width:1.85em;height:1.55em;margin-right:.25em;color:inherit}
+#study .room-top div{display:flex;gap:.12vw;pointer-events:auto;padding:1px 4px;background:#19273270;border-radius:30px;backdrop-filter:blur(9px)}
+#study .room-top button{display:grid;place-items:center;width:clamp(44px,3.35vw,64px);height:clamp(44px,3.35vw,64px);border-radius:50%}
+@media(hover:hover){#study .room-top button:hover{background:#ffffff26}}
+#study .room-top button svg{width:51%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 2px #16263155)}
+#study.quiet .room-top:not(:focus-within){opacity:.35}
+#study .room-start{position:absolute;top:92.4%;left:50%;translate:-50% -50%;display:flex;align-items:center;justify-content:center;gap:.64em;min-width:max(165px,17.8cqw);min-height:44px;padding:.42em 1.2em;border-radius:3em;border:1px solid #ffefd68c;color:#fff9ed;background:linear-gradient(#2c4e64,#1a354b);box-shadow:inset 0 1px 2px #fffae626,0 3px 7px #211a184a;font:600 clamp(19px,1.86cqw,44px)/1.22 KaiTi,serif;z-index:2}
+#study .room-start:before{content:"";width:.63em;height:.72em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#study[data-state="running"] .room-start:before{clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
+@media(hover:hover){#study .room-start:hover{filter:brightness(1.17)}}
+#study .spot{position:absolute;border-radius:14px;min-height:44px}
+#study .spot:after{content:attr(data-title);position:absolute;top:0;left:50%;transform:translate(-50%,-105%);white-space:nowrap;padding:5px 12px;border-radius:10px;background:#0c223adb;color:#fff;font:14px/1.5 "Microsoft YaHei";opacity:0;pointer-events:none;transition:opacity .18s}
+#study .spot-scene{left:27%;top:13%;width:47%;height:40%}
+#study .spot-scene:after{top:48%}
+#study .spot-radio{left:1%;top:57%;width:21%;height:19%}
+#study .spot-today{left:90.5%;top:13%;width:8%;height:21%}
+#study .spot-timer{left:44.6%;top:56.4%;width:12%;height:13.5%;display:grid;place-items:center}
+#study #room-time{display:flex;align-items:center;gap:.29cqw;filter:drop-shadow(0 0 .27cqw #f7923a) drop-shadow(0 0 .09cqw #e8ae66);color:#fff3d5}
+#study #room-time svg{height:2.48cqw;width:auto;fill:currentColor}
+#study .spot-task{left:32%;top:72%;height:16%;width:36%;color:#2a3f55;font:clamp(13px,1.37cqw,36px)/1.35 "KaiTi","STKaiti","Kaiti SC",serif;text-align:left}
+#study :is(.room-left-page,.room-right-page){position:absolute;top:17%;display:grid;grid-auto-flow:row;gap:.28em;min-width:0;white-space:nowrap}
+#study .room-left-page{left:9%;width:37%;rotate:-4deg;transform:skewX(-6deg)}
+#study .room-right-page{left:55%;rotate:3deg;transform:skewX(8deg);font-size:.88em}
+#study #room-round{font-size:.88em;color:#355671;font-weight:bold}
+#study #room-note{overflow:hidden;min-width:0;text-overflow:ellipsis}
+#study #room-next{font-size:.78em}
+#study .room-sketch{position:absolute;top:11%;left:80%;width:21%;height:45%;rotate:4deg}
+#study .room-date{position:absolute;left:11%;right:3%;bottom:11%;color:#363947;rotate:-4deg;display:grid;grid-template-columns:repeat(7,1fr);line-height:1.3;font-size:.61cqw}
+#study .room-date b{color:white;background:#225483;border-radius:50%}
+#study .room-notices{position:absolute;top:12%;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;pointer-events:none;text-align:center}
+#study .room-notices span:not(:empty){display:block;margin-bottom:5px;background:#09223dce;padding:7px 16px;border-radius:16px;font-size:14px}
+#study .room-toolbar{display:none}
+@media(hover:hover){#study .spot:hover:after{opacity:1}}
+#study .spot:focus-visible:after{opacity:1}
+/* Study panels share one surface, with a fixed heading and a scrollable body. */
+/* Study panels share one surface, with a fixed heading and a scrollable body. */
+#study dialog{
+  --paper:#fcfaf4;--wash:#eeefe9;--over:#e2ebe9;--field:#fffefb;
+  --ink:#315d70;--soft:#546875;--line:#263f541f;--edge:#516f8159;
+  --key:#295469;--key-text:#fffdf6;--selected:#fffef9;
+  position:fixed;inset:0 2vw 0 auto;margin:auto;padding:0;width:min(408px,94vw);max-height:92dvh;
+  background:var(--paper);color:#233947;border:1px solid #ffffff59;border-radius:21px;
+  box-shadow:0 16px 55px #0a16264d,0 2px 8px #1925371c;overflow:hidden;
+  font:15px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;color-scheme:light;
+}
+#study.room-dark dialog,[data-theme=dark] #study dialog{
+  --paper:#1b2936;--field:#14222f;--wash:#243543;--over:#304858;
+  --ink:#b1d4e3;--soft:#b0c1cb;--line:#b9d5e424;--edge:#a6c6d655;
+  --key:#a6ccda;--key-text:#102b38;--selected:#385568;
+  color:#eef3f3;color-scheme:dark;border-color:#d3eafa2e;
+}
+#study dialog[open]{display:flex;flex-direction:column}
+#study dialog::backdrop{background:#09182942}
+#study dialog header,#study .room-flex,#study .room-row,#study dialog label,#study .room-actions,#study .room-task-state{display:flex;align-items:center;gap:10px}
+#study dialog header{flex:none;margin:0 22px;padding:12px 0 10px;border-bottom:1px solid var(--line)}
+#study dialog h2{margin:0;flex:1;font:600 20px/1.35 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.025em;color:inherit}
+#study .room-icon{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;color:var(--ink)}
+#study dialog section{padding:18px 22px 20px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+#study dialog h3{font-size:15px;margin:0 0 9px;padding-top:16px;border-top:1px solid var(--line)}
+#study dialog p,#study dialog ol{margin:0;color:var(--soft)}
+#study dialog small{display:block;color:var(--soft);font-size:13px;line-height:1.6}
+#study dialog :is(small,p,output,ol,.room-songs):empty{display:none}
+#study dialog :is(section,.room-group)>:not([hidden])~*,#study #room-duration>:not([hidden])~*{margin-top:12px}
+#study dialog :is([data-pane=task],[data-pane=scene],[data-pane=decor]){scroll-padding-bottom:84px}
+#study dialog :is([data-pane=task],[data-pane=scene],[data-pane=decor]) .room-actions{
+  position:sticky;bottom:0;background:var(--paper);box-shadow:0 20px 0 var(--paper);z-index:1;
+}
+#study dialog .room-setting+small{margin-top:0}
+#study dialog #room-alert:not(:empty){padding:10px 22px;background:var(--wash);color:var(--ink)}
+#study dialog button{padding:9px 15px;min-height:44px;background:var(--wash);border-radius:11px;font-size:15px}
+#study dialog button:disabled{opacity:.52}
+#study dialog button.room-primary{background:var(--key);color:var(--key-text);font-weight:600}
+#study dialog button.room-plain,#study dialog header button{background:none;color:var(--ink)}
+#study dialog header button{display:grid;place-items:center;border-radius:50%;width:44px;padding:0;margin-right:-10px}
+#study dialog header button svg{color:var(--soft);width:21px}
+#study dialog .room-actions{margin-top:17px;display:flex;justify-content:flex-end;flex-wrap:wrap}
+#study .room-actions button{flex:1;white-space:nowrap}
+#study dialog [data-pane=confirm] .room-actions:has(:nth-child(3)){flex-direction:column;align-items:stretch;gap:6px}
+#study .room-actions button:first-child[data-do=close]{flex:.72;background:none;color:var(--soft)}
+#study dialog .room-choices{border-radius:13px;padding:3px;background:var(--wash);gap:3px}
+#study .room-choices button,#study .room-days button{flex:1;padding:8px 3px}
+#study .room-choices button{background:transparent;color:var(--soft);min-height:40px}
+#study dialog button[aria-pressed=true]{background:var(--selected);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge),0 1px 4px #12293a0f;font-weight:600}
+#study dialog label{min-height:44px}
+#study dialog :is(input,select){font:inherit;min-width:0;margin:0;color:inherit;accent-color:var(--key)}
+#study dialog :is(input[type=number],input[type=date],input[type=search],input[type=text],input[name=note],input[name=next],select){
+  background:var(--field);border:1px solid var(--edge);border-radius:10px;padding:9px 12px;width:100%;min-height:44px;font-size:16px;
+}
+#study dialog input::placeholder{color:var(--soft);opacity:.85}
+#study dialog input[type=checkbox]{width:18px;height:18px;flex:none;margin:0 1px}
+#study dialog label:not(.room-setting) input[type=checkbox]{appearance:none;background:var(--field);border:1px solid var(--soft);border-radius:5px;cursor:inherit}
+#study dialog label:not(.room-setting) input[type=checkbox]:checked{background:var(--key);border-color:var(--key)}
+#study dialog label:not(.room-setting) input[type=checkbox]:checked:after{content:"";display:block;width:5px;height:10px;border:solid var(--key-text);border-width:0 2px 2px 0;transform:translate(5px,1px) rotate(45deg)}
+#study dialog label:has(input[type=checkbox]){cursor:pointer}
+#study dialog label:has(input:disabled){cursor:default;opacity:.56}
+#study dialog .room-setting{justify-content:space-between;gap:12px}
+#study dialog .room-setting input{appearance:none;order:1;width:38px;height:22px;border-radius:16px;background:var(--edge);border:1px solid var(--edge);padding:2px;cursor:inherit}
+#study dialog .room-setting input:before{content:"";display:block;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #172b3f40;transition:transform .16s}
+#study dialog .room-setting input:checked{background:var(--key);border-color:var(--key)}
+#study dialog .room-setting input:checked:before{transform:translateX(16px);background:var(--key-text)}
+#study dialog input[type=range]{flex:1;appearance:none;height:34px;min-width:32px;cursor:pointer;background:linear-gradient(to right,var(--ink) var(--filled),var(--edge) var(--filled)) center / 100% 4px no-repeat;border:0;padding:0}
+#study dialog input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:2px solid var(--paper);border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--edge)}
+#study dialog input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--ink);border:2px solid var(--paper);border-radius:50%}
+#study dialog :is(input,select):not([type=range],[type=checkbox]):focus{border-color:var(--ink);box-shadow:0 0 0 2px var(--line);outline:none}
+#study dialog :is(a,button,input[type=checkbox],input[type=range]):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#study dialog :is(input[type=checkbox],input[type=range]):focus:not(:focus-visible){outline:none}
+@media(forced-colors:active){
+  #study dialog label input[type=checkbox],#study dialog input[type=range]{appearance:auto!important}
+  #study dialog .room-setting input:before,#study dialog input[type=checkbox]:after{display:none!important}
+  #study dialog button[aria-pressed=true]{outline:1px solid Highlight}
+}
+
+/* Writing and editing. */
+#study .room-writing{position:relative}
+#study .room-writing input[name=note]{padding:12px 76px 12px 13px}
+#study #room-count{position:absolute;right:13px;top:50%;translate:0 -50%;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums;pointer-events:none}
+#study .room-task-state{justify-content:space-between;margin:3px 0 10px}
+#study .room-task-state label,#study .room-task-state button{font-size:14px}
+#study .room-task-state button{padding:8px;margin-right:-8px}
+#study input[name=next]{flex:1}
+#study input[name=next]+button{flex:none;color:var(--ink)}
+#study #room-task .room-setting{margin-top:10px;font-size:14px}
+#study #room-task .room-actions,#study [data-pane=scene] .room-actions,#study [data-pane=decor] .room-actions{margin-top:11px;padding-top:15px;border-top:1px solid var(--line)}
+#study #room-todos:not(:empty){margin-bottom:10px}
+#study #room-todos>div,#study #room-library>div{display:flex;align-items:center;border-bottom:1px solid var(--line);gap:5px}
+#study #room-todos button:first-child,#study #room-library a{min-width:0;flex:1;color:inherit;text-align:left;padding:9px 5px;overflow-wrap:anywhere;text-decoration:none;border-radius:8px}
+#study #room-todos button,#study #room-library button{background:none;color:var(--ink);flex:none;padding:8px;font-size:14px}
+#study #room-todos button:first-child::before{content:"○";margin-right:9px;color:var(--soft)}
+#study :is(#room-todos,#room-library,.room-songs){overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+#study #room-todos{max-height:22dvh}
+#study #room-library{max-height:42dvh}
+#study dialog :is(#room-library,#room-todos,.room-songs) :focus-visible{outline-offset:-2px}
+#study dialog [data-pane=books] p{text-align:center;padding:18px 0 8px}
+
+/* Object menu, scene picker, timer and calendar. */
+#study dialog [data-pane=objects]{padding-block:6px 12px}
+#study dialog [data-pane=objects] .room-row{margin:0;width:100%;padding:11px 5px;background:transparent;border-bottom:1px solid var(--line);border-radius:0}
+#study dialog [data-pane=objects] .room-row:last-child{border-bottom:none}
+#study .room-row b{font-weight:500}
+#study .room-row span{font-size:14px;color:var(--soft);margin-left:auto}
+#study .scene-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 10px}
+#study dialog [data-scene]{position:relative;display:grid;justify-items:center;gap:5px;padding:5px 5px 7px;overflow:hidden;background:transparent;font-size:14px}
+#study dialog [data-scene] img{width:100%;aspect-ratio:16/9;border-radius:7px}
+#study dialog [data-scene][aria-pressed=true]:after{content:"✓" / "";position:absolute;right:10px;top:10px;background:#173246e8;color:#fff;border-radius:50%;font-size:14px;width:22px;line-height:22px}
+#study dialog [data-pane=scene] .room-setting+.room-setting,#study dialog [data-pane=scene] small+.room-setting{margin-top:1px}
+#study #room-duration label,#study dialog [data-pane=today] label:has([type=date]){justify-content:space-between}
+#study #room-duration input{width:95px}
+#study dialog [data-pane=today] input[type=date]{flex:1}
+#study dialog [data-pane=today] :is(strong,output),#study dialog #room-drink:not([hidden]){display:block;color:var(--ink)}
+#study dialog [data-pane=today] ol{padding-left:22px;font-size:14px;max-height:25dvh;overflow:auto}
+#study dialog [data-pane=today] li+li{margin-top:5px}
+#study dialog [data-pane=today] button.room-plain{font-size:14px;padding-inline:6px;margin-top:3px}
+#study dialog [data-pane=today] label:has(#room-goal){border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+#study dialog .room-elapsed{display:block;text-align:center;font:500 42px/1.2 "Segoe UI",sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#study dialog .room-elapsed+p{margin-top:4px;text-align:center;font-size:14px}
+#study dialog #room-check+span{overflow-wrap:anywhere;flex:1}
+#study dialog [data-pane=summary] button.room-plain{width:100%;margin-top:6px}
+#study dialog [data-pane=confirm] p{color:inherit}
+#study dialog [data-pane=confirm] button{padding-inline:7px}
+#study dialog [data-pane=lamp] output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#study dialog [data-do=listen],#study dialog [data-do=mute],#study #room-duration .room-primary{width:100%}
+
+/* Player controls and environment mix. */
+#study .station{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px}
+#study .station b{font-size:16px;overflow-wrap:anywhere;line-height:1.45}
+#study .station small{grid-row:2;grid-column:1/-1}
+#study .station label{grid-column:1/-1;gap:16px;font-size:14px}
+#study .room-transport{display:flex;align-items:center;grid-row:1;grid-column:2}
+#study .room-transport button{padding:0;display:grid;place-items:center;width:44px;border-radius:50%;background:none;color:var(--ink)}
+#study .room-transport [data-do=play]{background:var(--key);color:var(--key-text);width:44px}
+#study .room-transport svg{fill:currentColor;width:21px;height:21px}
+#study #room-mixer{border-block:1px solid var(--line);margin-top:6px;padding:10px 0}
+#study #room-mixer .room-flex{gap:16px}
+#study #room-mixer .room-flex+.room-flex{margin-top:4px}
+#study #room-mixer button{width:95px;background:none;padding:7px 8px;text-align:left}
+#study #room-mixer button[aria-pressed=true]{background:var(--over)}
+#study #room-mixer button:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;border:1.5px solid var(--soft)}
+#study #room-mixer button[aria-pressed=true]:before{background:currentColor;border-color:currentColor}
+#study .room-songs{max-height:clamp(132px,34dvh,340px)}
+#study .room-songs button{display:block;text-align:left;background:none;width:100%;padding:8px 6px;overflow-wrap:anywhere;color:inherit;border-radius:8px}
+#study [data-pane=radio] .room-group{container-type:inline-size}
+#study .room-plan-controls{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#study .room-plan-controls :is(label,#room-time-left){display:flex;align-items:center;gap:9px;flex:1;color:var(--soft)}
+#study #room-time-left strong{color:var(--ink);font:600 22px/1.2 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#study #room-plan input{width:82px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums}
+#study #room-time-source{color:var(--ink);background:none;padding-inline:9px}
+@media(hover:hover){#study #room-time-source:hover{background:var(--over)}}
+#study .room-estimate{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+#study #room-plan small,#study #room-time-gap{color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
+#study #room-time-gap{display:block;color:var(--soft);font-size:13px}
+#study .room-estimate button{flex:none}
+@container (max-width:330px){
+  #study .room-plan-controls{gap:5px;font-size:14px}
+  #study .room-plan-controls button{font-size:14px;padding-inline:8px}
+  #study #room-plan input{width:68px;padding-inline:6px}
+  #study #room-time-left strong{font-size:19px}
+}
+@container (max-width:275px){
+  #study .station b{font-size:14px}
+}
+#study .room-songs>div{display:flex;justify-content:space-between;gap:12px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
+#study .room-songs>div span:first-child{overflow-wrap:anywhere}
+#study .room-songs>div span+span{color:var(--soft);font-variant-numeric:tabular-nums}
+#study [data-pane=radio]:has(#room-plan:not([hidden])) .room-songs{max-height:clamp(98px,calc(88dvh - 530px),225px)}
+#study [data-pane=radio] button.room-plain{width:100%;font-size:14px;margin-top:4px}
+#study [data-pane=radio] #room-plan-note{font-size:13px}
+@media(hover:hover){
+  #study dialog button:not(:disabled,[aria-pressed=true],.room-primary,[data-do=play]):hover,#study #room-library a:hover,#study dialog [data-pane=objects] .room-row:hover{background:var(--over);color:var(--ink);border-radius:10px}
+  #study dialog button.room-primary:hover,#study .room-transport [data-do=play]:hover{filter:brightness(1.09)}
+  #study dialog .room-setting:hover input:not(:disabled){border-color:var(--ink)}
+}
+@media(max-width:420px),(max-height:700px){
+  #study dialog header{margin:0 16px;padding-block:7px}
+  #study dialog h2{font-size:18px}
+  #study dialog section{padding:15px 16px}
+  #study dialog .room-actions{gap:7px}
+  #study dialog [data-pane=confirm] button{font-size:14px}
+  #study dialog [data-scene]{font-size:13px}
+  #study dialog #room-duration label{font-size:14px}
+  #study #room-duration input{width:76px}
+}
+@media(max-height:760px){
+  #study .scene-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+}
+@media(max-width:360px){
+  #study dialog .room-setting{font-size:14px}
+  #study dialog #room-duration label{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){#study dialog .room-setting input:before{transition:none}}
+@media(min-aspect-ratio:16/9){#study .room-art{width:min(100vw,198dvh)}}
+@media(max-aspect-ratio:3/2){
+  #study .spot-today{display:none}
+}
+@media(max-aspect-ratio:6/5){
+  #study .spot-radio{display:none}
+}
+@media(max-aspect-ratio:1/1),(max-width:760px) and (orientation:portrait){
+  #study .room-art{height:calc(100% - min(14dvh,80px));width:auto;aspect-ratio:16/9;left:48%}
+  #study .room-top{padding-left:12px;padding-right:10px}
+  #study .room-top button:is([data-do=objects],[data-do=decor]){display:none}
+  #study .room-start{font-size:20px;min-width:178px;top:92%}
+  #study .room-toolbar{position:absolute;bottom:0;left:0;height:min(14dvh,80px);width:100%;display:flex;align-items:center;justify-content:space-evenly;background:linear-gradient(#251f20,#192331);border-top:1px solid #ead6b61c;padding-bottom:env(safe-area-inset-bottom)}
+  #study .room-toolbar button{padding:10px 4px;min-width:44px;min-height:44px;border-radius:10px}
+  @media(hover:hover){#study .room-toolbar button:hover{background:#ffffff18}}
+  #study .spot-task{width:min(70vw,27cqw);left:max(36.5%,calc(50% - 35vw))}
+  #study .room-left-page{left:0;width:43%}
+  #study .room-right-page{left:54%;font-size:clamp(12px,3.3vw,19px)}
+  #study .spot-task{font-size:clamp(13px,4vw,21px)}
+  #study .room-sketch{display:none}
+  #study .room-start{left:51.3%}
+}
+@media(min-width:851px) and (orientation:landscape){
+  #study dialog:has([data-pane=lamp]:not([hidden]),[data-pane=chime]:not([hidden]),[data-pane=cup]:not([hidden])){inset:0 auto 0 2vw}
+}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+  #study dialog{inset:auto 0 0;width:min(100%,520px);max-width:100%;max-height:88dvh;border-radius:22px 22px 0 0;padding:0 0 env(safe-area-inset-bottom)}
+}
+@media(max-height:500px){
+  #study .room-start{font:600 16px "Microsoft YaHei";top:auto;bottom:3px;translate:-50% 0}
+  #study .spot-task{top:71%;min-height:32px}
+  #study .spot-timer{min-height:32px}
+  #study .room-top{padding-top:3px}
+  #study .room-top h1{font-size:17px}
+  #study .room-notices{top:16%}
+  #study .room-start{min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){#study *{transition:none!important}}
+
+/* Keep each hotspot aligned to the plane of the illustration. */
+#study .spot-lamp{left:76%;top:30%;width:12%;height:17%;border-radius:45%}
+#study .spot-cup{left:74%;top:62%;width:9%;height:15%}
+#study .spot-chime{left:76%;top:6%;width:5.5%;height:15%}
+#study .spot-chime:after{top:140%}
+#study .spot-books{left:1%;top:10%;width:18%;height:23%}
+#study .spot-tank{left:3.1%;top:36.8%;width:13.3%;height:16%}
+#study .room-fish{position:absolute;width:20%;top:65%;left:43%;filter:drop-shadow(0 2px 1px #11393b55);transition:top 1.05s ease-in-out,translate 1.05s ease-in-out;animation:room-swim 18s linear infinite}
+#study .spot-tank.feeding .room-fish{animation-play-state:paused;top:12%;translate:var(--feed-shift,0) 0}
+#study .fish-food{position:absolute;left:52%;width:2.5%;aspect-ratio:1;border-radius:50%;background:#fabe6f;box-shadow:12px -5px 0 #ffe7a9,-7px -11px 0 #ffe7a9;opacity:0}
+#study .feeding .fish-food{animation:room-morsel 1.3s both}
+#study .room-weather{position:absolute;pointer-events:none;overflow:hidden;left:22%;width:61.5%;top:0;height:61%;clip-path:polygon(0 0,87% 0,87% 44%,100% 44%,100% 50%,93% 52%,87% 66%,91% 75%,100% 80%,100% 100%,58% 100%,55% 92%,38% 92%,35% 100%,13% 100%,13% 84%,0 74%)}
+#study .room-weather i{position:absolute;left:var(--x);top:var(--y);height:2.1%;width:1.5px;border-radius:90%;background:linear-gradient(transparent,#dcf2ff);animation:room-drip var(--speed) var(--delay) infinite both}
+#study:is([data-scene=day],[data-scene=autumn]) .room-weather i{top:calc(78% + var(--y) * .28);left:calc(33% + var(--x) * .6);height:1.5px;width:.64cqw;background:#fff8d8;animation-name:room-glint}
+#study[data-scene=stars] .room-weather i{top:calc(var(--y) * .41);height:2px;width:2px;background:#fff;border-radius:50%;box-shadow:0 0 5px white;animation-name:room-glint}
+#study:is([data-scene=spring],[data-scene=winter]) .room-weather i{width:.27cqw;height:.27cqw;background:#fff;border-radius:50%;animation-name:room-fall}
+#study[data-scene=spring] .room-weather i{width:.55cqw;background:#ffd6ed;border-radius:10% 90% 40% 80%}
+#study.room-dawn{--room-lighting:sepia(.14) brightness(1.02)}
+#study.room-dusk{--room-lighting:sepia(.18) brightness(.9)}
+@keyframes room-fall{from{translate:-2cqw -8cqw;opacity:0}24%{opacity:.95}to{translate:3cqw 10cqw;rotate:280deg;opacity:0}}
+#study[data-scene=day] .room-weather:after{content:"";position:absolute;top:74%;left:62%;width:13%;height:26%;background:radial-gradient(ellipse,#ffe6a73b,transparent 68%);animation:room-glint 9s ease-in-out infinite}
+#study[data-state=running] :is(.room-weather,.room-fish){opacity:.65}
+#study:is(.still,[data-state=running]) .room-fish,#study.still .room-weather *{animation-play-state:paused}
+#study.still .room-weather{display:none}
+#study.still .fish-food{display:none}
+#study.still .room-fish{transition:none}
+#study.still .room-images img{transition:none}
+@keyframes room-swim{
+  0%{transform:translate(-170%,-35%) scaleX(1)}
+  46%{transform:translate(135%,40%) scaleX(1)}
+  50%{transform:translate(135%,15%) scaleX(-1)}
+  96%{transform:translate(-170%,10%) scaleX(-1)}
+  100%{transform:translate(-170%,-35%) scaleX(1)}
+}
+@keyframes room-morsel{from{opacity:1;top:0}75%{opacity:.98;top:13%}to{opacity:0;top:18%}}
+@keyframes room-drip{0%{opacity:0;transform:translateY(-2cqw)}10%{opacity:.78}60%,100%{transform:translateY(9cqw);opacity:0}}
+@keyframes room-glint{0%,40%,70%,100%{opacity:0}19%,57%{opacity:1;transform:scaleX(1.3)}}
+@media(max-aspect-ratio:7/5){
+  #study .spot-tank,#study .spot-books{display:none}
+}
+@media(max-aspect-ratio:6/5){
+  #study .spot-chime,#study .spot-lamp,#study .spot-cup{display:none}
+}
+@media(max-height:500px){
+  #study .spot-task{font-size:clamp(10px,1.48cqw,13px)}
+  #study .room-sketch,#study #room-next{display:none}
+  #study .room-right-page{font-size:1em}
+  #study .room-left-page{left:9%}
+}
+@media(prefers-reduced-motion:reduce){
+  #study .room-weather,#study .fish-food{display:none}
+  #study .room-fish{animation:none}
+  #study .spot-tank.feeding .room-fish{top:65%}
+}
+
+/* Anchor the deer to the desk between clock and mug. Only shift it inward
+   when the cropped right edge of the illustration would cut it off. */
+#study .room-pal,#study .room-keepsake{position:absolute;pointer-events:none;aspect-ratio:1;filter:saturate(.78) sepia(.1) drop-shadow(.35cqw .5cqw .25cqw #34190566)}
+#study .room-pal{
+  --pal-size:min(9.3cqw,21vw,calc(44vw - 6.6cqw));
+  width:var(--pal-size);bottom:29.2%;translate:-50% 0;
+  left:min(65.7%,calc(50% + 48vw - var(--pal-size) / 2));
+}
+#study .room-pal:before,#study .room-keepsake:before{content:"";position:absolute;inset:85% 9% -2%;background:radial-gradient(ellipse,#36170299,transparent 69%);z-index:-1}
+#study .room-keepsake{width:10cqw;right:max(8%,calc(50% - 45vw));bottom:4%}
+#study .room-pal img{width:100%;height:100%;object-fit:contain;background:none;display:block;border-radius:0}
+#study.room-dark :is(.room-pal,.room-keepsake){filter:saturate(.74) brightness(.78) drop-shadow(.4cqw .6cqw .3cqw #22132799)}
+#study :is(.room-keepsake span,.room-options i){display:block;aspect-ratio:1;background:url('../study/objects.webp') no-repeat 0 50% / 300% auto}
+#study [data-item=jar] :is(span,i){background-position:50% 50%}
+#study [data-item=tower] :is(span,i){background-position:100% 50%}
+#study .room-options{display:flex;gap:7px}
+#study .room-options button{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-width:0;font-size:14px;padding:7px 1px}
+#study .room-options :is(i,img){width:min(50px,13vw);height:auto}
+#study .room-options [data-pal]{flex-direction:row;gap:9px}
+#study .room-options [data-pal] img{width:38px}
+#study .room-options button{background:transparent}
+#study .room-options button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink)}
+#study .room-options :is(img,i),#study .scene-grid img{filter:saturate(.76)}
+#study .room-options small{line-height:1.1;font-size:12px;margin:0}
+#study dialog:has([data-pane=decor]:not([hidden])){inset:3dvh 0 auto;margin:0 auto;max-height:62dvh}
+#study dialog:has(:is([data-pane=decor],[data-pane=lamp]):not([hidden]))::backdrop{background:#071b2921}
+@media(max-aspect-ratio:7/5){
+  #study .room-keepsake{width:8.5cqw}
+}
+@media(max-aspect-ratio:6/5){
+  #study .room-keepsake{width:min(21vw,8.7cqw,calc(44vw - 6cqw));bottom:27.6%;right:auto;left:max(30%,calc(50% - 45vw))}
+}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+  #study dialog:has([data-pane=decor]:not([hidden])){border-radius:0 0 20px 20px;top:0;max-height:49dvh}
+  #study .room-options :is(i,img){width:min(12vw,5.5dvh)}
+}
+@media(max-height:760px) and (orientation:portrait),(max-height:625px){
+  #study dialog:has([data-pane=decor]:not([hidden])){max-height:max(49dvh,272px)}
+  #study dialog:has([data-pane=decor]:not([hidden])) header{padding-block:2px}
+  #study dialog [data-pane=decor]{padding-block:6px 10px}
+  #study dialog [data-pane=decor] .room-options{margin-top:0}
+  #study dialog [data-pane=decor] .room-options+.room-options{margin-top:6px}
+  #study dialog [data-pane=decor] .room-options button{padding-block:3px}
+  #study dialog [data-pane=decor] .room-options :is(img,i){width:30px}
+  #study dialog [data-pane=decor] .room-setting{margin-top:2px}
+  #study dialog [data-pane=decor] .room-actions{margin-top:0;padding-top:7px}
+}
+@media(max-height:645px){
+  #study #room-todos{max-height:90px}
+  #study .room-task-state{margin-bottom:2px}
+  #study #room-task h3{padding-top:9px;margin-bottom:6px}
+  #study dialog :is([data-pane=radio],[data-pane=sound]){padding-block:9px}
+  #study dialog :is([data-pane=radio],[data-pane=sound],.room-group)>:not([hidden])~*{margin-top:6px}
+  #study #room-mixer{padding-block:4px}
+  #study #room-mixer .room-flex+.room-flex{margin-top:0}
+  #study .room-songs{max-height:clamp(88px,calc(88dvh - 370px),204px)}
+}
+@media(max-height:640px) and (orientation:portrait){
+  #study dialog [data-pane=decor]{padding-block:4px 6px}
+  #study dialog [data-pane=decor] .room-options+.room-options{margin-top:3px}
+  #study dialog [data-pane=decor] [data-item]:disabled i{display:none}
+  #study dialog [data-pane=decor] .room-actions{padding-top:4px}
+}
+/* Leave both the deer and the clock visible while previewing a desk change. */
+@media(aspect-ratio > 6/5){
+  #study dialog:has([data-pane=decor]:not([hidden])){
+    inset:0 auto 0 2vw;margin:auto;width:clamp(238px,40vw,408px);
+    max-height:94dvh;border-radius:20px
+  }
+}
+/* Short landscape screens keep both the controls and the preview in reach. */
+@media(min-width:600px) and (max-height:520px){
+  #study dialog:has(.room-wide:not([hidden])){width:min(760px,96vw);max-height:95dvh;inset:0;margin:auto;border-radius:16px}
+  #study dialog:has(.room-wide:not([hidden])) header{padding-block:3px}
+  #study dialog .room-wide:not([data-pane=task]),#study #room-task{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-items:start;
+  }
+  #study dialog .room-wide{padding-block:10px}
+  #study dialog .room-wide>.room-group{margin:0;min-width:0}
+  #study dialog [data-pane=objects] .room-row:nth-last-child(2){border-bottom:0}
+  #study dialog [data-pane=today] label:has(#room-goal){border:0;padding:0;margin:0}
+  #study dialog .room-wide>.scene-grid{grid-row:1/6}
+  #study dialog [data-pane=scene]>.room-setting{margin:0}
+  #study .room-wide .room-group .room-songs{max-height:clamp(100px,calc(95dvh - 128px),280px)}
+  #study .room-wide .room-group #room-plan:not([hidden])+.room-songs{max-height:clamp(76px,calc(95dvh - 268px),215px)}
+  #study #room-mixer{grid-row:1/4;grid-column:2;border:0;margin:0}
+  #study #room-task .room-following{grid-column:2;grid-row:1/4;min-width:0}
+  #study #room-task h3{border:0;padding:0}
+  #study #room-task .room-actions{grid-column:1/-1;margin-top:8px;padding-top:10px}
+  #study #room-task .room-actions button{flex:none;min-width:114px}
+}
+@media(min-aspect-ratio:2/1){
+  #study:before{content:"";position:absolute;inset:-6%;background:var(--room-view) center/cover;filter:blur(28px) brightness(.56) saturate(.7)}
+}

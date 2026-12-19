@@ -1288,3 +1288,47 @@ body[data-view=about] .about-intro+.about-now{margin-top:24px}
 :root:not(.keyboard-navigation) .listening-tools :is(input,button):focus{outline:none;box-shadow:none}
 .keyboard-navigation .listening-tools :is(input,button):focus{outline:1px solid var(--blue);outline-offset:2px}
 @media(pointer:coarse){.listening-tools button{min-height:42px}.sleep-options input{font-size:16px}}
+
+/* 工坊的窗景在音乐馆里作为唱片封套。 */
+.study-cover{display:block;background:#9dbde6 url('../study/spring-preview.webp') center / cover no-repeat}
+[data-theme=dark] .study-cover{background-image:url('../study/night-preview.webp')}
+.music-page .illustrated-heading{
+  display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
+  align-content:center;align-items:center
+}
+.music-page .illustrated-heading h1{max-width:none;grid-area:2/1}
+.music-page .heading-art{grid-area:1/2/3/3;right:0;max-width:100%}
+.music-page .study-entry{
+  grid-area:1/3/3/4;display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 7px;
+  border:1px solid color-mix(in srgb,var(--surface) 70%,var(--blue));border-radius:15px;
+  background:var(--card-bg);color:color-mix(in srgb,var(--blue) 75%,var(--ink));font-size:15px;font-weight:650;
+  box-shadow:0 3px 10px #14376a0c
+}
+.study-disc{position:relative;display:block;padding-right:14px}
+.study-disc::before{
+  content:"";position:absolute;inset:1px 0 1px auto;aspect-ratio:1;border-radius:50%;
+  box-shadow:inset 0 0 0 1px #c2daf241;
+  background:radial-gradient(circle,#92bfff 0 29%,transparent 31%),
+    repeating-radial-gradient(circle,#14203266 0 1px,transparent 1px 3px),
+    conic-gradient(#1f2c43,#5d7493 18%,#1f2c43 33% 60%,#596986 78%,#1f2c43 94%)
+}
+.study-disc .study-cover{position:relative;width:42px;aspect-ratio:1;border-radius:9px;box-shadow:1px 1px 3px #08142738}
+.music-page .study-entry:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(hover:hover){
+  .music-page .study-entry:hover{background:var(--surface);border-color:var(--blue);box-shadow:0 4px 12px #14376a1a}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .study-disc::before{transition:transform .22s ease}
+  .study-entry:hover .study-disc::before{transform:translateX(4px) rotate(24deg)}
+}
+@media(max-width:610px){
+  .music-page .study-entry{min-height:44px;gap:8px;padding:5px 11px 5px 5px;font-size:14px;border-radius:13px}
+  .study-disc .study-cover{width:34px;border-radius:8px}
+  .study-disc{padding-right:11px}
+}
+@media(max-width:470px){.music-page .heading-art{display:none}}
+@media(max-width:360px){.music-page .illustrated-heading{padding-inline:14px}}
+@media(max-width:319px){
+  .music-page .study-disc{display:none}
+  .music-page .study-entry{padding-inline:11px}
+}

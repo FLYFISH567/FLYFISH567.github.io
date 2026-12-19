@@ -137,6 +137,7 @@
       document.querySelectorAll('details[open]').forEach(details=>{details.open=false;});
       document.body.classList.remove('dialog-open');
       mark('dom.replace.start',fields);slot().replaceWith(document.importNode(content,true));mark('dom.replace.end',fields);
+      const previousView=document.body.dataset.view;
       document.body.dataset.view=next.body.dataset.view;
       document.title=next.title;
       for(const selector of ['meta[name="description"]','link[rel="canonical"]',...['type','title','description','url','image','image:alt'].map(key=>`meta[property="og:${key}"]`)]){
@@ -150,6 +151,7 @@
       const progress=document.querySelector('.reading-progress');if(progress)progress.hidden=next.body.dataset.view!=='post';
       if(historyMode==='push'){
         const state={flyfish:true};
+        if(next.body.dataset.view==='study'&&['music','toolbox'].includes(previousView))state.fromStudyEntry=true;
         if(next.body.dataset.view==='post'&&isArticleLibrary(new URL(current))){
           state.flyfishArticleReturn={url:current,position:positions.get(current)};
         }
