@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "diff": "9.0.0",
-    "dompurify": "3.5.1",
+    "dompurify": "3.5.2",
     "hexo": "^7.3.0",
     "hexo-bilibili-bangumi": "^1.11.1",
     "hexo-generator-archive": "^2.0.0",
