@@ -5,36 +5,35 @@
   leave:'M10 4H4v16h6 M8 12h13 M16 7l5 5-5 5',
   objects:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
   timer:'M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m-2 0v3m6 2 2-2m-8 8 3-4',
-  task:'M19 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7M9 15l1-4 8-8a2.1 2.1 0 0 1 3 3l-8 8-4 1Z M16 5l3 3',
+  task:'M3 5l2 2 3-4m3 2h10M3 12l2 2 3-4m3 2h10M3 19h4m4 0h10',
   radio:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2l12-5M12 13.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M15 12h3m-3 3h3',
   scene:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M3 16l5-5 5 5 3-3 5 5M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
-  today:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 14h.1M12 14h.1M16 14h.1M8 17h.1M12 17h.1',
   lamp:'M8 3h8l4 10H4ZM12 13v8m-5 0h10m0-8v4',
   cup:'M4 8h13v7q0 5-5 5H9q-5 0-5-5ZM17 9h1a3 3 0 0 1 0 6h-1M8 5V3m5 2V3',
   chime:'M12 2v3M5 13a7 7 0 0 1 14 0ZM12 13v3m-2 0h4v6h-4z',
   books:'M3 4h4v16H3zM8 4h4v16H8zM14 6l4-1 3 14-4 1zM3 8h4',
   tank:'M3 12q9-11 15 0-6 11-15 0ZM18 12l3-4v8zM8 11h.1',
-  summary:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12l3 3 5-6',
   confirm:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v5m0 3h.01'
-}; const objects={timer:'计时器',task:'笔记本',radio:'收音机',scene:'窗景',today:'日历',lamp:'台灯',cup:'水杯',chime:'风铃',books:'书架',tank:'鱼缸'}; %>
+}; const objects={timer:'计时器',task:'待办清单',radio:'收音机',scene:'窗景',lamp:'台灯',cup:'水杯',chime:'风铃',books:'书架',tank:'鱼缸'}; %>
 <section id="study" aria-labelledby="room-name" data-music="<%= url_for('/music/') %>" data-workshop="<%= url_for('/toolbox/') %>#toolbox-workshop">
   <div class="room-art">
     <div class="room-images" aria-hidden="true"></div>
     <div class="room-weather" aria-hidden="true"></div>
     <div class="room-pal" hidden aria-hidden="true"><img alt=""></div>
     <div class="room-keepsake" hidden aria-hidden="true"><span></span></div>
-    <button class="room-start" data-do="main"><span></span></button>
+    <div class="room-controls">
+      <button class="room-start" data-do="main">开始专注</button>
+      <button data-do="end" hidden>结束本轮</button>
+      <button data-do="rest" hidden>休息 5 分钟</button>
+    </div>
+    <div class="room-calendar" aria-hidden="true"><span class="room-date"></span></div>
     <% for(const [id,name] of Object.entries(objects)){ %>
+      <% if(id==='task'){ %><div class="room-notebook"><% } %>
       <button class="spot spot-<%= id %>" data-open="<%= id %>" aria-label="<%= id==='tank'?'投喂小鱼':name %>" <% if(id!=='tank'){ %>aria-haspopup="dialog"<% } %> data-title="<%= id==='tank'?'投喂小鱼':name %>">
         <% if(id==='timer'){ %><span id="room-time" role="timer">25:00</span><% } %>
         <% if(id==='task'){ %>
-          <span class="room-left-page">
-            <span id="room-round">本轮任务</span>
-            <span id="room-note">写下想做的事</span>
-            <span id="room-next"></span>
-          </span>
           <span class="room-right-page">
-            <span id="room-date-label"></span><span id="room-total"></span>
+            <span id="room-date-label"></span><span id="room-phase"></span>
           </span>
           <svg class="room-sketch" viewBox="0 0 138 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
             <path d="M69 51l4-34h12l4 33M70 17h18l-1-4H71zm4-5V6l5-4 5 4v6m-6-3h2m-7 16 13 4m-14 2 15 5m-10 13v-5q2-5 4 0v5"/>
@@ -43,7 +42,6 @@
             <path d="m45 59 17-2 7-5m17 4 10 2m-69 9h23m6 3h6m8-2h20m12 1h19m-87 6h8m9-1h22M6 38q6-5 13 0 2-6 12-6m1-13q7-4 12 2 2-6 11-6m43 10q5-3 8 1 1-5 7-5"/>
           </svg>
         <% } %>
-        <% if(id==='today'){ %><span class="room-date"></span><% } %>
         <% if(id==='tank'){ %>
           <i class="fish-food"></i>
           <svg class="room-fish" viewBox="0 0 70 32" aria-hidden="true">
@@ -54,17 +52,26 @@
           </svg>
         <% } %>
       </button>
+      <% if(id==='task'){ %>
+        <div class="room-left-page">
+          <b>待办清单</b>
+          <div id="room-preview">写下第一件事</div>
+        </div>
+      </div>
+      <% } %>
     <% } %>
   </div>
   <header class="room-top">
     <h1 id="room-name"><%- partial('brand-mark') %><%= page.title %></h1>
-    <div><% for(const [id,name] of Object.entries({decor:'布置书房',objects:'房间物件',sound:'声音',full:'全屏',leave:'离开书房'})){ %>
+    <div><% for(const [id,name] of Object.entries({objects:'书房物件',sound:'声音',full:'全屏',leave:'离开书房'})){ %>
       <button data-do="<%= id %>" title="<%= name %>" aria-label="<%= name %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= paths[id] %>"/></svg></button>
     <% } %></div>
   </header>
   <div class="room-notices" role="status"><span id="room-storage"></span><span id="room-msg"></span></div>
   <div class="room-toolbar">
-    <button data-open="radio">音乐</button><button data-open="task">任务</button><button data-open="scene">场景</button><button data-open="decor">布置</button><button data-open="objects">物件</button>
+    <% for(const [id,name] of Object.entries({task:'清单',timer:'计时',radio:'音乐',objects:'更多'})){ %>
+      <button data-open="<%= id %>" aria-haspopup="dialog"><svg class="room-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#room-icon-<%= id %>"/></svg><%= name %></button>
+    <% } %>
   </div>
   <dialog aria-labelledby="room-title">
     <header>
@@ -76,40 +83,36 @@
       <button data-do="close" aria-label="关闭"><svg class="room-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
     <section data-pane="objects" class="room-wide">
-      <% for(const [id,name] of Object.entries(objects)){ %>
-        <button class="room-row" data-open="<%= id %>"><svg class="room-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#room-icon-<%= id %>"/></svg><b><%= name %></b><span><%= ({timer:'计时模式与进度',task:'本轮与待办',radio:'选歌与播放',scene:'四季与昼夜',today:'专注记录与倒数',lamp:'开关与亮度',cup:'喝水提醒',chime:'试听与音量',books:'收藏与书影音',tank:'投喂小鱼'})[id] %></span></button>
+      <% for(const [id,name] of Object.entries({decor:'布置书房',...objects})){ %>
+        <button class="room-row" data-open="<%= id %>"><svg class="room-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#room-icon-<%= id %>"/></svg><b><%= name %></b><span><%= ({timer:'计时模式与进度',task:'笔记本',radio:'选歌与播放',scene:'四季与昼夜',decor:'角色与摆件',lamp:'开关与亮度',cup:'喝水提醒',chime:'试听与音量',books:'收藏与书影音',tank:'投喂小鱼'})[id] %></span></button>
       <% } %>
     </section>
     <section data-pane="timer">
       <form id="room-duration">
-        <select name="mode" aria-label="计时模式"><option value="down">倒计时</option><option value="up">正计时</option></select>
-        <small hidden>从零开始，手动结束并记录。最长 12 小时。</small>
-        <div class="room-flex room-choices"><% for(const m of [15,25,45,60]){ %><button type="button" data-min="<%= m %>"><%= m %> 分</button><% } %></div>
-        <label>自定义时长（1–180 分钟）<input type="number" min="1" max="180" step="1" required name="minutes"></label>
-        <button class="room-primary">应用</button>
+        <div class="room-flex room-choices" role="group" aria-label="计时模式">
+          <label><input type="radio" name="mode" value="down" checked>倒计时</label>
+          <label><input type="radio" name="mode" value="up">正计时</label>
+        </div>
+        <small hidden>从零开始，手动结束，最长 12 小时。</small>
+        <div id="room-minutes">
+          <div class="room-flex"><% for(const m of [15,25,45,60]){ %><button type="button" data-min="<%= m %>"><%= m %> 分</button><% } %></div>
+          <label>自定义时长（1–180 分钟）<input type="number" inputmode="numeric" min="1" max="180" step="1" required name="minutes"></label>
+        </div>
+        <div class="room-actions"><button class="room-primary" value="start">开始专注</button><button value="apply">只设置</button></div>
       </form>
       <div id="room-progress">
         <strong class="room-elapsed"></strong><p></p>
         <div class="room-actions"><button data-do="main" class="room-primary"></button><button data-do="end">提前结束</button></div>
       </div>
     </section>
-    <section data-pane="task" class="room-wide">
+    <section data-pane="task">
       <form id="room-task">
-        <div class="room-writing">
-          <input aria-label="本轮任务" name="note" maxlength="60" placeholder="这一轮想做什么？" autocomplete="off">
-          <span id="room-count"></span>
+        <div class="room-flex">
+          <div class="room-writing"><textarea rows="1" aria-label="新待办" name="entry" maxlength="60" placeholder="写下待办" autocomplete="off" enterkeyhint="done"></textarea><span aria-hidden="true"></span></div>
+          <button class="room-primary" type="submit" disabled>添加</button>
         </div>
-        <div class="room-task-state">
-          <label><input type="checkbox" name="done"> 已完成</label>
-          <button type="button" class="room-plain" data-do="clear">清空本轮</button>
-        </div>
-        <div class="room-following">
-          <h3>接下来</h3>
-          <div id="room-todos"></div>
-          <div class="room-flex"><input aria-label="下一项任务" name="next" maxlength="60" placeholder="下一项待办" autocomplete="off"><button type="button" data-do="add">添加</button></div>
-        </div>
-        <label class="room-setting"><input type="checkbox" name="remember"> 在这台设备记住任务和待办</label>
-        <div class="room-actions"><button type="button" data-do="close">取消</button><button class="room-primary">保存</button></div>
+        <ul id="room-todos" aria-label="待办事项"></ul>
+        <label class="room-setting"><input type="checkbox" name="remember"> 在这台设备记住清单</label>
       </form>
     </section>
     <section data-pane="scene" class="room-wide">
@@ -130,25 +133,11 @@
         <% } %>
       </div>
       <div class="room-options" role="group" aria-label="桌面摆件">
-        <% for(const [id,name,mins] of [['none','无摆件',0],['boat','纸船',15],['jar','星光瓶',45],['tower','灯塔',90]]){ %>
-          <button data-item="<%= id %>" data-minutes="<%= mins %>"><% if(mins){ %><i></i><% } %><%= name %><small hidden><%= mins %> 分钟</small></button>
+        <% for(const [id,name] of [['none','无摆件'],['boat','纸船'],['jar','星光瓶'],['tower','灯塔']]){ %>
+          <button data-item="<%= id %>"><% if(id!=='none'){ %><i></i><% } %><%= name %></button>
         <% } %>
       </div>
-      <label class="room-setting"><input type="checkbox" id="room-unlock"> 按专注时长解锁摆件</label>
-      <small id="room-milestones" hidden></small>
       <div class="room-actions"><button data-do="close">取消</button><button class="room-primary" data-do="place">应用</button></div>
-    </section>
-    <section data-pane="today" class="room-wide">
-      <div class="room-group">
-        <label>查看日期<input type="date" id="room-day"></label>
-        <div class="room-flex room-days"><button data-do="yesterday">前一天</button><button data-do="today">今天</button><button data-do="tomorrow">后一天</button></div>
-        <strong></strong><ol></ol><button class="room-plain" data-do="wipe">清除当日记录</button>
-      </div>
-      <div class="room-group">
-        <label>目标日期<input type="date" id="room-goal"></label><output></output>
-        <label class="room-setting"><input type="checkbox" id="room-retain"> 在本机保留往日记录</label>
-        <small>关闭时只保留今天。记录不含任务内容。</small><button class="room-plain" data-do="erase">清除全部历史</button>
-      </div>
     </section>
     <section data-pane="lamp">
       <div class="room-flex room-choices"><button data-light="0">关灯</button><button data-light="auto">跟随场景</button><button data-light="100">开灯</button></div>
@@ -157,7 +146,7 @@
     </section>
     <section data-pane="cup">
       <label class="room-setting"><input type="checkbox" id="room-water"> 本轮专注结束时提醒喝水</label>
-      <small>只在完成摘要中提醒一次，提前结束时取消。</small>
+      <small>本轮完成时提醒一次，提前结束时取消。</small>
     </section>
     <section data-pane="chime">
       <button data-do="listen" class="room-primary">轻敲风铃</button>
@@ -202,7 +191,7 @@
         </form>
         <div class="room-songs"></div>
         <small id="room-plan-note" hidden>离开书房后恢复原播放顺序，待播队列不变。</small>
-        <button class="room-plain" data-do="leave">前往音乐馆 · 含 B 站歌单</button>
+          <button class="room-plain" data-do="music">前往音乐馆 · 含 B 站歌单</button>
       </div>
     </section>
     <section data-pane="sound" class="room-wide">
@@ -210,11 +199,6 @@
       <div id="room-mixer"></div>
       <label class="room-setting"><input type="checkbox" id="room-bell"> 专注完成时轻响一声</label>
       <button data-do="mute" class="room-primary">全部静音</button>
-    </section>
-    <section data-pane="summary">
-      <strong class="room-elapsed"></strong><p></p><strong id="room-drink" hidden>休息一下，喝口水吧。</strong><label><input type="checkbox" id="room-check"> <span></span></label>
-      <div class="room-actions"><button data-do="rest" class="room-primary">休息 5 分钟</button><button data-do="again">再来一轮</button></div>
-      <button class="room-plain" data-do="close">收起</button>
     </section>
     <section data-pane="confirm"><p></p><div class="room-actions"></div></section>
     <small role="status" id="room-alert"></small>
@@ -227,5 +211,13 @@
       <button data-do="next" aria-label="下一首" title="下一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h2v14h-2zM5 5v14l11-7z"/></svg></button>
     </div>
     <label>音乐音量<input type="range" min="0" max="1" step=".01"></label>
+  </template>
+  <template id="room-todo">
+    <li>
+      <label><input type="checkbox"></label>
+      <div class="room-writing"><textarea rows="1" maxlength="60" autocomplete="off" enterkeyhint="done"></textarea><span aria-hidden="true"></span></div>
+      <button type="button" title="移除"><svg class="room-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6"/></svg></button>
+      <div class="room-recovery" hidden><span role="status"></span><button type="button" class="room-plain">撤销</button></div>
+    </li>
   </template>
 </section>

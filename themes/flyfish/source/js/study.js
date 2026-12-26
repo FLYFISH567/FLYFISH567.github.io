@@ -6,10 +6,8 @@
     const s=Math.ceil(ms/1000);
     return two(Math.floor(s/60))+':'+two(s%60);
   };
-  const date=t=>new Date(t).toLocaleDateString('sv-SE');
   const clock=t=>new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
-  const titles={timer:'计时器',task:'本轮任务',today:'专注日历',radio:'收音机',sound:'声音',scene:'窗景',objects:'房间物件',summary:'专注完成',lamp:'台灯',chime:'风铃',cup:'喝水提醒',books:'书架',decor:'布置书房'};
-  const span=seconds=>seconds<60?seconds+' 秒':(seconds>=3600?Math.floor(seconds/3600)+' 小时 ':'')+Math.floor(seconds%3600/60)+' 分钟';
+  const titles={timer:'计时器',task:'待办清单',radio:'收音机',sound:'声音',scene:'窗景',objects:'书房物件',lamp:'台灯',chime:'风铃',cup:'喝水提醒',books:'书架',decor:'布置书房'};
   // Pack whole songs, then play them in curated order. Round each duration up to
   // a tenth of a second, so the set never exceeds the requested metadata length.
   function arrangeSongs(songs,seconds,offset){
@@ -49,16 +47,16 @@
     const $=q=>root.querySelector(q), all=q=>[...root.querySelectorAll(q)];
     const dialog=$('dialog'),panel=id=>$('[data-pane="'+id+'"]'),action=id=>$('[data-do="'+id+'"]');
     const task=$('#room-task'),duration=$('#room-duration'),start=action('main');
+    const pageTitle=document.title;
     const radio=window.FlyfishRadio,ambient=window.FlyfishAmbience||[];
     const existing=ambient.filter(s=>s.enabled);
     const events=new AbortController(),{signal}=events;
-    let pane='',temporary=false,owner=false,release,phase='ready',remaining,until,started,round;
-    let data={},muted=false,alertContext,quietTimer,lastWrite=0,lastTime='',lastClick=0;
+    let pane='',temporary=false,owner=false,release,phase='ready',remaining,until;
+    let data={},muted=false,alertContext,quietTimer,messageTimer,previewTimer,lastPress,lastWrite=0,lastTime='';
     const limit=()=>data.up?12*3600000:data.minutes*60000;
-    let today='',endOfDay=0,drink=false,summarySeconds=0;
+    let endOfDay=0;
     function calendar(){
       const now=new Date(),month=now.getMonth(),year=now.getFullYear();
-      today=date(now);
       endOfDay=+new Date(year,month,now.getDate()+1);
       $('.room-date').replaceChildren();
       for(let day=1;day<=new Date(year,month+1,0).getDate();day++){
@@ -68,74 +66,101 @@
         $('.room-date').append(cell);
       }
       $('#room-date-label').textContent=(month+1)+'月'+now.getDate()+'日 周'+'日一二三四五六'[now.getDay()];
-      $('#room-day').max=today;
     }
     calendar();
-    const warn=()=>{temporary=true;$('#room-storage').textContent='仅本页有效，刷新后记录会丢失';};
+    const warn=()=>{temporary=true;$('#room-storage').textContent='无法保存到本机，刷新后更改会丢失';};
     function read(){
       try{data=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{warn();}
       data.minutes=Number.isInteger(data.minutes)&&data.minutes>=1&&data.minutes<=180?data.minutes:25;
-      data.records=Array.isArray(data.records)?data.records:[];
-      if(!data.retain)data.records=data.records.filter(r=>date(r.end)===today);
-      data.todos=data.todos||[];
+      // Fold the previous task and queue into one list. Leave past sessions untouched.
+      if(!Array.isArray(data.checklist)){
+        data.checklist=(data.todos||[]).map(text=>({text,done:false}));
+        if(data.note)data.checklist.unshift({text:data.note,done:!!data.done});
+      }
+      delete data.note;delete data.done;delete data.todos;
       data.favorites=data.favorites||[];
-      data.note=data.note||'';
       const snapshot=data.snapshot?.remaining>0?data.snapshot:null;
       phase=snapshot?'paused':'ready';
       remaining=snapshot?.remaining??limit();
-      round=snapshot?.round;started=snapshot?.started;
     }
     const left=()=>['running','rest'].includes(phase)?Math.max(0,until-Date.now()):remaining;
     const elapsed=()=>Math.max(0,Math.floor((limit()-left())/1000));
     function save(){
       if(!owner||temporary)return;
-      data.snapshot=['running','paused'].includes(phase)?{remaining:left(),round,started}:null;
-      if(!data.retain)data.records=data.records.filter(r=>date(r.end)===today);
-      try{localStorage.setItem(key,JSON.stringify(data.remember===false?{...data,note:'',done:false,todos:[]}:data));}
+      data.snapshot=['running','paused'].includes(phase)?{remaining:left()}:null;
+      try{localStorage.setItem(key,JSON.stringify(data.remember===false?{...data,checklist:[]}:data));}
       catch{warn();}
       lastWrite=Date.now();
     }
-    function say(text){$('#room-msg').textContent=text;}
+    function say(text,ms){
+      clearTimeout(messageTimer);
+      $('#room-msg').textContent=text;
+      if(ms)messageTimer=setTimeout(()=>say(''),ms);
+    }
     function wake(){
       root.classList.remove('quiet');clearTimeout(quietTimer);
-      if(phase==='running')quietTimer=setTimeout(()=>root.classList.add('quiet'),3000);
+      quietTimer=setTimeout(()=>root.classList.add('quiet'),3000);
+    }
+    function tabTitle(){
+      const stamp=phase==='running'?lastTime:phase==='rest'?'休息 '+lastTime:phase==='done'?'专注完成':'';
+      const title=document.hidden&&stamp?stamp+' · '+pageTitle:pageTitle;
+      if(document.title!==title)document.title=title;
     }
     function paper(){
-      const total=data.records.reduce((s,r)=>s+(date(r.end)===today?r.seconds:0),0);
-      $('#room-round').textContent=phase==='rest'?'休息中':phase==='paused'?'已暂停':data.up?'正计时':'本轮任务';
-      $('#room-note').textContent=(data.done?'✓ ':'')+(data.note||'写下想做的事');
-      $('#room-next').textContent=data.todos.length?'待办 '+data.todos.length+' 项':'';
-      $('#room-total').textContent='专注 '+(total?span(total):'0 分钟');
-      $('.spot-task').setAttribute('aria-label','笔记本'+(data.note?' · '+data.note:''));
+      clearTimeout(previewTimer);
+      const preview=$('#room-preview'),pending=data.checklist.filter(item=>!item.done);
+      const focusAt=all('#room-preview input').indexOf(document.activeElement);
+      const visible=pending.length?pending:data.checklist;
+      preview.replaceChildren();
+      if(!visible.length)preview.textContent='写下第一件事';
+      for(const item of visible.slice(0,2)){
+        const line=document.createElement('span'),check=document.createElement('input'),text=document.createElement('span');
+        check.type='checkbox';check.checked=item.done;check.disabled=!owner;
+        check.setAttribute('aria-label',item.text);
+        text.className='room-line';text.setAttribute('aria-hidden','true');text.textContent=item.text;
+        line.classList.toggle('checked',item.done);
+        check.onchange=()=>{
+          item.done=check.checked;line.classList.toggle('checked',item.done);save();
+          // Keep the tick under the pointer briefly so a second tap reverses it.
+          clearTimeout(previewTimer);previewTimer=setTimeout(paper,1200);
+        };
+        line.append(check,text);preview.append(line);
+      }
+      if(focusAt>=0)(preview.querySelectorAll('input')[focusAt]||$('.spot-task')).focus({preventScroll:true});
+      $('#room-phase').textContent=owner?({paused:'已暂停',rest:'休息中',done:'专注完成'})[phase]||(data.up?'正计时':''):'';
+      $('.spot-task').setAttribute('aria-label','待办清单'+(pending.length?'，'+pending.length+' 件待办，'+pending[0].text:''));
     }
     function draw(){
-      root.dataset.state=phase;
+      root.dataset.state=owner?phase:'waiting';
       start.disabled=!owner;
-      start.firstElementChild.textContent=owner?({ready:'开始专注',running:'暂停',paused:'继续',rest:'结束休息',done:'查看本轮'})[phase]:'另一页使用中';
+      start.textContent=owner?({ready:'开始专注',running:'暂停',paused:'继续',rest:'结束休息',done:'再来一轮'})[phase]:'另一页使用中';
+      action('end').hidden=!owner||phase!=='paused';
+      action('rest').hidden=phase!=='done';
       const countUp=data.up&&phase!=='rest';
-      const current=time(countUp?(phase==='done'?summarySeconds:elapsed())*1000:left());
+      const current=time(countUp?elapsed()*1000:left());
       if(lastTime!==current){
         lastTime=current;
         $('#room-time').innerHTML=digits(current);
         $('.spot-timer').setAttribute('aria-label','计时器 '+current);
       }
+      tabTitle();
       if(pane==='timer'){
         const progress=$('#room-progress');
-        duration.hidden=phase!=='ready';
+        duration.hidden=phase!=='ready'&&phase!=='done';
         progress.hidden=!duration.hidden;
         progress.querySelector('strong').textContent=current;
         progress.querySelector('p').textContent=phase==='paused'?(countUp?'已暂停 · 已专注时长':'已暂停 · 剩余时间'):
           phase==='rest'?'休息倒计时':countUp?'已专注时长':'剩余时间 · 预计 '+clock(until)+' 结束';
         progress.querySelector('button').textContent=start.textContent;
-        action('end').hidden=phase==='rest';
-        action('end').textContent=countUp?'完成本轮':'提前结束';
+        const end=progress.querySelector('[data-do=end]');
+        end.hidden=phase==='rest';
+        end.textContent=phase==='paused'?'结束本轮':countUp?'完成本轮':'提前结束';
       }
     }
     function change(state){
       phase=state;say('');save();paper();draw();wake();
     }
     function reset(){
-      if(data.done){data.note=data.todos.shift()||'';data.done=false;}
       remaining=limit();change('ready');
     }
     function ring(){
@@ -147,33 +172,30 @@
     function prepareBell(){
       if(!data.bell||!window.AudioContext)return;
       alertContext??=new AudioContext();
-      alertContext.resume().catch(()=>say('提示音不可用，结束时将显示摘要'));
+      alertContext.resume().catch(()=>say('提示音不可用，结束时会在页面提醒'));
     }
     function finish(complete){
       const seconds=elapsed();
-      drink=data.water&&complete;data.water=false;
-      if(seconds>0&&!data.records.some(r=>r.round===round)){
-        if(data.unlock)data.unlockedSeconds=(data.unlockedSeconds||0)+seconds;
-        data.records.push({round,started,end:complete&&phase==='running'?until:Date.now(),seconds,complete});
-      }
+      const drink=data.water;
+      data.water=false;
       if(!complete||!seconds){reset();return;}
-      summarySeconds=seconds;
-      remaining=0;change('done');ring();
-      if(!dialog.open||pane==='timer'||pane==='confirm'&&data.up)open('summary');
-      else $('#room-alert').textContent='本轮已完成，关闭面板查看摘要。';
+      remaining=left();change('done');ring();
+      if(pane==='timer')close();
+      const message=drink?'专注完成，喝口水吧':'本轮专注完成';
+      if(dialog.open)$('#room-alert').textContent=message;
+      else say(message,4500);
     }
     function tick(){
       if(signal.aborted)return;
       scenery.update(data,phase);
       if(Date.now()>=endOfDay){
-        calendar();save();paper();
-        if(pane==='today')records(today);
+        calendar();
       }
       if(!owner)return;
       if(phase==='running'||phase==='rest'){
         if(left()===0){
           if(phase==='running')finish(true);
-          else{reset();if(pane==='timer')close();say('休息结束，可以开始下一轮了');}
+          else{reset();if(pane==='timer')close();say('休息结束',3500);}
         }else{
           draw();
           if(phase==='running'&&Date.now()-lastWrite>=15000)save();
@@ -188,63 +210,17 @@
       }
     }
     function run(){
-      if(phase==='ready'){
-        round=Date.now()+'-'+Math.random();started=Date.now();muted=false;
-        remaining=limit();if(!data.note)data.note=data.todos.shift()||'';
-      }
+      if(phase==='ready'||phase==='done'){muted=false;remaining=limit();}
       prepareBell();until=Date.now()+remaining;change('running');
     }
     function pause(){remaining=left();change('paused');}
     function main(){
-      if(!owner||Date.now()-lastClick<350)return;
-      lastClick=Date.now();
-      if(phase==='done'){open('summary');return;}
+      if(!owner)return;
       close();say('');
       if(phase==='running')pause();
       else if(phase==='rest')reset();
       else run();
     }
-    function records(selected=today){
-      const view=panel('today'),list=view.querySelector('ol');
-      const rows=data.records.filter(r=>date(r.end)===selected);
-      $('#room-day').value=selected;
-      action('tomorrow').disabled=selected>=today;
-      $('#room-retain').checked=!!data.retain;
-      $('#room-goal').value=data.goal||'';
-      const days=(Date.parse(data.goal)-Date.parse(today))/86400000;
-      view.querySelector('output').textContent=!data.goal?'':days===0?'今天就是目标日':days>0?'还有 '+days+' 天':'目标日已过 '+(-days)+' 天';
-      const total=rows.reduce((n,r)=>n+r.seconds,0);
-      view.querySelector('strong').textContent=rows.length?Math.floor(total/60)+' 分 '+total%60+' 秒 · 完成 '+rows.filter(r=>r.complete).length+' 轮':(selected===today?'今天':'当天')+'没有专注记录';
-      list.replaceChildren();
-      for(const r of rows.slice().reverse()){
-        const li=document.createElement('li');
-        li.textContent=clock(r.started)+' – '+clock(r.end)+(date(r.started)!==date(r.end)?' 跨日':'')+' · '+time(r.seconds*1000)+(r.complete?' 完成':' 提前结束');
-        list.append(li);
-      }
-      action('wipe').hidden=!rows.length||!owner;
-      action('erase').hidden=!data.records.length||!owner;
-      $('#room-goal').disabled=$('#room-retain').disabled=!owner;
-    }
-    function clearHistory(scope){
-      const selected=$('#room-day').value;
-      const back=()=>{open('today');records(selected);};
-      const choice=scope==='day'?'清除 '+selected+' 的记录？':scope==='past'?'关闭历史并清除往日记录？':'清除全部历史？';
-      ask(choice,'清除后无法恢复，正在进行的专注不受影响。',[['确认清除',()=>{
-        if(scope==='past')data.retain=false;
-        else data.records=scope==='day'?data.records.filter(r=>date(r.end)!==selected):[];
-        save();paper();back();
-      }],['取消',back]],back);
-    }
-    function shiftDay(n){
-      const day=new Date($('#room-day').value+'T12:00:00');
-      day.setDate(day.getDate()+n);records(date(day));
-    }
-    $('#room-day').onchange=e=>records(e.target.value&&e.target.validity.valid?e.target.value:today);
-    $('#room-goal').onchange=e=>{data.goal=e.target.value;save();records($('#room-day').value);};
-    $('#room-retain').onchange=e=>{
-      if(!e.target.checked&&data.records.some(r=>date(r.end)!==today))clearHistory('past');
-      else{data.retain=e.target.checked;save();}
-    };
 
     const scenery=window.FlyfishStudyScenery(root,signal,say);
     let feeding;
@@ -455,65 +431,90 @@
       if(e.target.type==='range')paintRange(e.target);
     },{signal});
     $('#room-bell').onchange=e=>{data.bell=e.target.checked;muted=false;save();prepareBell();};
-    $('#room-check').onchange=e=>{data.done=e.target.checked;save();paper();};
-    let draft=[];
-    function taskState(){
-      const {note,done,next}=task.elements;
-      $('#room-count').textContent=note.value.length+' / '+note.maxLength;
-      done.disabled=!note.value.trim();
-      if(done.disabled)done.checked=false;
-      action('clear').disabled=!note.value;
-      action('add').disabled=!next.value.trim();
-    }
-    function renderTasks(){
-      const list=$('#room-todos');
-      list.replaceChildren();
-      draft.forEach((text,index)=>{
-        const row=document.createElement('div'),pick=document.createElement('button'),remove=document.createElement('button');
-        pick.type=remove.type='button';
-        pick.textContent=text;pick.title='设为本轮任务';pick.setAttribute('aria-label','设为本轮任务 '+text);
-        pick.onclick=()=>{
-          const current=task.elements.note.value.trim();
-          if(current&&!task.elements.done.checked)draft[index]=current;
-          else draft.splice(index,1);
-          task.elements.note.value=text;task.elements.done.checked=false;renderTasks();taskState();task.elements.note.focus();
+    const entry=task.elements.entry,todos=$('#room-todos'),removals=new Set();
+    function saveList(){save();paper();}
+    function appendTask(item){
+      const row=$('#room-todo').content.firstElementChild.cloneNode(true);
+      const check=row.querySelector('input'),edit=row.querySelector('textarea'),remove=row.querySelector('button');
+      const recovery=row.querySelector('.room-recovery'),undo=recovery.querySelector('button');
+      function updateRow(){
+        edit.value=edit.nextElementSibling.textContent=item.text;
+        check.setAttribute('aria-label','完成 '+item.text);
+        edit.setAttribute('aria-label','编辑 '+item.text);
+        remove.setAttribute('aria-label','移除 '+item.text);
+      }
+      check.checked=item.done;
+      check.onchange=()=>{item.done=check.checked;saveList();};
+      edit.oninput=()=>{edit.nextElementSibling.textContent=edit.value;};
+      edit.onblur=()=>{
+        const text=edit.value.trim();
+        if(text&&text!==item.text){item.text=text;saveList();}
+        updateRow();
+      };
+      edit.onkeydown=e=>{
+        if(e.isComposing||!['Enter','Escape'].includes(e.key))return;
+        e.preventDefault();
+        if(e.key==='Escape')edit.value=item.text;
+        edit.blur();check.focus();
+      };
+      remove.onclick=()=>{
+        data.checklist.splice(data.checklist.indexOf(item),1);
+        saveList();
+        row.classList.add('removed');recovery.hidden=false;
+        recovery.querySelector('span').textContent='已移除 · '+item.text;
+        undo.setAttribute('aria-label','撤销移除 '+item.text);
+        undo.focus({preventScroll:true});
+        const timer=setTimeout(()=>{
+          removals.delete(timer);
+          if(document.activeElement===undo)(todos.querySelector('li:not(.removed) input')||action('close')).focus({preventScroll:true});
+          row.remove();
+        },5000);
+        removals.add(timer);
+        undo.onclick=()=>{
+          clearTimeout(timer);removals.delete(timer);
+          row.classList.remove('removed');recovery.hidden=true;
+          // Visible rows preserve order even when several removals overlap.
+          const index=all('#room-todos li:not(.removed)').indexOf(row);
+          data.checklist.splice(index,0,item);saveList();
+          check.focus({preventScroll:true});
         };
-        remove.textContent='移除';remove.setAttribute('aria-label','移除 '+text);
-        remove.onclick=()=>{draft.splice(index,1);renderTasks();task.elements.next.focus();};
-        row.append(pick,remove);list.append(row);
-      });
+      };
+      updateRow();todos.append(row);
     }
-    function addTask(){
-      const next=task.elements.next;
-      const text=next.value.trim();
-      if(!text)return;
-      draft.push(text);next.value='';
-      renderTasks();taskState();
-      const list=$('#room-todos');
-      list.scrollTop=list.scrollHeight;
-      next.focus();
-    }
-    task.elements.next.onkeydown=e=>{
-      if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addTask();}
+    entry.oninput=()=>{
+      entry.nextElementSibling.textContent=entry.value;
+      task.querySelector('button').disabled=!entry.value.trim();
     };
-    task.elements.next.oninput=taskState;
+    entry.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.isComposing){e.preventDefault();task.requestSubmit();}
+    };
+    task.onsubmit=e=>{
+      e.preventDefault();
+      const text=entry.value.trim();
+      if(!text)return;
+      const item={text,done:false};
+      data.checklist.push(item);appendTask(item);saveList();
+      entry.value='';entry.oninput();
+      todos.scrollTop=todos.scrollHeight;entry.focus();
+    };
+    task.elements.remember.onchange=e=>{data.remember=e.target.checked;save();};
     duration.elements.minutes.oninput=()=>{
       for(const button of all('[data-min]'))button.setAttribute('aria-pressed',String(Number(button.dataset.min)===duration.elements.minutes.valueAsNumber));
     };
-    duration.elements.mode.onchange=()=>{
+    function setMode(){
       const up=duration.elements.mode.value==='up';
-      duration.querySelector('.room-flex').hidden=duration.querySelector('label').hidden=duration.elements.minutes.disabled=up;
+      $('#room-minutes').hidden=duration.elements.minutes.disabled=up;
       duration.querySelector('small').hidden=!up;
-    };
+    }
+    for(const input of duration.elements.mode)input.onchange=setMode;
 
-    function open(id,preserveDraft=false){
+    function open(id){
       if(id==='tank'){feed();return;}
       if(!owner&&['task','timer','cup','scene','decor'].includes(id)){
         if(dialog.open)$('#room-alert').textContent='另一页正在使用书房';
         else say('另一页正在使用书房');
         return;
       }
-      if(id==='timer'&&phase==='done')id='summary';
       pane=id;
       $('#room-title').textContent=titles[id]||'确认';
       $('#room-title-icon').setAttribute('href','#room-icon-'+id);
@@ -521,42 +522,30 @@
       for(const section of all('[data-pane]'))section.hidden=section.dataset.pane!==id;
       if(id==='timer'){
         duration.elements.minutes.value=data.minutes;duration.elements.minutes.oninput();
-        duration.elements.mode.value=data.up?'up':'down';duration.elements.mode.onchange();draw();
+        duration.elements.mode.value=data.up?'up':'down';setMode();draw();
       }
       scenery.open(id,data);
       if(id==='books'){search.value='';library('favorites');}
-      if(id==='task'&&!preserveDraft){
-        task.elements.note.value=data.note;task.elements.done.checked=!!data.done;
+      if(id==='task'){
         task.elements.remember.checked=data.remember!==false;
-        task.elements.next.value='';draft=data.todos.slice();renderTasks();taskState();
-        $('#room-todos').scrollTop=0;
+        if(!todos.childElementCount)data.checklist.forEach(appendTask);
+        else all('#room-todos li:not(.removed) input').forEach((box,i)=>{box.checked=data.checklist[i].done;});
+        entry.oninput();todos.scrollTop=0;
       }
       if(id==='cup')$('#room-water').checked=!!data.water;
-      if(id==='today')records();
       if(id==='radio'||id==='sound'){
         $('#room-bell').checked=!!data.bell;
         syncSound();
         if(id==='radio'){picker.value=radio.state().key;if(!picker.value)picker.selectedIndex=0;selectMode(false);}
       }
-      if(id==='summary'){
-        panel(id).querySelector('strong').textContent=time(summarySeconds*1000);
-        panel(id).querySelector('p').textContent='本轮专注时长 · 今天已完成 '+data.records.filter(r=>r.complete&&date(r.end)===today).length+' 轮';
-        $('#room-drink').hidden=!drink;
-        const label=panel(id).querySelector('label');label.hidden=!data.note;
-        label.querySelector('span').textContent=data.note;$('#room-check').checked=!!data.done;
-      }
       panel(id).querySelectorAll('input[type=range]').forEach(paintRange);
       if(!dialog.open)dialog.showModal();
       panel(id).scrollTop=0;
-      if(id==='task')task.elements.note.focus();
+      if(id==='task'&&!window.matchMedia?.('(pointer: coarse)').matches)entry.focus();
       else action('close').focus({preventScroll:true});
     }
     function close(){
       scenery.close(pane,data);
-      if(phase==='done'){
-        if(pane!=='summary'){open('summary');return;}
-        reset();
-      }
       pane='';dialog.close();
     }
     let cancelConfirm;
@@ -573,27 +562,15 @@
     }
     function dismiss(){
       if(pane==='confirm'){cancelConfirm();return;}
-      if(pane==='task'&&(task.elements.note.value!==data.note||task.elements.done.checked!==!!data.done||
-        task.elements.remember.checked!==(data.remember!==false)||task.elements.next.value.trim()||JSON.stringify(draft)!==JSON.stringify(data.todos))){
-        const back=()=>open('task',true);
-        ask('保留修改？','任务还有未保存的内容。',[['保存',saveTask],['放弃修改',close],['继续编辑',back]],back);
-        return;
-      }
       close();
     }
-    function saveTask(){
-      if(task.elements.next.value.trim())addTask();
-      data.todos=draft;
-      data.note=task.elements.note.value.trim();data.done=!!data.note&&task.elements.done.checked;
-      data.remember=task.elements.remember.checked;save();paper();close();
-    }
-    task.onsubmit=e=>{e.preventDefault();saveTask();};
-    task.elements.note.oninput=()=>{task.elements.done.checked=false;taskState();};
     duration.onsubmit=e=>{
-      e.preventDefault();if(phase!=='ready')return;
+      e.preventDefault();if(phase!=='ready'&&phase!=='done')return;
       data.up=duration.elements.mode.value==='up';
       if(!data.up)data.minutes=duration.elements.minutes.valueAsNumber;
-      remaining=limit();save();paper();draw();close();
+      close();
+      if(e.submitter?.value==='apply')reset();
+      else run();
     };
     dialog.oncancel=e=>{e.preventDefault();dismiss();};
     dialog.onclick=e=>{
@@ -601,38 +578,41 @@
       const rect=dialog.getBoundingClientRect();
       if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dismiss();
     };
-    function exit(){
+    function exit(toMusic){
       pane='';dialog.close();
       if(document.fullscreenElement)document.exitFullscreen();
-      if(history.state?.fromStudyEntry){history.back();return;}
+      if(!toMusic&&history.state?.fromStudyEntry){history.back();return;}
       // 单独开标签页时没有站内历史，只认本站的音乐馆来源。
       const from=new URL(document.referrer||location.href);
-      const target=from.origin===location.origin&&from.pathname===root.dataset.music ? root.dataset.music : root.dataset.workshop;
+      const target=toMusic||(from.origin===location.origin&&from.pathname===root.dataset.music) ? root.dataset.music : root.dataset.workshop;
       if(window.FlyfishNavigator?.enabled)window.FlyfishNavigator.navigate(target);
       else location.assign(target);
     }
-    function confirmEnd(leaving){
-      const resume=phase==='running';
-      if(resume)pause();
-      const stay=()=>{close();if(resume)run();};
-      const choices=[];
-      if(leaving)choices.push(['暂停并离开',exit]);
-      choices.push([leaving?'结束并离开':'结束并记录',()=>{
-        finish(!!data.up);
-        if(leaving)exit();else if(phase!=='done')close();
-      }],[leaving?'留在书房':'取消',stay]);
-      ask(leaving?'离开书房？':data.up?'完成本轮？':'提前结束？','已专注 '+time(elapsed()*1000)+(data.up?'。':'，提前结束不计完成轮数。'),choices,stay);
+    function leave(toMusic=false){
+      if(!owner){exit(toMusic);return;}
+      const running=phase==='running';
+      if(running)pause();
+      const unsaved=[];
+      if(temporary&&phase==='paused')unsaved.push('计时进度');
+      if((temporary||data.remember===false)&&data.checklist.length)unsaved.push('清单');
+      if(!unsaved.length){exit(toMusic);return;}
+      const stay=()=>{close();if(running)run();};
+      ask('离开书房？',unsaved.join('和')+'只在本页有效，离开后会丢失。',[['留在书房',stay],['仍然离开',()=>exit(toMusic)]],stay);
+    }
+    function end(){
+      if(!owner)return;
+      const stop=()=>{close();finish(!!data.up);};
+      if(phase==='paused'){stop();return;}
+      pause();
+      const resume=()=>{close();run();};
+      ask(data.up?'完成本轮？':'提前结束？','已专注 '+time(elapsed()*1000),[['确认结束',stop],['取消',resume]],resume);
     }
     const handlers={
-      main,close:dismiss,objects:()=>open('objects'),sound:()=>open('sound'),
-      leave:()=>owner&&phase==='running'?confirmEnd(true):exit(),
+      main,end,leave,music:()=>leave(true),close:dismiss,objects:()=>open('objects'),sound:()=>open('sound'),
       full:async()=>{
         try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen();}
         catch{say('当前浏览器无法切换全屏');}
       },
-      clear:()=>{task.elements.note.value='';taskState();task.elements.note.focus();},
-      add:addTask,
-      decor:()=>open('decor'),
       apply:()=>{scenery.apply('scene',data);save();close();},
       place:()=>{scenery.apply('decor',data);save();close();},
       listen:chime,
@@ -643,11 +623,7 @@
         radio.beginSet(planned);syncSound();panel('radio').scrollTop=0;
       },
       stopSet:()=>{radio.endSet();syncSound();},
-      end:()=>confirmEnd(false),
       rest:()=>{close();remaining=300000;until=Date.now()+remaining;change('rest');},
-      again:()=>{close();run();},
-      wipe:()=>clearHistory('day'),erase:()=>clearHistory('all'),
-      yesterday:()=>shiftDay(-1),today:()=>records(),tomorrow:()=>shiftDay(1),
       mute:()=>{radio.pause();ambient.forEach(s=>s.setEnabled(false));stopWind();muted=true;syncSound();$('#room-alert').textContent='音乐和环境音已关闭，本轮结束提示已静音';},
       play:()=>radio.toggle(),prev:()=>radio.step(-1),next:()=>radio.step(1)
     };
@@ -655,6 +631,17 @@
       const b=e.target.closest('button');
       if(!b||b.disabled)return;
       const before=phase;tick();if(before!==phase)return;
+      if(b.dataset.do==='main'||b.dataset.do==='end'){
+        // The Pause button splits in two. Ignore a second tap at the same spot only.
+        const now=Date.now();
+        if(lastPress&&now-lastPress.time<350){
+          const sameSpot=e.detail&&lastPress.pointer
+            ? Math.hypot(e.clientX-lastPress.x,e.clientY-lastPress.y)<16
+            : b===lastPress.button;
+          if(sameSpot)return;
+        }
+        lastPress={time:now,button:b,pointer:e.detail,x:e.clientX,y:e.clientY};
+      }
       if(b.dataset.open)open(b.dataset.open);
       if(b.dataset.shelf){search.value='';library(b.dataset.shelf);}
       if(b.dataset.min){duration.elements.minutes.value=b.dataset.min;duration.elements.minutes.oninput();}
@@ -666,16 +653,15 @@
       action('full').setAttribute('aria-label',action('full').title);
     },{signal});
     for(const event of ['pointermove','pointerdown','focusin'])root.addEventListener(event,wake,{signal});
-    document.addEventListener('visibilitychange',tick,{signal});
+    document.addEventListener('visibilitychange',()=>{tick();tabTitle();},{signal});
     read();draw();paper();
     function activate(){
       if(signal.aborted)return;
       owner=true;read();scenery.restore(data);draw();paper();save();
-      say(phase==='paused'?(data.up?'上次已专注 '+time(elapsed()*1000):'上次还剩 '+time(remaining))+'，可继续专注':'');
+      say('');wake();
       if(!data.tips){
         data.tips=true;save();
-        const tip='点桌上的物件，或从物件菜单开始';
-        say(tip);setTimeout(()=>{if($('#room-msg').textContent===tip)say('');},3800);
+        say('点笔记本写待办，点时钟调时间',3800);
       }
     }
     // One writer across tabs. A waiting tab takes over from the saved pause point.
@@ -690,10 +676,12 @@
     const interval=setInterval(tick,300);
     unmount=()=>{
       if(owner){tick();save();}
-      root.onclick=null;
+      root.onclick=null;entry.value='';entry.oninput();todos.replaceChildren();
       for(const box of all('.station'))box.replaceChildren();
       picker.replaceChildren();$('#room-mixer').replaceChildren();
-      clearInterval(interval);clearTimeout(quietTimer);clearTimeout(feeding);
+      clearInterval(interval);clearTimeout(quietTimer);clearTimeout(messageTimer);clearTimeout(feeding);
+      clearTimeout(previewTimer);removals.forEach(clearTimeout);
+      if(document.title!==pageTitle)document.title=pageTitle;
       stopWind();chimeContext?.close();
       events.abort();release?.();
       if(dialog.open)dialog.close();

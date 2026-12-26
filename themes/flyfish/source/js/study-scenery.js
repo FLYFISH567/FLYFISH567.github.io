@@ -96,33 +96,22 @@ window.FlyfishStudyScenery = function(root,signal,notify){
     weather.append(mark);
   }
 
-  const pal=$('.room-pal'),desk=$('.room-keepsake'),unlock=$('#room-unlock');
+  const pal=$('.room-pal'),desk=$('.room-keepsake');
   const pals=all('[data-pal]'),items=all('button[data-item]');
-  let buddy,item,minutes;
+  let buddy,item;
   function place(){
     const person=pals.find(b=>b.dataset.pal===buddy);
     pal.hidden=!person||buddy==='none';
     if(!pal.hidden)pal.querySelector('img').src=person.querySelector('img').dataset.thumb;
     for(const b of pals)b.setAttribute('aria-pressed',String(b===person));
-    for(const b of items){
-      const locked=unlock.checked&&Number(b.dataset.minutes)>minutes;
-      b.disabled=locked;
-      if(locked&&b.dataset.item===item)item='none';
-      b.querySelector('small').hidden=!locked;
-    }
     for(const b of items)b.setAttribute('aria-pressed',String(b.dataset.item===item));
     desk.hidden=!item||item==='none';
     desk.dataset.item=item;
-    const message=$('#room-milestones');
-    message.hidden=!unlock.checked;
-    message.textContent='本机累计 '+minutes+' 分钟，只计算开启后结算的时长。';
   }
   for(const b of pals)b.onclick=()=>{buddy=b.dataset.pal;place();};
   for(const b of items)b.onclick=()=>{item=b.dataset.item;place();};
-  unlock.onchange=place;
   function arrange(data){
     buddy=data.buddy;item=data.item||'none';
-    unlock.checked=!!data.unlock;minutes=Math.floor((data.unlockedSeconds||0)/60);
     place();
   }
   function restore(data){
@@ -164,7 +153,7 @@ window.FlyfishStudyScenery = function(root,signal,notify){
         if(preview!==selected)light='auto';
         selected=data.scene=preview;data.autoScene=automatic.checked;data.still=animation.checked;
       }else{
-        data.buddy=buddy;data.item=item;data.unlock=unlock.checked;
+        data.buddy=buddy;data.item=item;
       }
     },
     close(id,data){
