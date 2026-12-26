@@ -145,10 +145,20 @@
     if(errors.size||Object.values(health).some(h=>h.status!=='ok'))status+=' · 部分来源保留旧内容';announce(fresh);render();
   }
   let pageController=null;
-  function init(){page=document.querySelector('[data-briefing]');if(!page)return;
+  function init(event){page=document.querySelector('[data-briefing]');if(!page)return;
     feedSignature=undefined;
-    pageController=new AbortController();const signal=pageController.signal;category=new URLSearchParams(location.search).get('category')||'all';if(!CATEGORIES.some(c=>c[0]===category))category='all';mode='all';query='';limit=12;
-    const search=$('[data-briefing-search]');search.value=query;
+    pageController=new AbortController();const signal=pageController.signal;
+    category=new URLSearchParams(location.search).get('category')||'all';
+    if(!CATEGORIES.some(c=>c[0]===category))category='all';
+    const position=event?.detail?.position,previous=position?.briefing;
+    if(!event?.persisted){mode=previous?.mode||'all';query=previous?.query||'';limit=previous?.limit||12;}
+    const search=$('[data-briefing-search]');
+    function syncSearch(){
+      search.value=query;
+      search.setAttribute('aria-label',mode==='saved'?'搜索收藏':'搜索资讯');
+      search.placeholder=mode==='saved'?'搜索收藏的标题、媒体或关键词':'搜索新闻、媒体或关键词';
+    }
+    syncSearch();
     $('.briefing-filterbar').hidden=false;$('[data-briefing-refresh]').hidden=false;
     page.querySelectorAll('.briefing-subscription-group').forEach(group=>group.addEventListener('toggle',()=>{if(group.open)page?.querySelectorAll('.briefing-subscription-group').forEach(other=>{if(other!==group)other.open=false;});},{signal}));
     const seed=JSON.parse($('[data-briefing-seed]').textContent),snapshot=api.cleanSnapshot(seed);
@@ -160,9 +170,7 @@
       if(cat){category=cat.dataset.briefingCategory;limit=12;const url=new URL(location.href);if(category==='all')url.searchParams.delete('category');else url.searchParams.set('category',category);history.replaceState(history.state,'',url);render();}
       if(filter&&mode!==filter.dataset.briefingMode){
         mode=filter.dataset.briefingMode;
-        query='';search.value='';limit=12;
-        const label=mode==='saved'?'搜索收藏':'搜索资讯';
-        search.setAttribute('aria-label',label);search.placeholder=mode==='saved'?'搜索收藏的标题、媒体或关键词':'搜索新闻、媒体或关键词';
+        query='';limit=12;syncSearch();
         render();
       }
       if(saveButton){
@@ -186,12 +194,34 @@
     $('[data-briefing-refresh]').addEventListener('click',()=>refresh(true),{signal});
     $('[data-briefing-more]').addEventListener('click',()=>{limit+=12;render();},{signal});
     $('[data-briefing-notify]').addEventListener('click',async()=>{if(pref.notify){pref.notify=false;save();syncNotification();return;}if(!('Notification' in window))return;try{const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;if(permission==='granted'){pref.notify=true;pref.notifySince=Date.now();save();}syncNotification();}catch{$('[data-briefing-notify-status]').textContent='暂时无法开启，仍可在看板内浏览最新消息。';}},{signal});
-    render();refresh();
+    // New headlines can push the previously visible item into a later batch.
+    if(previous?.itemId){
+      const index=selected().findIndex(item=>item.id===previous.itemId);
+      if(index>=limit)limit=Math.ceil((index+1)/12)*12;
+    }
+    render();
+    if(previous?.itemId){
+      const link=Array.from(page.querySelectorAll('[data-briefing-link]')).find(el=>el.dataset.itemId===previous.itemId);
+      if(link)position.anchor={element:link.closest('.briefing-item'),offset:previous.offset};
+    }
+    refresh();
   }
-  function dispose(){pageController?.abort();page=null;if(!pref.notify)refreshController?.abort();}
+  function dispose(event){
+    const position=event?.detail?.position;
+    if(page&&position){
+      // Keep even the bottom visible card in range if new stories arrive above it.
+      const headerBottom=document.querySelector('.site-header')?.getBoundingClientRect().bottom||0;
+      const card=Array.from(page.querySelectorAll('.briefing-item')).reverse().find(node=>{
+        const box=node.getBoundingClientRect();
+        return box.bottom>headerBottom&&box.top<innerHeight;
+      });
+      position.briefing={mode,query,limit,itemId:card?.querySelector('[data-briefing-link]')?.dataset.itemId,offset:card?.getBoundingClientRect().top};
+    }
+    pageController?.abort();page=null;if(!pref.notify)refreshController?.abort();
+  }
   document.addEventListener('flyfish:before-page',dispose);document.addEventListener('flyfish:page',init);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
   window.addEventListener('storage',event=>{if(event.key===CACHE){mergeSnapshot(api.cleanSnapshot(read(CACHE)));render();}if(event.key===PREFS){const other=read(PREFS);if(other){pref.saved=savedItems(other.saved);pref.notify=other.notify===true;pref.notifySince=Number(other.notifySince)||0;render();}}});
-  timer=setInterval(()=>refresh(),60000);window.addEventListener('pagehide',()=>{dispose();clearInterval(timer);});window.addEventListener('pageshow',event=>{if(event.persisted){clearInterval(timer);timer=setInterval(()=>refresh(),60000);init();}});
+  timer=setInterval(()=>refresh(),60000);window.addEventListener('pagehide',()=>{dispose();clearInterval(timer);});window.addEventListener('pageshow',event=>{if(event.persisted){clearInterval(timer);timer=setInterval(()=>refresh(),60000);init(event);}});
   init();
 })();

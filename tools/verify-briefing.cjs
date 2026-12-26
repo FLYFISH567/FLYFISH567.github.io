@@ -107,7 +107,39 @@ function setup(options={}){
   state.doc.dispatchEvent(new state.w.CustomEvent('flyfish:before-page'));state.doc.dispatchEvent(new state.w.CustomEvent('flyfish:page'));state.click('[data-briefing-category=ai]');assert.equal(state.doc.querySelectorAll('.briefing-item').length,Math.min(12,aiCount));
   state.click('[data-briefing-notify]');await flush();assert.equal(state.permissionCalls,1);assert.equal(state.notices,0);
   state.dom.window.close();
+  // A fresh headline can push the bottom visible card just outside a loaded batch.
+  const stamp=new Date(Date.now()+1000).toISOString();
+  const headlines=Array.from({length:25},(_,i)=>({id:'row-'+i,title:'消息 '+i,url:'https://example.com/'+i,publishedAt:new Date(Date.now()-i*60000).toISOString()}));
+  const batch={version:1,checkedAt:stamp,sources:{daily:{fetchedAt:stamp,items:headlines.slice(1)}}};
+  const moving=setup({cache:batch,prefs:{catalog:api.SOURCES.map(s=>s.id),sources:['daily']}});
+  moving.click('[data-briefing-more]');
+  const last=moving.doc.querySelector('.briefing-item:last-child'),position={};
+  last.getBoundingClientRect=()=>({top:315,bottom:480});
+  moving.doc.dispatchEvent(new moving.w.CustomEvent('flyfish:before-page',{detail:{position}}));
+  assert.equal(position.briefing.itemId,'row-24');
+  batch.sources.daily.items=headlines;
+  batch.sources.daily.fetchedAt=new Date(Date.parse(stamp)+1000).toISOString();
+  moving.w.localStorage.setItem('flyfish-briefing-cache-v1',JSON.stringify(batch));
+  moving.w.dispatchEvent(new moving.w.StorageEvent('storage',{key:'flyfish-briefing-cache-v1'}));
+  moving.doc.dispatchEvent(new moving.w.CustomEvent('flyfish:page',{detail:{position}}));
+  assert.equal(position.anchor.element.querySelector('a').dataset.itemId,'row-24');
+  assert.equal(position.anchor.offset,315);
+  moving.dom.window.close();
   const scoped=setup();
+  function revisit(){
+    const position={};
+    scoped.doc.dispatchEvent(new scoped.w.CustomEvent('flyfish:before-page',{detail:{position}}));
+    scoped.doc.dispatchEvent(new scoped.w.CustomEvent('flyfish:page',{detail:{position}}));
+    return position;
+  }
+  scoped.click('[data-briefing-more]');
+  const expanded=scoped.doc.querySelectorAll('.briefing-item').length;
+  assert.equal(revisit().briefing.limit,24);
+  assert.equal(scoped.doc.querySelectorAll('.briefing-item').length,expanded);
+  scoped.click('[data-briefing-mode=saved]');scoped.input('仅本次查找');revisit();
+  assert.equal(scoped.doc.querySelector('[data-briefing-mode=saved]').getAttribute('aria-pressed'),'true');
+  assert.equal(scoped.doc.querySelector('[data-briefing-search]').value,'仅本次查找');
+  scoped.click('[data-briefing-mode=all]');
   scoped.click('[data-briefing-category=general]');
   const count=()=>scoped.doc.querySelector('[data-briefing-results]').textContent;
   assert.equal(count(),'综合日报','Result context follows the selected category');

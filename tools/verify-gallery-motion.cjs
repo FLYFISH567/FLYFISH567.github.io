@@ -4,9 +4,11 @@ const source=fs.readFileSync('themes/flyfish/source/js/flyfish.js','utf8');
 const start=source.indexOf("  const viewer=$('#photo-viewer');");
 const end=source.indexOf("  document.addEventListener('click',event=>",start);
 const requests=[],timers=new Map(),stage={},status={},caption={},img={classList:{remove(){}},removeAttribute(name){delete this[name];},animate(){return {cancel(){}};}};
+const gestures={},viewer={addEventListener(type,fn){gestures[type]=fn;}},visualViewport={scale:1};
 let serial=0;
 const context=vm.createContext({
-  $:selector=>selector==='#photo-viewer'?{}:selector==='[data-photo-share]'?null:selector==='img'?img:selector==='.viewer-stage'?{setAttribute:(key,value)=>stage[key]=value}:selector==='.viewer-status'?status:caption,
+  window:{visualViewport},
+  $:selector=>selector==='#photo-viewer'?viewer:selector==='[data-photo-share]'?null:selector==='img'?img:selector==='.viewer-stage'?{setAttribute:(key,value)=>stage[key]=value}:selector==='.viewer-status'?status:caption,
   $$:()=>[],Image:class{constructor(){requests.push(this);}},matchMedia:()=>({matches:false}),
   setTimeout:(fn)=>{timers.set(++serial,fn);return serial;},clearTimeout:id=>timers.delete(id)
 });
@@ -20,6 +22,21 @@ assert.equal(img.src,undefined);assert.equal(status.hidden,false);assert.match(s
 requests[2].onload();assert.equal(img.src,undefined,'A late load after failure must remain ignored');
 vm.runInContext('displayPhoto(1)',context);[...timers.values()][0]();assert.equal(stage['aria-busy'],'false');
 requests[3].onload();assert.equal(img.src,undefined,'A timed-out request must remain ignored');
+function swipe(x,y,interrupt){
+  const start={target:{closest:()=>true},touches:[{clientX:160,clientY:160}]};
+  gestures.touchstart(start);
+  if(interrupt==='pinch')gestures.touchstart({...start,touches:[{},{}]});
+  else if(interrupt)gestures[interrupt]();
+  gestures.touchend({touches:[],changedTouches:[{clientX:160+x,clientY:160+y}]});
+  return vm.runInContext('photoIndex',context);
+}
+assert.equal(swipe(100,5),0);
+assert.equal(swipe(80,0),0,'The first photo does not wrap');
+assert.equal(swipe(-20,0),0);assert.equal(swipe(-55,110),0);
+for(const reason of ['pinch','touchcancel','close'])assert.equal(swipe(-100,0,reason),0);
+visualViewport.scale=1.8;assert.equal(swipe(-100,0),0);
+visualViewport.scale=1;assert.equal(swipe(-100,3),1);
+assert.equal(swipe(-100,3),1,'The last photo does not wrap');
 const progressStart=source.indexOf('  function updateReadingProgress()');
 const progressEnd=source.indexOf('  const updateScroll=',progressStart);
 let rect={top:80,bottom:2080,height:2000},value,scale;

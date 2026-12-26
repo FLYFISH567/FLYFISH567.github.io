@@ -65,7 +65,7 @@
     return changes;
   }
 
-  function initExtras(root) {
+  function initExtras(root, restoreComparison) {
     const libraries = JSON.parse(root.dataset.libraries);
     const panes = [...root.querySelectorAll('[data-extra]')];
     const pane = key => root.querySelector('[data-extra="'+key+'"]');
@@ -85,6 +85,7 @@
             panel.dataset.ready='true';
             report(panel,'');
             if(panel!==diff) render(panel);
+            else if(restoreComparison)panel.querySelector('[data-compare]').click();
           }).catch(() => report(panel,'工具未能加载，请重新选择此工具重试。'));
         }
       }
@@ -136,7 +137,7 @@
     }
 
     const [before,after]=diff.querySelectorAll('textarea'), result=diff.querySelector('pre');
-    function resetDiff(){result.replaceChildren();result.hidden=true;report(diff,'');}
+    function resetDiff(){restoreComparison=false;result.replaceChildren();result.hidden=true;report(diff,'');}
     diff.oninput=resetDiff;
     diff.querySelector('[data-swap]').onclick=()=>{[before.value,after.value]=[after.value,before.value];resetDiff();};
     diff.querySelector('[data-compare]').onclick=()=>{
@@ -235,6 +236,7 @@
       report(image,format.value==='jpeg'?'透明区域将填充为白色。':'');
     }
     image.oninput=resetImage;
+    resetImage();
     image.querySelector('[data-convert]').onclick=async()=>{
       resetImage();
       const file=image.querySelector('[type=file]').files[0],version=imageVersion;
@@ -277,7 +279,22 @@
       preview(panel)?.replaceChildren();
       panel.querySelector('textarea:not([readonly]),input')?.focus();
     }
-    return {show,clear};
+    return {show,clear,hasComparison:()=>restoreComparison||!result.hidden};
+  }
+  // Keep working copies in this tab. Only plain form values survive a reload.
+  const draftKey='flyfish-toolbox-tab-v1';
+  let tabDraft,selectedFiles;
+  function takeDraft(){
+    const memory=tabDraft;
+    tabDraft=null;
+    try{
+      const raw=sessionStorage.getItem(draftKey);
+      if(raw)sessionStorage.removeItem(draftKey);
+      return memory||(raw&&JSON.parse(raw));
+    }catch{
+      console.warn('工具箱无法读取标签页草稿，仍可在站内切换工具。');
+      return memory;
+    }
   }
   function init() {
   const root = document.querySelector('[data-toolbox]');
@@ -295,12 +312,41 @@
   };
   const workspace = root.querySelector('[data-tool-workspace]');
   const toolButtons = [...root.querySelectorAll('[data-tool]')];
-  const drafts = new Map();
-  const extras = initExtras(root);
-  let active, dateInitialized = false;
-  function selectTool(button) {
+  const saved=takeDraft();
+  const drafts=new Map(Object.entries(saved?.drafts||{}));
+  const fields=[...root.querySelectorAll('[data-extra] textarea:not([readonly]),[data-extra] input:not([type=file]),[data-extra] select,[data-tool-date] :is(input,select,output)')];
+  if(saved?.fields?.length===fields.length)fields.forEach((field,i)=>{
+    if(field.type==='checkbox')field.checked=saved.fields[i]===true;
+    else if(typeof saved.fields[i]==='string')field.value=saved.fields[i];
+  });
+  const file=root.querySelector('[data-extra=image] input[type=file]');
+  if(selectedFiles?.length)file.files=selectedFiles;
+  selectedFiles=null;
+  const extras = initExtras(root,saved?.compared);
+  let active, dateInitialized = !!saved?.dateInitialized;
+  function saveActiveTool(){
+    if(configs[active])drafts.set(active,{input:input.value,output:output.value});
+  }
+  function persist(){
+    if(!active&&!saved)return;
+    saveActiveTool();
+    selectedFiles=file.files;
+    tabDraft={
+      active:workspace.hidden?null:active,drafts:Object.fromEntries(drafts),dateInitialized,
+      fields:fields.map(field=>field.type==='checkbox'?field.checked:field.value),
+      compared:extras.hasComparison()
+    };
+    try{sessionStorage.setItem(draftKey,JSON.stringify(tabDraft));}
+    catch{console.warn('浏览器无法暂存工具箱草稿，刷新后无法恢复。');}
+  }
+  window.addEventListener('pagehide',persist);
+  document.addEventListener('flyfish:before-page',()=>{
+    persist();
+    window.removeEventListener('pagehide',persist);
+  },{once:true});
+  function selectTool(button,restoring=false) {
     const key = button.dataset.tool;
-    if (configs[active]) drafts.set(active, {input: input.value, output: output.value});
+    saveActiveTool();
     active = key;
     workspace.hidden = false;
     toolButtons.forEach(item => item.setAttribute('aria-expanded', String(item === button)));
@@ -317,7 +363,7 @@
       input.placeholder = key === 'time' ? '1700000000 或 2026-11-12 10:00:00+08:00' : '';
       input.value = draft?.input ?? ''; output.value = draft?.output ?? ''; status.textContent = '';
     }
-    title.focus({preventScroll:true}); workspace.scrollIntoView({behavior:'auto',block:'nearest'});
+    if(!restoring){title.focus({preventScroll:true});workspace.scrollIntoView({behavior:'auto',block:'nearest'});}
   }
   toolButtons.forEach(button => button.addEventListener('click', () => selectTool(button)));
   root.querySelector('[data-tool-close]').addEventListener('click', () => { workspace.hidden = true; toolButtons.forEach(button => button.setAttribute('aria-expanded', 'false')); toolButtons.find(button => button.dataset.tool === active)?.focus(); });
@@ -441,6 +487,9 @@
       output.focus(); output.select(); status.textContent = '请手动复制选中的结果。';
     }
   });
+  if(dateInitialized)updateOffsetHint();
+  const restored=toolButtons.find(button=>button.dataset.tool===saved?.active);
+  if(restored)selectTool(restored,true);
   }
   init();
   document.addEventListener('flyfish:page', init);

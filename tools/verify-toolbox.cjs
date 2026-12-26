@@ -124,6 +124,23 @@ click('[data-tool=image]');assert.equal(doc.querySelector('[data-extra=image] se
 click('[data-tool=text]');assert.equal(processed.value,'a\nb');click('[data-tool-clear]');assert.equal(processed.value,'');
 click('[data-tool=json]');assert.equal(input.value,'{bad');assert.equal(output.value,'');
 for(const route of Object.values(JSON.parse(root.dataset.libraries)))assert.ok(fs.existsSync('public'+route),route);
-// Simulate the navigation module replacing page content, then dispatching its page lifecycle event.
-const replacement=root.cloneNode(true);delete replacement.dataset.toolboxReady;root.replaceWith(replacement);w.document.dispatchEvent(new w.Event('flyfish:page'));const newTool=replacement.querySelector('[data-tool="json"]');newTool.click();assert.equal(replacement.querySelector('[data-tool-workspace]').hidden,false);state.dom.window.close();
+// Inject pristine markup, as a real in-site navigation does, rather than cloning live form controls.
+function revisit(){
+  doc.dispatchEvent(new w.CustomEvent('flyfish:before-page'));
+  const next=new w.DOMParser().parseFromString(html,'text/html').querySelector('[data-toolbox]');
+  doc.querySelector('[data-toolbox]').replaceWith(doc.importNode(next,true));
+  doc.dispatchEvent(new w.CustomEvent('flyfish:page'));
+}
+input.value='{"draft":"只在此标签页"}';click('[data-tool-action=primary]');
+const expected=output.value;
+revisit();
+assert.equal(doc.querySelector('[data-tool="json"]').getAttribute('aria-expanded'),'true');
+assert.equal(doc.querySelector('[data-tool-input]').value,input.value);
+assert.equal(doc.querySelector('[data-tool-output]').value,expected);
+assert.equal(w.localStorage.length,0);
+click('[data-tool-clear]');click('[data-tool-close]');revisit();
+assert.equal(doc.querySelector('[data-tool-workspace]').hidden,true);
+click('[data-tool=json]');assert.equal(doc.querySelector('[data-tool-input]').value,'');
+click('[data-tool=base64]');assert.equal(doc.querySelector('[data-tool-input]').value,encoded);
+state.dom.window.close();
 console.log('PASS: directory links, local tool open/close and focus, JSON, UTF-8 Base64, URL, timestamps, leap years, date offsets, inline text diff and navigation reinitialization.');

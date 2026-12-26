@@ -48,12 +48,38 @@
     if(!pending)pending=window.FlyfishSearch.load(dialog.dataset.searchIndex).then(data=>{posts=data;}).catch(error=>{pending=null;throw error;});
     try{await pending;render();}catch{status.textContent='搜索暂时无法加载，请重试。';retry.hidden=false;}
   }
-  function open(){
+  async function open(saved){
     if(document.querySelector('dialog[open]:not(#site-search)'))return;
-    if(!dialog.open){opener=document.activeElement;dialog.showModal();document.body.classList.add('dialog-open');}
-    input.focus();load();
+    if(!dialog.open){
+      const menu=document.querySelector('.menu-toggle[aria-expanded=true]');
+      if(menu)menu.click();
+      opener=menu||document.activeElement;
+      if(saved){
+        input.value=saved.query;
+        const toggle=document.querySelector('.menu-toggle');
+        opener=toggle?.offsetWidth?toggle:document.querySelector('[data-open-search]');
+      }
+      dialog.showModal();document.body.classList.add('dialog-open');
+    }
+    input.focus();await load();
+    if(saved&&dialog.open&&input.value===saved.query){
+      results.scrollTop=saved.top;
+      const link=Array.from(results.querySelectorAll('a')).find(a=>a.href===saved.href);
+      link?.focus({preventScroll:true});
+    }
   }
-  document.querySelectorAll('[data-open-search]').forEach(button=>button.addEventListener('click',open));
+  document.querySelectorAll('[data-open-search]').forEach(button=>button.addEventListener('click',()=>open()));
+  document.addEventListener('flyfish:before-page',({detail})=>{
+    if(!dialog.open)return;
+    opener=null;
+    if(detail?.historyMode==='push'&&Array.from(results.querySelectorAll('a')).some(a=>a.href===detail.url)){
+      detail.position.search={query:input.value,top:results.scrollTop,href:detail.url};
+    }
+  });
+  document.addEventListener('flyfish:page',({detail})=>{
+    const saved=detail?.position?.search;
+    if(saved)open(saved);
+  });
   dialog.querySelector('.search-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.isComposing){event.preventDefault();event.stopPropagation();dialog.close();}});
   dialog.addEventListener('close',()=>{clearTimeout(timer);document.body.classList.toggle('dialog-open',!!document.querySelector('dialog[open]'));if(opener?.isConnected)opener.focus({preventScroll:true});});

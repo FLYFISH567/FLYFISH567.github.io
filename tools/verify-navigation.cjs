@@ -25,5 +25,19 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
  // Cancelling during asset preparation must not commit late or associate comments with an abandoned page.
  let releaseAssets;w.fetch=async()=>response('pending');w.FlyfishPageAssets={prepare:()=>new Promise(resolve=>releaseAssets=resolve)};const pending=w.FlyfishNavigator.navigate('/pending/');await flush();await new Promise(resolve=>setTimeout(resolve,270));assert.equal(doc.querySelector('h1').textContent,'album');assert.equal(doc.querySelector('[data-page-content]').getAttribute('aria-busy'),'true');assert.equal(doc.querySelector('.navigation-pending').hidden,false);
  w.FlyfishPageAssets.prepare=async()=>{};w.fetch=async()=>response('newest');const newest=w.FlyfishNavigator.navigate('/newest/');assert.equal(await newest,true);releaseAssets();assert.equal(await pending,false);assert.equal(doc.querySelector('h1').textContent,'newest');assert.equal(doc.querySelector('[data-page-content]').hasAttribute('aria-busy'),false);assert.equal(doc.querySelector('.navigation-pending').hidden,true);assert.equal(doc.querySelector('audio'),audio);
- dom.window.close();console.log('PASS: same-document navigation, audio identity, native exclusions, history, delayed feedback, overlapping asset waits and cancelled late-commit protection.');
+ // Repeated visits to one URL need separate return states. Keep them out of history.state.
+ let draft='first',restored;
+ doc.addEventListener('flyfish:before-page',e=>{e.detail.position.testDraft=draft;});
+ doc.addEventListener('flyfish:page',e=>{restored=e.detail.position?.testDraft;});
+ const back=async()=>{w.history.back();await new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));await flush();};
+ await w.FlyfishNavigator.navigate('/articles/');
+ draft='one';await w.FlyfishNavigator.navigate('/about/');
+ draft='two';await w.FlyfishNavigator.navigate('/articles/');
+ assert.equal(restored,undefined,'An ordinary navigation starts fresh');
+ draft='three';await w.FlyfishNavigator.navigate('/shelf/');
+ await back();assert.equal(restored,'three');
+ assert.equal(JSON.stringify(w.history.state).includes('testDraft'),false);
+ await back();assert.equal(restored,'two');
+ await back();assert.equal(restored,'one');
+ dom.window.close();console.log('PASS: same-document navigation, audio identity, native exclusions, per-visit history, delayed feedback, overlapping asset waits and cancelled late-commit protection.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

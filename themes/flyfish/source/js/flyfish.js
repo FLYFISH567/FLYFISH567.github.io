@@ -69,7 +69,19 @@
   });
   const menuToggle=$('.menu-toggle'),mainNav=$('#main-nav');
   if(menuToggle&&mainNav){
+    function closeMenu(){
+      mainNav.classList.remove('is-open');
+      menuToggle.setAttribute('aria-expanded','false');
+    }
     menuToggle.addEventListener('click',()=>{const open=mainNav.classList.toggle('is-open');menuToggle.setAttribute('aria-expanded',String(open));});
+    document.addEventListener('click',event=>{
+      if(!mainNav.classList.contains('is-open')||menuToggle.contains(event.target))return;
+      if(!mainNav.contains(event.target)||event.target.closest('a[href]'))closeMenu();
+    });
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!mainNav.classList.contains('is-open')||$('dialog[open]'))return;
+      event.preventDefault();closeMenu();menuToggle.focus({preventScroll:true});
+    });
     mainNav.classList.add('nav-ready');
     menuToggle.hidden=false;
   }
@@ -284,6 +296,26 @@
       if(img.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)photoAnimation=img.animate([{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:240,easing:'ease-out'});
     };
     next.onerror=failed;photoTimer=setTimeout(failed,12000);next.src=photo.url;
+  }
+  // Keep native vertical scrolling and pinch zoom. Only a single finger on the photo can change it.
+  if(viewer){
+    let swipe;
+    const cancelSwipe=()=>{swipe=null;};
+    viewer.addEventListener('touchstart',event=>{
+      swipe=event.touches.length===1&&event.target.closest('.viewer-stage')&&!(window.visualViewport?.scale>1)
+        ?event.touches[0]:null;
+    },{passive:true});
+    viewer.addEventListener('touchcancel',cancelSwipe);
+    viewer.addEventListener('close',cancelSwipe);
+    viewer.addEventListener('touchend',event=>{
+      const start=swipe,end=event.changedTouches[0];
+      cancelSwipe();
+      if(!start||!end||event.touches.length||window.visualViewport?.scale>1)return;
+      const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+      if(Math.abs(dx)<44||Math.abs(dx)<Math.abs(dy)*1.4)return;
+      const next=photoIndex+(dx<0?1:-1);
+      if(next>=0&&next<gallery.length)displayPhoto(next);
+    },{passive:true});
   }
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[data-lightbox]');

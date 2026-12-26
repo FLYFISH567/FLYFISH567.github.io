@@ -15,7 +15,10 @@
   window.FlyfishNavigationDiagnostics=diagnostics;
   const mark=(event,fields)=>diagnostics.mark(event,fields);
   let enabled=false,controller=null,ticket=0,current=location.href;
-  const positions=new Map();
+  // Two visits to the same URL can have different filters or search results.
+  // Only the key is written to browser history, never the transient view data.
+  const positions=new Map(),visitKey=id=>performance.timeOrigin+':'+id;
+  let visit=visitKey(0);
   // Limited, short-lived caches avoid downloading the whole site.
   const pageCache=new Map(),requests=new Map();
   const cacheLife=120000,cacheLimit=6,maxPageSize=512000,maxSpeculative=12;
@@ -102,7 +105,11 @@
     if(document.body.dataset.view==='articles'){
       document.body.style.setProperty('--article-scroll',(position?.y||0)+'px');
     }
-    if(position){window.scrollTo({left:position.x,top:position.y,behavior:'instant'});return;}
+    if(position){
+      const anchor=position.anchor;
+      const top=anchor?.element.isConnected?scrollY+anchor.element.getBoundingClientRect().top-anchor.offset:position.y;
+      window.scrollTo({left:position.x,top,behavior:'instant'});return;
+    }
     let target=null;try{if(url.hash)target=document.getElementById(decodeURIComponent(url.hash.slice(1)));}catch{}
     if(target)target.scrollIntoView({behavior:'instant',block:'start'});else window.scrollTo({top:0,left:0,behavior:'instant'});
   }
@@ -131,8 +138,9 @@
       await window.FlyfishPageAssets?.prepare(next,{navId:id,signal:requestController.signal});
       mark('assets.end',fields);
       if(id!==ticket||requestController.signal.aborted)throw abortError();
-      positions.set(current,{x:scrollX,y:scrollY});
-      notify('flyfish:before-page',{url:url.href,navId:id});
+      const leaving={x:scrollX,y:scrollY};
+      positions.set(visit,leaving);
+      notify('flyfish:before-page',{url:url.href,navId:id,historyMode,position:leaving});
       document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
       document.querySelectorAll('details[open]').forEach(details=>{details.open=false;});
       document.body.classList.remove('dialog-open');
@@ -150,16 +158,18 @@
       document.querySelector('.menu-toggle')?.setAttribute('aria-expanded','false');
       const progress=document.querySelector('.reading-progress');if(progress)progress.hidden=next.body.dataset.view!=='post';
       if(historyMode==='push'){
-        const state={flyfish:true};
+        const state={flyfish:true,flyfishVisit:visitKey(id)};
         if(next.body.dataset.view==='study'&&['music','toolbox'].includes(previousView))state.fromStudyEntry=true;
         if(next.body.dataset.view==='post'&&isArticleLibrary(new URL(current))){
-          state.flyfishArticleReturn={url:current,position:positions.get(current)};
+          state.flyfishArticleReturn={url:current,visit,position:{x:leaving.x,y:leaving.y}};
         }
         history.pushState(state,'',url.href);
       }
-      current=url.href;
+      current=url.href;visit=history.state?.flyfishVisit??current;
       setArticleReturnLink();
-      mark('page.init.sync.start',fields);notify('flyfish:page',{url:url.href,view:next.body.dataset.view,navId:id});mark('page.init.sync.end',fields);
+      // A page can supply a live scroll anchor without retaining DOM in the history map.
+      if(position)position={...position};
+      mark('page.init.sync.start',fields);notify('flyfish:page',{url:url.href,view:next.body.dataset.view,navId:id,historyMode,position});mark('page.init.sync.end',fields);
       scrollToPage(url,position);
       const pendingResults=position&&document.querySelector('[data-article-hub][data-search-loading]');
       if(pendingResults)pendingResults.addEventListener('flyfish:article-results',()=>{
@@ -176,12 +186,12 @@
       if(id!==ticket)return false;
       // 失败时保留当前内容和音乐，给出可重试的原始链接，不在后台反复刷新。
       notify('flyfish:navigation-error',{url:url.href});
-      if(historyMode==='pop'){history.replaceState({flyfish:true},'',current);}
+      if(historyMode==='pop'){history.replaceState({flyfish:true,flyfishVisit:visit},'',current);}
       return false;
     }finally{mark('navigation.end',{...fields,state:outcome});clearTimeout(timeout);if(id===ticket){clearTimeout(pendingTimer);if(pendingNotice)pendingNotice.hidden=true;slot()?.removeAttribute('aria-busy');document.documentElement.classList.remove('is-navigating');}}
   }
   window.FlyfishNavigator={
-    enable(){if(enabled)return;enabled=true;history.replaceState({...history.state,flyfish:true},'',location.href);current=location.href;setArticleReturnLink();if('scrollRestoration' in history)history.scrollRestoration='manual';},
+    enable(){if(enabled)return;enabled=true;history.replaceState({...history.state,flyfish:true,flyfishVisit:visit},'',location.href);current=location.href;setArticleReturnLink();if('scrollRestoration' in history)history.scrollRestoration='manual';},
     navigate,
     get enabled(){return enabled;}
   };
@@ -195,20 +205,22 @@
     const entry=link.hasAttribute('data-article-return')?history.state?.flyfishArticleReturn:null;
     const sectionNav=link.matches('.article-browse a') ? '.article-browse'
       : link.matches('.archive-months a') ? '.archive-months' : null;
-    const position=sectionNav ? {x:scrollX,y:scrollY} : entry?.url===url.href ? entry.position : null;
+    const position=sectionNav ? {x:scrollX,y:scrollY} : entry?.url===url.href ? positions.get(entry.visit)||entry.position : null;
     event.preventDefault();
     if(sectionNav && url.href===location.href)return;
     navigate(url.href,{position,sectionNav});
   });
   window.addEventListener('popstate',()=>{
     if(!enabled)return;
-    const previous=new URL(current),next=new URL(location.href);
-    if(previous.pathname===next.pathname&&previous.search===next.search){current=location.href;scrollToPage(next,positions.get(current));return;}
-    navigate(location.href,{historyMode:'pop',position:positions.get(location.href)||{x:0,y:0}});
+    const previous=new URL(current),next=new URL(location.href),key=history.state?.flyfishVisit??location.href;
+    if(previous.pathname===next.pathname&&previous.search===next.search&&(previous.hash!==next.hash||visit===key)){
+      current=location.href;visit=key;scrollToPage(next,positions.get(key));return;
+    }
+    navigate(location.href,{historyMode:'pop',position:positions.get(key)||{x:0,y:0}});
   });
   window.addEventListener('hashchange',()=>{current=location.href;});
   window.addEventListener('pagehide',()=>{
-    const position={x:scrollX,y:scrollY};positions.set(location.href,position);
+    const position={x:scrollX,y:scrollY};positions.set(visit,position);
     history.replaceState({...history.state,flyfishScroll:position},'',location.href);
   });
   window.addEventListener('pageshow',event=>{
