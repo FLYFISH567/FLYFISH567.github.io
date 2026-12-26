@@ -1142,6 +1142,9 @@ body.dialog-open .music-dock{visibility:hidden}
 .article-terms a:focus-visible { outline: 1px solid var(--blue); outline-offset: 1px; }
 .article-image-zoom{display:inline-block;max-width:100%;padding:0;background:transparent;vertical-align:middle;cursor:zoom-in}
 .article-image-zoom:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.article-body details img[width][height]{height:auto}
+.article-body details>summary{width:fit-content;max-width:100%;padding:5px 0;color:var(--blue);font-size:.93em}
+.article-body details>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
 .post-lock-label{font-size:12px;font-weight:600;color:var(--sub)}
 
 /* Article library and focused reading */

@@ -11,7 +11,7 @@ const data = () => hexo.locals.get('data') || {};
 const tags = post => [...new Set(post.tags.toArray().map(tag => normalize(tag.name)))];
 const plain = html => unescapeHTML(stripHTML(String(html || '').replace(/<(pre|figure|table|script|style|code)\b[^>]*>[\s\S]*?<\/\1>/gi, ' '))).replace(/\s+/g, ' ').trim();
 const life = post => /小记|生活|日常/.test(post.source + ' ' + post.categories.toArray().map(c => c.name).join(' ')) && !post.source.endsWith('/help.md');
-const topic = post => tags(post).find(t => /SQL|SSRF|SSTI|PHP|XSS|命令执行|文件上传|信息收集|目录遍历/.test(t)) || (life(post) ? '生活小记' : tags(post).includes('WP') ? 'CTF 题解' : '工具与经验');
+const topic = post => tags(post).find(t => /SQL|SSRF|SSTI|PHP|XSS|命令执行|文件上传|信息收集|目录遍历|^算法$/.test(t)) || (life(post) ? '生活小记' : tags(post).includes('WP') ? 'CTF 题解' : '工具与经验');
 hexo.extend.helper.register('ff_posts', allPosts);
 const assetCache = new Map();
 hexo.extend.helper.register('ff_asset', function (asset) {

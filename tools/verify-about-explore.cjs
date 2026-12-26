@@ -4,30 +4,56 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'public');
 const load=route=>cheerio.load(fs.readFileSync(path.join(output,route),'utf8'));
 const catalog=JSON.parse(fs.readFileSync(path.join(output,'explore-index.json'),'utf8'));
 const about=load('about/index.html');
-const now=require('js-yaml').load(fs.readFileSync(path.join(root,'source/_data/now.yml'),'utf8'));
+const readYaml=file=>require('js-yaml').load(fs.readFileSync(path.join(root,file),'utf8'));
+const now=readYaml('source/_data/now.yml');
 assert.equal(about('.now-card').length,now.items.length);assert.equal(about('.about-now time').attr('datetime'),now.updated);
 assert.equal(about('.about-footprints').parent().attr('id'),'main','Footprints use the full about column');
-const independent=require('js-yaml').load(fs.readFileSync(path.join(root,'source/_data/footprints.yml'),'utf8')).places||[];
-assert.deepEqual(about('[data-travel-group=visited] .travel-stop h3').map((_,el)=>about(el).text()).get(),['南昌','贵阳',...independent.map(place=>place.name)],'Dated album visits come first, then undated independent visits in source order');
-assert.deepEqual(about('.travel-stop[href]').map((_,el)=>about(el).attr('href')).get(),['/wordScenery/#photo-group-0','/wordScenery/#photo-group-1',...independent.filter(place=>place.url).map(place=>place.url)]);
+const albums=readYaml('source/_data/album.yml');
+const independent=readYaml('source/_data/footprints.yml').places||[];
+const trips=albums.find(album=>album.path_name==='/wordScenery').album_list
+  .map((group,index)=>({name:group.content.split('-').at(-1),date:group.date,map:group.map,url:'/wordScenery/#photo-group-'+index}))
+  .filter(group=>group.map!==false).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+const visits=[...trips,...independent];
+assert.deepEqual(about('[data-travel-group=visited] .travel-stop h3').map((_,el)=>about(el).text()).get(),visits.map(place=>place.name),'Dated album visits come first, then undated independent visits in source order');
+assert.deepEqual(about('[data-travel-group=visited] .travel-stop[href]').map((_,el)=>about(el).attr('href')).get(),visits.filter(place=>place.url).map(place=>place.url));
 assert.equal(about('.now-card a,.now-card[href]').length,0,'Recent state cards are display-only');
-assert.equal(about('.travel-pin[data-status=visited]').length,2+independent.length);assert.equal(about('.about-footprints img').length,0,'Travel map replaces album cover cards');
+assert.equal(about('.travel-pin[data-status=visited]').length,visits.length);assert.equal(about('.about-footprints img').length,0,'Travel map replaces album cover cards');
 assert.equal(about('.travel-region').length,35,'All 34 province-level regions and South China Sea markings stay in the base map');
-assert.equal(catalog.items.filter(item=>item.kind==='article').length,45);assert.equal(catalog.items.filter(item=>item.kind==='photo').length,53);
+const articles=catalog.items.filter(item=>item.kind==='article');
+const photos=catalog.items.filter(item=>item.kind==='photo');
+const postsDir=path.join(root,'source/_posts');
+const expectedTitles=fs.readdirSync(postsDir,{recursive:true}).filter(file=>file.endsWith('.md')).flatMap(file=>{
+  const raw=fs.readFileSync(path.join(postsDir,file),'utf8');
+  const parts=raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)/);
+  assert.ok(parts,'Missing article front matter: '+file);
+  const meta=require('js-yaml').load(parts[1]);
+  return meta.published!==false&&meta.show_on_home!==false&&parts[2].trim()?[meta.title]:[];
+});
+assert.deepEqual(articles.map(item=>item.title).sort(),expectedTitles.sort(),'Explore includes exactly the visible, nonempty posts');
+for(const title of ['数据结构与算法','第一个CVE','Hello world','CTF工具安装整理'])
+  assert.ok(articles.some(item=>item.title===title),'Missing restored article: '+title);
+const excluded=new Set(readYaml('_config.flyfish.yml').explore.exclude_images);
+const expectedImages=new Set(albums.flatMap(album=>album.album_list.flatMap(group=>group.image))
+  .filter(image=>!excluded.has(image)));
+assert.deepEqual(new Set(photos.map(item=>item.image)),expectedImages,'Explore includes exactly the eligible album photos');
+assert.equal(photos.length,expectedImages.size,'Every eligible photo appears once');
 assert.equal(new Set(catalog.items.map(item=>item.id)).size,catalog.items.length,'Catalog entries are unique');
 for(const name of ['xss漏洞基础','SQL注入之一句话木马'])assert.ok(!catalog.items.some(item=>item.kind==='article'&&item.title===name));
 for(const name of ['FUZZ!','一句话木马大全','SQL盲注脚本'])assert.ok(catalog.items.some(item=>item.kind==='article'&&item.title===name),'Short and code-only notes stay eligible');
 assert.ok(catalog.items.find(item=>item.title==='NSSround#28Team_Web_WP').url.includes('%23'));
 assert.ok(!catalog.items.some(item=>item.image==='https://bu.dusays.com/2023/04/09/643293997b92b.jpeg'));
+const albumPages=new Map();
 for(const item of catalog.items){
   const url=new URL(item.url,'http://localhost/'),route=decodeURIComponent(url.pathname)+'index.html';
   assert.ok(fs.existsSync(path.join(output,route)),item.url);
   if(item.kind==='photo'){
-    const page=load(route),target=page('[id]').filter((_,el)=>page(el).attr('id')===url.hash.slice(1));
+    const page=albumPages.get(route)||load(route);
+    albumPages.set(route,page);
+    const target=page('[id]').filter((_,el)=>page(el).attr('id')===url.hash.slice(1));
     assert.equal(target.length,1,'Every photo links to its own unique thumbnail');assert.equal(target.find('img').attr('src'),item.image);
   }
 }
-console.log('PASS: true-data recent status/footprints, exact destination anchors, 45 nonempty articles/53 unique photos, short notes preserved and source URLs encoded.');
+console.log(`PASS: recent status/footprints, exact destination anchors, ${articles.length} articles/${photos.length} unique photos, short notes preserved and source URLs encoded.`);
 const source=fs.readFileSync(path.join(root,'themes/flyfish/source/js/explore.js'),'utf8');
 const fixture={items:[
   {id:'a',kind:'article',title:'<b>原样标题</b>',url:'/article/a/',summary:'一篇笔记',date:'2026.01.01'},
